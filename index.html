@@ -1,90 +1,121 @@
 <!DOCTYPE html>
-<html lang="pt-br">
+<html lang="pt-BR">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Perondi DEV</title>
+    <meta name="description" content="Portfólio interativo de Guilherme Perondi - Engenheiro de Software">
+    <meta name="author" content="Guilherme Perondi">
+
+    <title>Perondi DEV - Portfólio Interativo</title>
+
+    <!-- Fontes -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+
+    <!-- Estilos -->
     <link rel="stylesheet" href="./src/css/style.css">
 </head>
 
 <body>
+    <!-- Mundo horizontal: contém personagem e cenários -->
+    <div id="game-world" class="game-world">
 
-    <div id="mundo-horizontal">
-        <div id="personagem">
-            <img src="./src/img/peronsagem.gif" alt="Personagem">
+        <!-- Personagem principal do portfólio -->
+        <div id="character" class="character">
+            <img src="./src/img/peronsagem.gif" alt="Personagem animado - navegue entre seções">
         </div>
 
-        <section id="cenario-1" class="cenario">
-            <div class="conteudo">
-                <h1>Guilherme Perondi</h1>
-                <h2>Engenheiro de Software</h2>
+        <!-- ========== CENÁRIO 1: APRESENTAÇÃO ========== -->
+        <section id="scene-1" class="scene scene-intro">
+            <div class="scene-content">
+                <h1 class="title-main">Guilherme Perondi</h1>
+                <h2 class="title-sub">Engenheiro de Software</h2>
 
-                <div class="icones-tecnologia">
-                    <img src="./src/img/logoangular.png" alt="Angular" title="Angular">
-                    <img src="./src/img/csharplogo.png" alt="Csharp" title="Csharp">
-                    <img src="./src/img/sqllogo.png" alt="SQL Server" title="SQL Server">                    
-                </div>                
+                <!-- Stack de tecnologias principais -->
+                <div class="tech-stack">                   
+                    <img src="./src/img/csharplogo.png" alt="C#" title="C#">
+                    <img src="./src/img/dotnetlogo.png" alt=".NET" title=".NET">
+                     <img src="./src/img/logoangular.png" alt="Angular" title="Angular">
+                    <img src="./src/img/sqllogo.png" alt="SQL Server" title="SQL Server">
+                    <img src="./src/img/mongodblogo.png" alt="MongoDB" title="MongoDB">
+                    <img src="./src/img/dockerlogo.png" alt="Docker" title="Docker">
+                </div>
 
-                <p>Use as setas ⬅️ e ➡️ para se mover.</p>
+                <p class="hint-text">Use as setas ⬅️ e ➡️ para navegar</p>
             </div>
         </section>
 
-        <section id="cenario-2" class="cenario">
-            <div class="conteudo-projetos">
-                <h2>Meus projetos</h2>
-                <div class="carrossel-container">
-                    <button id="btn-prev-projeto" class="nav-btn">&lt;</button>
-                    <div id="projeto-display">
-                        <div id="projetos-filmstrip">
-                            <p>Carregando projetos...</p>
+        <!-- ========== CENÁRIO 2: PROJETOS ========== -->
+        <section id="scene-2" class="scene scene-projects">
+            <div class="scene-content scene-content-projects">
+                <h2 class="title-section">Meus Projetos</h2>
+
+                <div class="carousel-wrapper">
+                    <button id="btn-prev" class="carousel-btn carousel-btn-prev" aria-label="Projeto anterior">
+                        &lt;
+                    </button>
+
+                    <div class="carousel-viewport">
+                        <div id="projects-strip" class="carousel-strip">
+                            <p class="loading-text">Carregando projetos...</p>
                         </div>
                     </div>
-                    <button id="btn-next-projeto" class="nav-btn">&gt;</button>
+
+                    <button id="btn-next" class="carousel-btn carousel-btn-next" aria-label="Próximo projeto">
+                        &gt;
+                    </button>
                 </div>
             </div>
         </section>
 
-        <section id="cenario-3" class="cenario">
-            <div class="conteudo">
-                <h2>Meus contatos</h2>
-                <ul class="lista-contato">
-                    <li>
-                        <a href="mailto:guilhermeperondi09@gmail.com">
-                            <img src="./src/img/logoemail.png" alt="Email">
-                            <span>Email</span>
-                        </a>
-                    </li>
-                    <li>
-                        <a href="https://www.linkedin.com/in/guilherme-perondi/" target="_blank">
-                            <img src="./src/img/logolinkedin.png" alt="LinkedIn">
-                            <span>LinkedIn</span>
-                        </a>
-                    </li>
-                    <li>
-                        <a href="https://github.com/racionalVol1" target="_blank">
-                            <img src="./src/img/github-pixel.svg" alt="GitHub">
-                            <span>GitHub</span>
-                        </a>
-                    </li>
-                     <li>
-                        <a href="https://wa.me/5511987654321" target="_blank">
-                            <img src="./src/img/logowpp.png" alt="WhatsApp">
-                            <span>WhatsApp</span>
-                        </a>
-                    </li>
-                </ul>
+        <!-- ========== CENÁRIO 3: CONTATOS ========== -->
+        <section id="scene-3" class="scene scene-contact">
+            <div class="scene-content">
+                <h2 class="title-section">Contato</h2>
+
+                <nav class="contact-links">
+                    <a href="mailto:guilhermeperondi09@gmail.com" class="contact-link" title="Enviar email">
+                        <img src="./src/img/logoemail.png" alt="">
+                        <span>Email</span>
+                    </a>
+
+                    <a href="https://www.linkedin.com/in/guilherme-perondi/"
+                       target="_blank"
+                       rel="noopener noreferrer"
+                       class="contact-link"
+                       title="Abrir LinkedIn">
+                        <img src="./src/img/logolinkedin.png" alt="">
+                        <span>LinkedIn</span>
+                    </a>
+
+                    <a href="https://github.com/perondi09"
+                       target="_blank"
+                       rel="noopener noreferrer"
+                       class="contact-link"
+                       title="Abrir GitHub">
+                        <img src="./src/img/github-pixel.svg" alt="">
+                        <span>GitHub</span>
+                    </a>
+
+                    <a href="https://wa.link/wxjgpk"
+                       target="_blank"
+                       rel="noopener noreferrer"
+                       class="contact-link"
+                       title="Abrir WhatsApp">
+                        <img src="./src/img/logowpp.png" alt="">
+                        <span>WhatsApp</span>
+                    </a>
+                </nav>
             </div>
         </section>
     </div>
 
-    <script src="./src/js/apiGithub.js"></script>
-    <script src="./src/js/main.js"></script>
-    <script src="./src/js/movmentoPersonagem.js"></script>
-    <script src="./src/js/cenario.js"></script>
+    <!-- Scripts: carregados em ordem de dependência -->
+    <script src="./src/js/Character.js"></script>
+    <script src="./src/js/Carousel.js"></script>
+    <script src="./src/js/Game.js"></script>
 </body>
 
 </html>
