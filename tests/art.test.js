@@ -6,7 +6,7 @@ import { mulberry32, renderSprite } from '../src/art/render.js';
 import {
   createRuinasScene, createCatacumbasScene, createTorreScene, SCENE_W, SCENE_H,
 } from '../src/art/scenes/index.js';
-import { lightningAt } from '../src/art/scenes/torre.js';
+import { lightningAt, cliffProfile, buildCliff } from '../src/art/scenes/torre.js';
 
 const allSprites = [...Object.values(sprites).filter((v) => v && Array.isArray(v.frames)), ...relicList];
 
@@ -168,6 +168,55 @@ describe('relâmpagos', () => {
     createTorreScene(3303).paint(calm.ctx, SCENE_W, SCENE_H, 0.01);
     expect(strike.log.some((e) => e.startsWith(PALETTE.x))).toBe(true);
     expect(hash(strike.log)).not.toBe(hash(calm.log));
+  });
+});
+
+describe('encosta da torre', () => {
+  const X0 = 160;
+  const longestRun = (arr) => {
+    let best = 1;
+    let run = 1;
+    for (let i = 1; i < arr.length; i++) {
+      run = arr[i] === arr[i - 1] ? run + 1 : 1;
+      best = Math.max(best, run);
+    }
+    return best;
+  };
+
+  it('silhueta orgânica: sem degraus nem trechos retos longos', () => {
+    const top = cliffProfile(3303).slice(X0);
+    expect(top.length).toBeGreaterThan(150);
+    expect(longestRun(top)).toBeLessThanOrEqual(12);
+    expect(new Set(top).size).toBeGreaterThan(20);
+    // sem saltos verticais de degrau
+    for (let i = 1; i < top.length; i++) expect(Math.abs(top[i] - top[i - 1])).toBeLessThanOrEqual(4);
+  });
+
+  it('é determinística por seed e a estrada sobe até a porta', () => {
+    const a = buildCliff(3303, mulberry32(3304));
+    const b = buildCliff(3303, mulberry32(3304));
+    expect(a.grid.rows()).toEqual(b.grid.rows());
+    expect(cliffProfile(3303)).not.toEqual(cliffProfile(3999));
+    const roadCols = (y) => { const xs = []; for (let x = 0; x < SCENE_W; x++) if (a.road.get(x, y) === '#') xs.push(x); return xs; };
+    expect(roadCols(150).length).toBeGreaterThan(6); // base da trilha
+    expect(roadCols(118).length).toBeGreaterThan(5); // diante da porta
+    const door = roadCols(118);
+    expect(door[0]).toBeLessThan(252);
+    expect(door[door.length - 1]).toBeGreaterThan(246);
+  });
+
+  it('a estrada e a rocha não têm arestas horizontais longas', () => {
+    const { grid, road } = buildCliff(3303, mulberry32(3304));
+    let longest = 0;
+    for (let y = 100; y < SCENE_H; y++) {
+      let run = 0;
+      for (let x = X0; x < SCENE_W; x++) {
+        const c = grid.get(x, y);
+        run = road.get(x, y) === '#' && (c === 'k' || c === 'd') ? run + 1 : 0;
+        longest = Math.max(longest, run);
+      }
+    }
+    expect(longest).toBeLessThanOrEqual(12); // juntas irregulares, sem grade
   });
 });
 

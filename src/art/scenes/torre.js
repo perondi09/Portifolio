@@ -5,10 +5,9 @@ import {
   fogLayer, blitScroll, vignette, fillStyle, defineScene,
 } from './common.js';
 
-/** "Torre do Mensageiro": torre alta num penhasco em degraus, corvos e céu de tempestade. */
+/** "Torre do Mensageiro": torre alta numa encosta rochosa com estrada de pedras irregulares, corvos e céu de tempestade. */
 const TOWER_CX = 252;
 const BASE_Y = 114; // topo do platô onde a torre se apoia
-const LEDGES = [[176, 150], [189, 139], [201, 129], [213, 121], [224, BASE_Y]]; // [x inicial, y do topo]
 // janelas lanceoladas [x, y, largura, altura]
 const WINDOWS = [
   [TOWER_CX - 9, 35, 4, 10], [TOWER_CX + 5, 35, 4, 10],
@@ -16,45 +15,249 @@ const WINDOWS = [
   [TOWER_CX - 12, 88, 3, 8], [TOWER_CX + 9, 88, 3, 8],
 ];
 
-function cliffTop(x) {
-  let y = LEDGES[0][1];
-  for (const [lx, ly] of LEDGES) if (x >= lx) y = ly;
-  return y;
+const CLIFF_X0 = 160; // primeira coluna da encosta (começa escondida atrás do chão próximo)
+const TOWER_HALF = 21; // meia-largura da base da torre + folga
+
+function hash2(ix, iy, s) {
+  let h = Math.imul(ix, 374761393) ^ Math.imul(iy, 668265263) ^ Math.imul(s, 1274126177);
+  h = Math.imul(h ^ (h >>> 13), 1274126177);
+  return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
 }
 
-/** Penhasco em degraus: topos claros, faces em blocos lascados, borda de luz no lado esquerdo. */
-function paintCliff(g, rng) {
-  const x0 = LEDGES[0][0];
-  const left = new Array(H).fill(W); // primeira coluna sólida de cada linha
-  for (let x = x0; x < W; x++) for (let y = cliffTop(x); y < H; y++) left[y] = Math.min(left[y], x);
-  // fiadas de blocos de rocha (altura 14) com juntas deslocadas
-  const BAND = 14;
-  const bands = Array.from({ length: 8 }, (_, i) => ({ off: Math.floor(rng() * 30), w: 15 + ((i * 7) % 5) * 5 }));
-  for (let x = x0; x < W; x++) {
-    const top = cliffTop(x);
-    for (let y = top; y < H; y++) {
-      const depth = y - top;
-      const dx = x - left[y];
-      const band = bands[Math.floor((y - 90) / BAND + 8) % 8];
-      const by = (y - 90 + BAND * 8) % BAND;
-      const bx = (x + band.off + (by >> 2)) % band.w; // juntas ligeiramente inclinadas
-      let c = 'd';
-      if (depth === 0) c = 'g';
-      else if (depth === 1) c = 'h';
-      else if (dx === 0) c = 'h';
-      else if (dx === 1) c = 'a';
-      else if (by === 0) c = 'k'; // junta horizontal
-      else if (bx === 0) c = 'k'; // junta vertical
-      else if (by === 1) c = 'a'; // quina iluminada em cima
-      else if (bx === 1) c = by < 6 ? 'h' : 'a'; // quina iluminada à esquerda
-      else if (bx === band.w - 1 || by === BAND - 1) c = 'k'; // sombra embaixo/à direita
-      else if (rng() < 0.05) c = 'a';
-      else if (rng() < 0.03) c = 'n';
-      if (c === 'd' && depth > 52 && bayer(x, y) < (depth - 52) / 70) c = 'k'; // some no escuro
+/** Ruído de valor 2D suave (determinístico, sem estado). */
+function vnoise(x, y, s) {
+  const x0 = Math.floor(x);
+  const y0 = Math.floor(y);
+  const fx = x - x0;
+  const fy = y - y0;
+  const u = fx * fx * (3 - 2 * fx);
+  const v = fy * fy * (3 - 2 * fy);
+  const a = hash2(x0, y0, s) * (1 - u) + hash2(x0 + 1, y0, s) * u;
+  const b = hash2(x0, y0 + 1, s) * (1 - u) + hash2(x0 + 1, y0 + 1, s) * u;
+  return a * (1 - v) + b * v;
+}
+
+const fbm = (x, y, s) => 0.6 * vnoise(x, y, s) + 0.3 * vnoise(x * 2, y * 2, s + 1) + 0.1 * vnoise(x * 4, y * 4, s + 2);
+
+/**
+ * Silhueta orgânica da encosta: y do topo de cada coluna (H onde não há encosta).
+ * Rampa suave até o platô da torre + ruído em duas escalas: nada de degraus.
+ */
+export function cliffProfile(sceneSeed = 3303) {
+  const s = (sceneSeed + 1) | 0;
+  const top = new Array(W).fill(H);
+  for (let x = CLIFF_X0; x < W; x++) {
+    const t = Math.min(1, (x - CLIFF_X0) / (236 - CLIFF_X0));
+    let y = 146 - 33 * (t * t * (3 - 2 * t));
+    if (x > 236) y = 111 + Math.max(0, x - 271) * 0.18;
+    y += (vnoise(x / 6, 1.5, s) - 0.5) * 5 + (vnoise(x / 2.3, 9.5, s + 3) - 0.5) * 2.4;
+    y = Math.round(y);
+    if (Math.abs(x - TOWER_CX) <= TOWER_HALF) y = Math.min(y, BASE_Y - 1);
+    top[x] = y;
+  }
+  return top;
+}
+
+// pontos da estrada [x, y]: sobe em S suave da base à porta
+const ROAD_PTS = [[168, 168], [186, 161], [204, 155], [222, 150], [236, 141], [227, 131], [239, 123], [250, 117], [252, 113]];
+
+/** Amostra a trilha com Catmull-Rom: [x, y, progresso]. */
+function roadCurve() {
+  const P = [ROAD_PTS[0], ...ROAD_PTS, ROAD_PTS[ROAD_PTS.length - 1]];
+  const out = [];
+  for (let i = 1; i < P.length - 2; i++) {
+    for (let k = 0; k < 30; k++) {
+      const t = k / 30;
+      const f = (a, b, c, d) => 0.5 * (2 * b + (-a + c) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (-a + 3 * b - 3 * c + d) * t * t * t);
+      out.push([f(P[i - 1][0], P[i][0], P[i + 1][0], P[i + 2][0]), f(P[i - 1][1], P[i][1], P[i + 1][1], P[i + 2][1]), 0]);
+    }
+  }
+  out.forEach((p, i) => { p[2] = i / (out.length - 1); });
+  return out;
+}
+
+/** Máscara da estrada: faixa de largura variável com bordas gastas. */
+function roadMask(top, rng) {
+  const curve = roadCurve();
+  const mask = new Grid(W, H);
+  for (let y = 100; y < H; y++) {
+    for (let x = CLIFF_X0; x < W; x++) {
+      if (y <= top[x] + 1) continue;
+      let best = 1e9;
+      let prog = 0;
+      for (const [cx, cy, p] of curve) {
+        const d = Math.hypot(x - cx, (y - cy) * 1.15);
+        if (d < best) { best = d; prog = p; }
+      }
+      const half = 6.3 - 1.4 * prog + (vnoise(x * 0.35, y * 0.35, 77) - 0.5) * 2.4;
+      if (best <= half) mask.set(x, y, '#');
+    }
+  }
+  // bordas gastas: pedras soltas/ausentes na margem
+  const drop = [];
+  for (let y = 1; y < H - 1; y++) {
+    for (let x = 1; x < W - 1; x++) {
+      if (mask.get(x, y) !== '#') continue;
+      const edge = mask.get(x - 1, y) !== '#' || mask.get(x + 1, y) !== '#' || mask.get(x, y - 1) !== '#' || mask.get(x, y + 1) !== '#';
+      if (edge && rng() < 0.3) drop.push([x, y]);
+    }
+  }
+  for (const [x, y] of drop) mask.set(x, y, '.');
+  return mask;
+}
+
+function paintBoulder(g, cx, cy, r, rng, mossy) {
+  const p1 = rng() * 6.28;
+  const p2 = rng() * 6.28;
+  const inside = (x, y) => {
+    const dx = x + 0.5 - cx;
+    const dy = (y + 0.5 - cy) / 0.8;
+    const th = Math.atan2(dy, dx);
+    return Math.hypot(dx, dy) <= r * (1 + 0.22 * Math.sin(3 * th + p1) + 0.12 * Math.sin(5 * th + p2));
+  };
+  const R = Math.ceil(r * 1.5);
+  for (let y = Math.floor(cy - R); y <= cy + R; y++) {
+    for (let x = Math.floor(cx - R); x <= cx + R; x++) {
+      if (!inside(x, y)) continue;
+      let c = 'a';
+      if (!inside(x, y + 1) || !inside(x + 1, y)) c = 'd';
+      else if (!inside(x, y - 1)) c = mossy && rng() < 0.6 ? (rng() < 0.5 ? 'm' : 'e') : 'g';
+      else if (!inside(x - 1, y - 1) || !inside(x - 1, y)) c = 'h';
+      else if (rng() < 0.08) c = rng() < 0.5 ? 'h' : 'd';
       g.set(x, y, c);
     }
-    if (rng() < 0.2) g.set(x, top - 1, 'm'); // tufos de musgo nos degraus
   }
+  for (let x = Math.floor(cx - R); x <= cx + R; x++) {
+    for (let y = Math.floor(cy - R); y <= cy + R; y++) {
+      if (inside(x, y) && !inside(x, y + 1) && g.get(x, y + 1) !== 'k') g.set(x, y + 1, 'k');
+    }
+  }
+}
+
+/**
+ * Encosta rochosa orgânica com uma estrada de pedras irregulares que serpenteia até a porta.
+ * Retorna { grid, top, road } (road = máscara '#').
+ */
+export function buildCliff(sceneSeed, rng) {
+  const top = cliffProfile(sceneSeed);
+  const g = new Grid(W, H);
+  const hs = (sceneSeed + 1) | 0;
+
+  // 1) face rochosa: relevo por ruído (luz vinda de cima-esquerda), borda clara do lado da tempestade
+  for (let x = CLIFF_X0; x < W; x++) {
+    const lit = (top[x - 1] ?? H) > top[x];
+    for (let y = top[x]; y < H; y++) {
+      const depth = y - top[x];
+      const hgt = fbm(x * 0.13, y * 0.17, hs);
+      const emb = hgt - fbm((x + 1) * 0.13, (y + 1) * 0.17, hs);
+      let c = hgt > 0.6 ? 'n' : 'd';
+      if (emb > 0.032) c = hgt > 0.52 ? 'a' : 'n';
+      else if (emb < -0.034 && hgt < 0.5) c = 'k';
+      else if (rng() < 0.02) c = 'a';
+      if (depth === 0) c = lit ? 'g' : 'h';
+      else if (depth === 1) c = lit ? 'h' : 'a';
+      else if (y < (top[x - 1] ?? H)) c = 'h'; // face exposta à esquerda
+      g.set(x, y, c);
+    }
+  }
+  // 2) fissuras
+  for (let i = 0; i < 9; i++) {
+    let x = CLIFF_X0 + 20 + Math.floor(rng() * (W - CLIFF_X0 - 24));
+    let y = top[x] + 8 + Math.floor(rng() * 24);
+    const len = 6 + Math.floor(rng() * 9);
+    for (let k = 0; k < len; k++) {
+      g.set(x, y, 'k');
+      if (rng() < 0.5) g.set(x + 1, y, 'a');
+      y += 1;
+      x += rng() < 0.4 ? (rng() < 0.5 ? -1 : 1) : 0;
+    }
+  }
+  // 3) estrada (máscara primeiro, para os blocos soltos evitarem a trilha)
+  const road = roadMask(top, rng);
+  const nearRoad = (cx, cy, r) => {
+    for (let y = Math.floor(cy - r - 3); y <= cy + r + 3; y++) for (let x = Math.floor(cx - r - 3); x <= cx + r + 3; x++) if (road.get(x, y) === '#') return true;
+    return false;
+  };
+  // 4) blocos soltos
+  for (let n = 0, placed = 0; n < 80 && placed < 9; n++) {
+    const r = 2.5 + rng() * 3.5;
+    const cx = CLIFF_X0 + 10 + Math.floor(rng() * (W - CLIFF_X0 - 14));
+    const cy = top[cx] + 10 + Math.floor(rng() * 50);
+    if (cy + r > H - 4 || nearRoad(cx, cy, r)) continue;
+    paintBoulder(g, cx, cy, r, rng, rng() < 0.5);
+    placed++;
+  }
+  // 5) pedras da estrada: diagrama de potência (células irregulares) + juntas finas
+  const seeds = [];
+  for (let y = 104; y < 178; y += 6) {
+    for (let x = 164; x < 268; x += 6) {
+      seeds.push({ x: x + (rng() - 0.5) * 5, y: y + (rng() - 0.5) * 5, r: 2.2 + rng() * 2.2, kind: rng() < 0.05 ? 1 : rng() < 0.1 ? 2 : 0, tone: rng() });
+    }
+  }
+  const owner = new Array(W * H).fill(-1);
+  const idx = (x, y) => y * W + x;
+  for (let y = 0; y < H; y++) {
+    for (let x = 0; x < W; x++) {
+      if (road.get(x, y) !== '#') continue;
+      let m1 = 1e9;
+      let m2 = 1e9;
+      let b = -1;
+      for (let i = 0; i < seeds.length; i++) {
+        const s = seeds[i];
+        if (Math.abs(s.x - x) > 12 || Math.abs(s.y - y) > 12) continue;
+        const m = Math.hypot(x - s.x, (y - s.y) * 1.1) - s.r + (hash2(x, y, 5) - 0.5) * 0.6;
+        if (m < m1) { m2 = m1; m1 = m; b = i; } else if (m < m2) m2 = m;
+      }
+      owner[idx(x, y)] = m2 - m1 < 0.85 ? -2 : b; // -2 = junta
+    }
+  }
+  const own = (x, y) => (x < 0 || y < 0 || x >= W || y >= H ? -1 : owner[idx(x, y)]);
+  const TONES = [['h', 'g', 'a'], ['a', 'h', 'd'], ['g', 'w', 'h']];
+  for (let y = 0; y < H; y++) {
+    for (let x = 0; x < W; x++) {
+      const o = owner[idx(x, y)];
+      if (o === -1) continue;
+      if (o === -2) {
+        const r = rng();
+        g.set(x, y, r < 0.14 ? 'm' : r < 0.18 ? 'e' : r < 0.45 ? 'd' : 'k');
+        continue;
+      }
+      const s = seeds[o];
+      const [base, hi, lo] = TONES[s.tone < 0.62 ? 0 : s.tone < 0.88 ? 1 : 2];
+      let c = base;
+      if (own(x, y - 1) !== o) c = hi; // aresta de cima clara
+      else if (own(x, y + 1) !== o) c = lo; // aresta de baixo escura
+      else if (own(x - 1, y) !== o && own(x, y - 1) === o && rng() < 0.5) c = hi;
+      else if (rng() < 0.07) c = lo;
+      if (s.kind === 1) c = rng() < 0.18 ? 'n' : own(x, y - 1) !== o ? 'k' : 'd'; // pedra faltando
+      else if (s.kind === 2 && x - s.x - (y - s.y) > 2.5) c = 'd'; // pedra quebrada
+      g.set(x, y, c);
+    }
+  }
+  // sombra sob a borda de baixo, borda de cima da faixa e tufos de grama
+  for (let y = 1; y < H - 1; y++) {
+    for (let x = CLIFF_X0; x < W; x++) {
+      if (road.get(x, y) === '#' || y <= top[x]) continue;
+      if (road.get(x, y - 1) === '#' && rng() < 0.9) g.set(x, y, 'k');
+      else if (road.get(x, y + 1) === '#' && rng() < 0.45) g.set(x, y, 'a');
+      if ((road.get(x, y + 1) === '#' || road.get(x, y - 1) === '#') && rng() < 0.12) {
+        g.set(x, y, rng() < 0.5 ? 'm' : 'e');
+        if (rng() < 0.5) g.set(x, y - 1, 'm');
+      }
+    }
+  }
+  // 6) tufos de musgo na crista e some no escuro
+  for (let x = CLIFF_X0; x < W; x++) {
+    if (rng() < 0.22) {
+      g.set(x, top[x] - 1, 'm');
+      if (rng() < 0.4) g.set(x, top[x] - 2, rng() < 0.5 ? 'e' : 'm');
+      if (rng() < 0.3) g.set(x + 1, top[x] - 1, 'm');
+    }
+    for (let y = top[x] + 56; y < H; y++) {
+      if (road.get(x, y) !== '#' && bayer(x, y) < (y - top[x] - 56) / 66) g.set(x, y, 'k');
+    }
+  }
+  return { grid: g, top, road };
 }
 
 function buildFar(seed) {
@@ -91,7 +294,7 @@ function buildMid(seed) {
   }
   mask.rect(T - 1, 1, 2, 8, '#');
   const g = new Grid(W, H);
-  paintCliff(g, rng);
+  g.stamp(buildCliff(seed - 1, rng).grid.rows(), 0, 0);
   stoneShade(g, mask, { base: 'a', light: 'g', dark: 'd' }, rng);
   // faixa de luz na face esquerda da torre
   for (let y = 26; y < BASE_Y; y++) {
