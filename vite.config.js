@@ -35,5 +35,7 @@ export default defineConfig(({ command }) => ({
   test: {
     environment: 'node',
     include: ['tests/**/*.test.js'],
+    // Procedural scene tests render many full frames; give slow CI runners headroom.
+    testTimeout: 30000,
   },
 }));
