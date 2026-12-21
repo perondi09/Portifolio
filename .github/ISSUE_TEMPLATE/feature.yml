@@ -1,0 +1,19 @@
+name: Ideia ou melhoria
+description: Sugira uma funcionalidade ou ajuste
+title: 'feat: '
+labels: ['enhancement']
+body:
+  - type: textarea
+    id: ideia
+    attributes:
+      label: Qual é a ideia?
+    validations:
+      required: true
+  - type: textarea
+    id: motivo
+    attributes:
+      label: Por que isso ajudaria?
+  - type: textarea
+    id: alternativas
+    attributes:
+      label: Alternativas consideradas
