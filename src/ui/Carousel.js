@@ -1,4 +1,4 @@
-class Carousel {
+export class Carousel {
   constructor() {
     this.filmstrip = document.getElementById('projects-strip');
     this.btnPrev = document.getElementById('btn-prev');

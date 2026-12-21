@@ -1,12 +1,12 @@
 :root {
     --primary-bg: #1a1a1a;
-    --secondary-bg: rgba(10, 10, 10, 0.7);
-    --overlay: rgba(0, 0, 0, 0.6);
+    --secondary-bg: rgb(10 10 10 / 70%);
+    --overlay: rgb(0 0 0 / 60%);
     --text: #eaeaea;
     --accent: #ffd700;
     --link: #66b2ff;
     --border: #444;
-    --glow: rgba(255, 215, 0, 0.6);
+    --glow: rgb(255 215 0 / 60%);
 }
 
 * {
@@ -63,40 +63,40 @@ body {
     width: 80%;
     max-width: 900px;
     text-align: center;
-    animation: slideIn 0.6s ease-out;
+    animation: slide-in 0.6s ease-out;
 }
 
 .scene-content-projects {
     max-width: 700px;
 }
 
-@keyframes slideIn {
+@keyframes slide-in {
     from { opacity: 0; transform: translateY(20px); }
     to { opacity: 1; transform: translateY(0); }
 }
 
-#scene-1 { background-image: url('../img/cenario1.gif'); }
-#scene-2 { background-image: url('../img/cenario2.gif'); }
-#scene-3 { background-image: url('../img/cenario3.gif'); }
+#scene-1 { background-image: url('/assets/img/cenario1.gif'); }
+#scene-2 { background-image: url('/assets/img/cenario2.gif'); }
+#scene-3 { background-image: url('/assets/img/cenario3.gif'); }
 
 .title-main {
     font-size: 2.5em;
     color: var(--text);
-    text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+    text-shadow: 2px 2px 4px rgb(0 0 0 / 50%);
     margin-bottom: 10px;
 }
 
 .title-sub {
     font-size: 1.2em;
     color: var(--accent);
-    text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+    text-shadow: 2px 2px 4px rgb(0 0 0 / 50%);
     margin-bottom: 20px;
 }
 
 .title-section {
     font-size: 1.5em;
     color: var(--accent);
-    text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+    text-shadow: 2px 2px 4px rgb(0 0 0 / 50%);
     margin-bottom: 25px;
 }
 
@@ -187,7 +187,7 @@ body {
 }
 
 .carousel-btn:hover {
-    background: rgba(255,255,255,0.2);
+    background: rgb(255 255 255 / 20%);
     border-color: var(--text);
 }
 
@@ -248,7 +248,7 @@ body {
 
 /* RESPONSIVIDADE */
 
-@media (max-width: 1024px) {
+@media (width <= 1024px) {
     .scene-content { width: 90%; }
     .title-main { font-size: 2em; }
     .title-sub, .title-section { font-size: 1em; }
@@ -258,7 +258,7 @@ body {
     .character img { height: 400px; }
 }
 
-@media (max-width: 768px) {
+@media (width <= 768px) {
     .scene-content { width: 85%; }
     .tech-stack { gap: 12px; }
     .tech-stack img { height: 45px; width: 45px; }
@@ -268,7 +268,7 @@ body {
     .character img { height: 300px; }
 }
 
-@media (max-width: 480px) {
+@media (width <= 480px) {
     .title-main { font-size: 1.2em; }
     .title-sub, .title-section { font-size: 0.9em; }
     .scene-content { width: 90%; padding: 15px; }

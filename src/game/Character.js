@@ -1,4 +1,4 @@
-class Character {
+export class Character {
   constructor(element, screenWidth) {
     this.element = element;
     this.img = element.querySelector('img');
