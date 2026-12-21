@@ -1,0 +1,268 @@
+# Pixel art do portfólio
+
+Arte 8-bit original, em estilo dark fantasy, feita com código para o portfólio de Guilherme Perondi. Cada sprite é uma grade de caracteres com uma paleta fixa de 25 cores e cada cena é pintada proceduralmente em 320×180. Abaixo estão todos os frames, props, relíquias e cenas separados para você ver e reutilizar. Para cada animação há os frames individuais (`frame-N.png`, 1x e `frame-N@4x.png`) e um spritesheet horizontal (`sheet.png` e `sheet@4x.png`).
+
+## Cavaleiro
+
+### Cavaleiro
+
+- Tamanho: 32×40 px por frame
+- Frames: 12
+- Animações: `idle` (4 frames, 3 fps), `walk` (6 frames, 9 fps), `interact` (2 frames, 3 fps)
+- Frames individuais (1x e @4x): [`knight/`](knight/)
+
+![Cavaleiro - idle](knight/idle/sheet@4x.png)
+
+![Cavaleiro - walk](knight/walk/sheet@4x.png)
+
+![Cavaleiro - interact](knight/interact/sheet@4x.png)
+
+## Props
+
+### Ponto de descanso
+
+- Tamanho: 24×28 px por frame
+- Frames: 4
+- Animações: `burn` (4 frames, 7 fps)
+- Frames individuais (1x e @4x): [`props/campfire/`](props/campfire/)
+
+![Ponto de descanso - burn](props/campfire/burn/sheet@4x.png)
+
+<sub>Spritesheet: `props/campfire/burn/sheet@4x.png`</sub>
+
+### Tocha de parede
+
+- Tamanho: 16×34 px por frame
+- Frames: 3
+- Animações: `burn` (4 frames, 8 fps)
+- Frames individuais (1x e @4x): [`props/torch/`](props/torch/)
+
+![Tocha de parede - burn](props/torch/burn/sheet@4x.png)
+
+<sub>Spritesheet: `props/torch/burn/sheet@4x.png`</sub>
+
+### Portal rúnico
+
+- Tamanho: 30×38 px por frame
+- Frames: 2
+- Animações: `dormant` (1 frame, 1 fps), `active` (1 frame, 1 fps)
+- Frames individuais (1x e @4x): [`props/rune_gate/`](props/rune_gate/)
+
+![Portal rúnico - dormant](props/rune_gate/dormant/sheet@4x.png)
+
+![Portal rúnico - active](props/rune_gate/active/sheet@4x.png)
+
+### Pedestal
+
+- Tamanho: 36×14 px por frame
+- Frames: 1
+- Animações: `still` (1 frame, 1 fps)
+- Frames individuais (1x e @4x): [`props/pedestal/`](props/pedestal/)
+
+![Pedestal - still](props/pedestal/still/sheet@4x.png)
+
+<sub>Spritesheet: `props/pedestal/still/sheet@4x.png`</sub>
+
+### Corvo
+
+- Tamanho: 18×15 px por frame
+- Frames: 2
+- Animações: `idle` (4 frames, 2 fps)
+- Frames individuais (1x e @4x): [`props/crow/`](props/crow/)
+
+![Corvo - idle](props/crow/idle/sheet@4x.png)
+
+<sub>Spritesheet: `props/crow/idle/sheet@4x.png`</sub>
+
+### Corvo em voo
+
+- Tamanho: 14×10 px por frame
+- Frames: 2
+- Animações: `fly` (2 frames, 5 fps)
+- Frames individuais (1x e @4x): [`props/crow_fly/`](props/crow_fly/)
+
+![Corvo em voo - fly](props/crow_fly/fly/sheet@4x.png)
+
+<sub>Spritesheet: `props/crow_fly/fly/sheet@4x.png`</sub>
+
+### Carta
+
+- Tamanho: 16×12 px por frame
+- Frames: 2
+- Animações: `glow` (2 frames, 2 fps)
+- Frames individuais (1x e @4x): [`props/scroll/`](props/scroll/)
+
+![Carta - glow](props/scroll/glow/sheet@4x.png)
+
+<sub>Spritesheet: `props/scroll/glow/sheet@4x.png`</sub>
+
+### Lápide
+
+- Tamanho: 24×30 px por frame
+- Frames: 1
+- Animações: `still` (1 frame, 1 fps)
+- Frames individuais (1x e @4x): [`props/gravestone/`](props/gravestone/)
+
+![Lápide - still](props/gravestone/still/sheet@4x.png)
+
+<sub>Spritesheet: `props/gravestone/still/sheet@4x.png`</sub>
+
+### Estandarte
+
+- Tamanho: 22×38 px por frame
+- Frames: 2
+- Animações: `wave` (2 frames, 2 fps)
+- Frames individuais (1x e @4x): [`props/banner/`](props/banner/)
+
+![Estandarte - wave](props/banner/wave/sheet@4x.png)
+
+<sub>Spritesheet: `props/banner/wave/sheet@4x.png`</sub>
+
+### Caveira
+
+- Tamanho: 8×8 px por frame
+- Frames: 1
+- Animações: `still` (1 frame, 1 fps)
+- Frames individuais (1x e @4x): [`props/skull/`](props/skull/)
+
+![Caveira - still](props/skull/still/sheet@4x.png)
+
+<sub>Spritesheet: `props/skull/still/sheet@4x.png`</sub>
+
+## Relíquias
+
+### Node.js
+
+- Tamanho: 32×32 px por frame
+- Frames: 2
+- Animações: `glow` (2 frames, 2 fps)
+- Frames individuais (1x e @4x): [`relics/node/`](relics/node/)
+
+![Node.js - glow](relics/node/glow/sheet@4x.png)
+
+<sub>Spritesheet: `relics/node/glow/sheet@4x.png`</sub>
+
+### TypeScript
+
+- Tamanho: 32×32 px por frame
+- Frames: 2
+- Animações: `glow` (2 frames, 2 fps)
+- Frames individuais (1x e @4x): [`relics/typescript/`](relics/typescript/)
+
+![TypeScript - glow](relics/typescript/glow/sheet@4x.png)
+
+<sub>Spritesheet: `relics/typescript/glow/sheet@4x.png`</sub>
+
+### React
+
+- Tamanho: 32×32 px por frame
+- Frames: 2
+- Animações: `glow` (2 frames, 2 fps)
+- Frames individuais (1x e @4x): [`relics/react/`](relics/react/)
+
+![React - glow](relics/react/glow/sheet@4x.png)
+
+<sub>Spritesheet: `relics/react/glow/sheet@4x.png`</sub>
+
+### C#
+
+- Tamanho: 32×32 px por frame
+- Frames: 2
+- Animações: `glow` (2 frames, 2 fps)
+- Frames individuais (1x e @4x): [`relics/csharp/`](relics/csharp/)
+
+![C# - glow](relics/csharp/glow/sheet@4x.png)
+
+<sub>Spritesheet: `relics/csharp/glow/sheet@4x.png`</sub>
+
+### .NET
+
+- Tamanho: 32×32 px por frame
+- Frames: 2
+- Animações: `glow` (2 frames, 2 fps)
+- Frames individuais (1x e @4x): [`relics/dotnet/`](relics/dotnet/)
+
+![.NET - glow](relics/dotnet/glow/sheet@4x.png)
+
+<sub>Spritesheet: `relics/dotnet/glow/sheet@4x.png`</sub>
+
+### AWS
+
+- Tamanho: 32×32 px por frame
+- Frames: 2
+- Animações: `glow` (2 frames, 2 fps)
+- Frames individuais (1x e @4x): [`relics/aws/`](relics/aws/)
+
+![AWS - glow](relics/aws/glow/sheet@4x.png)
+
+<sub>Spritesheet: `relics/aws/glow/sheet@4x.png`</sub>
+
+## Cenas
+
+Cenas exportadas em 320×180 (1x) e 1280×720 (@4x), no instante `t = 0`.
+
+### Ruínas do Início
+
+- Tamanho: 320×180 px (1x) e 1280×720 px (@4x)
+- Arquivos: [`scenes/ruinas.png`](scenes/ruinas.png), [`scenes/ruinas@4x.png`](scenes/ruinas@4x.png)
+
+![Ruínas do Início](scenes/ruinas@4x.png)
+
+### Catacumbas dos Projetos
+
+- Tamanho: 320×180 px (1x) e 1280×720 px (@4x)
+- Arquivos: [`scenes/catacumbas.png`](scenes/catacumbas.png), [`scenes/catacumbas@4x.png`](scenes/catacumbas@4x.png)
+
+![Catacumbas dos Projetos](scenes/catacumbas@4x.png)
+
+### Torre do Mensageiro
+
+- Tamanho: 320×180 px (1x) e 1280×720 px (@4x)
+- Arquivos: [`scenes/torre.png`](scenes/torre.png), [`scenes/torre@4x.png`](scenes/torre@4x.png)
+
+![Torre do Mensageiro](scenes/torre@4x.png)
+
+![Torre do Mensageiro com relâmpago](scenes/torre-raio@4x.png)
+
+## Paleta
+
+24 cores. Arquivos: [`palette.png`](palette.png), [`palette@4x.png`](palette@4x.png), [`palette.json`](palette.json) e [`palette.gpl`](palette.gpl) (paleta do GIMP/Aseprite).
+
+![Paleta](palette@4x.png)
+
+| Chave | Nome | Hex |
+| --- | --- | --- |
+| `k` | contorno | `#0d0b12` |
+| `d` | noite | `#1b1826` |
+| `n` | roxo noturno | `#2c2745` |
+| `s` | crepúsculo | `#453e6b` |
+| `b` | azul escuro | `#3d4a6b` |
+| `u` | azul frio | `#6a7ba0` |
+| `l` | névoa | `#9fb0cc` |
+| `a` | ferro | `#3b3b44` |
+| `h` | pedra | `#6c6c76` |
+| `g` | pedra clara | `#a6a6ae` |
+| `w` | osso | `#d8d0b8` |
+| `x` | osso claro | `#f2ecd6` |
+| `r` | ferrugem | `#7a3a22` |
+| `t` | cobre | `#b0622f` |
+| `o` | brasa | `#e0782a` |
+| `y` | âmbar | `#f7b83c` |
+| `f` | chama | `#ffe9a0` |
+| `m` | musgo escuro | `#2d4a2b` |
+| `e` | musgo | `#5c8a3a` |
+| `v` | verde node | `#8bb04a` |
+| `p` | roxo | `#5b3a8a` |
+| `q` | roxo claro | `#9a6fd0` |
+| `c` | ciano | `#35c4d8` |
+| `i` | azul ts | `#1f6fd1` |
+
+## Regenerar
+
+Os arquivos desta pasta são gerados a partir do código em `src/art`. Para recriá-los:
+
+```bash
+npm run export:art
+```
+
+Pixel art por Guilherme Perondi, livre para reutilizar com crédito ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)).
