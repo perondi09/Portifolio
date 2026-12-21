@@ -1,0 +1,171 @@
+import {
+  knight, campfire, torch, runeGate, pedestalSprite, crow, crowFlying,
+  scrollSprite, gravestoneSprite, bannerSprite, skull, relicList,
+} from '../src/art/sprites/index.js';
+import { PALETTE, PALETTE_NAMES } from '../src/art/palette.js';
+import { getSpriteCanvas, animFrame } from '../src/art/render.js';
+import {
+  createRuinasScene, createCatacumbasScene, createTorreScene, SCENE_W, SCENE_H,
+} from '../src/art/scenes/index.js';
+
+const app = document.getElementById('app');
+const animated = []; // { ctx, w, h, draw(ctx, t) }
+
+function section(title, note) {
+  const h = document.createElement('h2');
+  h.textContent = title;
+  app.append(h);
+  if (note) {
+    const p = document.createElement('p');
+    p.className = 'note';
+    p.textContent = note;
+    app.append(p);
+  }
+  const row = document.createElement('div');
+  row.className = 'row';
+  app.append(row);
+  return row;
+}
+
+function makeCanvas(w, h, scale) {
+  const canvas = document.createElement('canvas');
+  canvas.width = w * scale;
+  canvas.height = h * scale;
+  const ctx = canvas.getContext('2d');
+  ctx.imageSmoothingEnabled = false;
+  return { canvas, ctx };
+}
+
+function cell(row, label, w, h, scale, draw) {
+  const c = document.createElement('div');
+  c.className = 'cell';
+  const { canvas, ctx } = makeCanvas(w, h, scale);
+  const small = document.createElement('small');
+  small.textContent = label;
+  c.append(canvas, small);
+  row.append(c);
+  animated.push({ ctx, w: w * scale, h: h * scale, draw });
+}
+
+const blit = (ctx, sprite, anim, t, x, y, scale, flip) =>
+  ctx.drawImage(getSpriteCanvas(sprite, animFrame(sprite, anim, t), scale, flip), x, y);
+
+/* ---- Cavaleiro ---- */
+{
+  const row = section('Cavaleiro', 'Protagonista 32x40. Idle (4 frames), caminhada (6), interagir (2). Direita e esquerda (flip).');
+  for (const name of Object.keys(knight.animations)) {
+    const n = knight.animations[name].frames.length;
+    for (const flip of [false, true]) {
+      cell(row, `${name} - ${n} frames ${flip ? '(esq)' : '(dir)'}`, 32, 40, 4, (ctx, t) =>
+        blit(ctx, knight, name, t, 0, 0, 4, flip));
+    }
+  }
+}
+
+/* ---- Props ---- */
+{
+  const row = section('Props', 'Todos animados. Fogueira, tocha, portal rúnico (dormente e ativo), corvo, carta, lápide, estandarte.');
+  const S = 4;
+  cell(row, 'ponto de descanso (4f)', 24, 28, S, (ctx, t) => blit(ctx, campfire, 'burn', t, 0, 0, S, false));
+  cell(row, 'tocha de parede (3f)', 16, 34, S, (ctx, t) => blit(ctx, torch, 'burn', t, 0, 0, S, false));
+  cell(row, 'portal rúnico: dormente', 30, 38, S, (ctx, t) => blit(ctx, runeGate, 'dormant', t, 0, 0, S, false));
+  cell(row, 'portal rúnico: ativo', 30, 38, S, (ctx, t) => blit(ctx, runeGate, 'active', t, 0, 0, S, false));
+  cell(row, 'corvo parado (2f)', 18, 15, S, (ctx, t) => blit(ctx, crow, 'idle', t, 0, 0, S, false));
+  cell(row, 'corvo em voo (2f)', 14, 10, S, (ctx, t) => blit(ctx, crowFlying, 'fly', t, 0, 0, S, false));
+  cell(row, 'carta (2f)', 16, 12, S, (ctx, t) => blit(ctx, scrollSprite, 'glow', t, 0, 0, S, false));
+  cell(row, 'lápide (nome)', 24, 30, S, (ctx, t) => blit(ctx, gravestoneSprite, 'still', t, 0, 0, S, false));
+  cell(row, 'estandarte (2f)', 22, 38, S, (ctx, t) => blit(ctx, bannerSprite, 'wave', t, 0, 0, S, false));
+  cell(row, 'caveira', 8, 8, S, (ctx, t) => blit(ctx, skull, 'still', t, 0, 0, S, false));
+  cell(row, 'pedestal', 36, 14, S, (ctx, t) => blit(ctx, pedestalSprite, 'still', t, 0, 0, S, false));
+}
+
+/* ---- Relíquias ---- */
+{
+  const row = section('Relíquias da stack', 'Seis relíquias 32x32 sobre pedestais, com frame de brilho.');
+  const S = 4;
+  for (const relic of relicList) {
+    cell(row, relic.label, 36, 48, S, (ctx, t) => {
+      blit(ctx, pedestalSprite, 'still', t, 0, 34 * S, S, false);
+      const bob = Math.round(Math.sin(t * 2.5) * 1) * S;
+      ctx.drawImage(getSpriteCanvas(relic, Math.floor(t * 2) % 2, S, false), 2 * S, (2 * S) + bob);
+    });
+  }
+}
+
+/* ---- Cenas ---- */
+{
+  const avail = Math.max(320, app.clientWidth);
+  const SC = Math.max(1, Math.min(4, Math.floor(avail / SCENE_W))); // escala inteira
+  const scenes = [createRuinasScene(), createCatacumbasScene(), createTorreScene()];
+  const notes = {
+    ruinas: 'Arcos góticos em ruínas, castelo distante, lua, névoa e o ponto de descanso (fogueira).',
+    catacumbas: 'Cofres subterrâneos, pilares, nichos com caveiras e tochas com luz tremeluzente.',
+    torre: 'Torre alta num penhasco, corvos em voo, nuvens correndo, chuva e relâmpagos.',
+  };
+
+  const hd = document.createElement('h2');
+  hd.textContent = `Cavaleiro atravessando as Ruínas (escala ${SC}x)`;
+  app.append(hd);
+  const pn = document.createElement('p');
+  pn.className = 'note';
+  pn.textContent = 'Caminhada em loop sobre a cena (a): fundo, cavaleiro, depois névoa e vinheta em primeiro plano.';
+  app.append(pn);
+  {
+    const scene = scenes[0];
+    const { canvas, ctx } = makeCanvas(SCENE_W, SCENE_H, 1);
+    canvas.style.width = `${SCENE_W * SC}px`;
+    canvas.style.height = `${SCENE_H * SC}px`;
+    app.append(canvas);
+    animated.push({
+      ctx, w: SCENE_W, h: SCENE_H,
+      draw: (c, t) => {
+        scene.paintBackground(c, t);
+        const x = ((t * 34) % (SCENE_W + 64)) - 32;
+        const f = animFrame(knight, 'walk', t);
+        c.drawImage(getSpriteCanvas(knight, f, 1, false), Math.round(x), scene.groundY - 39);
+        scene.paintForeground(c, t);
+      },
+    });
+  }
+
+  for (const scene of scenes) {
+    const h2 = document.createElement('h2');
+    h2.textContent = `Cena: ${scene.name} (escala ${SC}x)`;
+    app.append(h2);
+    const p = document.createElement('p');
+    p.className = 'note';
+    p.textContent = notes[scene.id];
+    app.append(p);
+    const { canvas, ctx } = makeCanvas(SCENE_W, SCENE_H, 1);
+    canvas.style.width = `${SCENE_W * SC}px`;
+    canvas.style.height = `${SCENE_H * SC}px`;
+    app.append(canvas);
+    animated.push({ ctx, w: SCENE_W, h: SCENE_H, draw: (c, t) => scene.paint(c, SCENE_W, SCENE_H, t) });
+  }
+}
+
+/* ---- Paleta ---- */
+{
+  const h = document.createElement('h2');
+  h.textContent = `Paleta (${Object.keys(PALETTE).length} cores)`;
+  app.append(h);
+  const wrap = document.createElement('div');
+  wrap.className = 'swatches';
+  for (const [ch, hex] of Object.entries(PALETTE)) {
+    const d = document.createElement('div');
+    d.className = 'sw';
+    d.innerHTML = `<i style="background:${hex}"></i><b>${ch}</b> ${hex}<br>${PALETTE_NAMES[ch] ?? ''}`;
+    wrap.append(d);
+  }
+  app.append(wrap);
+}
+
+function loop(ms) {
+  const t = ms / 1000;
+  for (const a of animated) {
+    a.ctx.clearRect(0, 0, a.w, a.h);
+    a.draw(a.ctx, t);
+  }
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
