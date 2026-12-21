@@ -2,7 +2,7 @@ import { createLayerCache, mulberry32, renderSprite, animFrame } from '../render
 import { torch, skull } from '../sprites/props.js';
 import {
   Grid, SCENE_W as W, SCENE_H as H, ditherRect, stoneShade, roundArch, fogLayer, blitScroll,
-  glowLayer, vignette, fillStyle, defineScene,
+  glowLayer, vignetteLayer, fillStyle, defineScene,
 } from './common.js';
 
 /** "Catacumbas dos Projetos": cofres subterrâneos, pilares, nichos com caveiras e tochas. */
@@ -134,7 +134,6 @@ function buildNear(seed) {
 
 function buildFg(seed) {
   const g = new Grid(W, H);
-  vignette(g, 'k', 28, 10, 28, 0.55);
   ditherRect(g, 0, H - 6, W, 6, 'k', 0.8);
   void seed;
   return g;
@@ -145,13 +144,15 @@ export function createCatacumbasScene(seed = 2202) {
   const mid = createLayerCache(W, H, (ctx) => buildMid(seed + 1).paint(ctx));
   const near = createLayerCache(W, H, (ctx) => buildNear(seed + 2).paint(ctx));
   const fg = createLayerCache(W, H, (ctx) => buildFg(seed + 3).paint(ctx));
+  const vig = vignetteLayer(W, H, 'k', 28, 10, 28, 0.55);
   const fog = fogLayer(40, 'u', 0.34, seed * 0.007);
   const glows = [glowLayer(34), glowLayer(38), glowLayer(36)];
   const dustRng = mulberry32(seed + 8);
   const dust = Array.from({ length: 26 }, () => [dustRng() * W, 20 + dustRng() * 120, 0.4 + dustRng() * 0.8, dustRng() * 6]);
 
-  function background(ctx, t) {
-    far.blit(ctx);
+  const paintFar = (ctx) => far.blit(ctx);
+
+  function paintMid(ctx, t) {
     mid.blit(ctx);
     // luz das tochas (atrás dos objetos, sobre as paredes)
     TORCHES.forEach(([x, y], i) => {
@@ -161,6 +162,9 @@ export function createCatacumbasScene(seed = 2202) {
     TORCHES.forEach(([x, y], i) => {
       renderSprite(ctx, torch, animFrame(torch, 'burn', t + i * 0.37), x, y, 1, false);
     });
+  }
+
+  function paintNear(ctx, t) {
     near.blit(ctx);
     fillStyle(ctx, 'l');
     for (const [x, y, v, ph] of dust) {
@@ -170,7 +174,7 @@ export function createCatacumbasScene(seed = 2202) {
     }
   }
 
-  function foreground(ctx, t) {
+  function paintFront(ctx, t) {
     blitScroll(ctx, fog, 144, t, 7);
     fg.blit(ctx);
   }
@@ -179,8 +183,8 @@ export function createCatacumbasScene(seed = 2202) {
     id: 'catacumbas',
     name: 'Catacumbas dos Projetos',
     seed,
-    meta: { groundY: 168, torches: TORCHES },
-    background,
-    foreground,
+    meta: { groundY: 168, torches: TORCHES, anchor: 160 },
+    layers: { far: paintFar, mid: paintMid, near: paintNear, front: paintFront },
+    vignette: (ctx) => vig.blit(ctx),
   });
 }

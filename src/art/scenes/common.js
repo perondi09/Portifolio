@@ -206,21 +206,53 @@ export function glowLayer(R, hi = 'o', lo = 'r', max = 0.7) {
   });
 }
 
-/** Vinheta dithered nas bordas. */
-export function vignette(g, ch, left, top, right, strength = 0.6) {
-  for (let y = 0; y < g.h; y++) {
-    for (let x = 0; x < g.w; x++) {
-      let v = 0;
-      if (x < left) v = Math.max(v, 1 - x / left);
-      if (x >= g.w - right) v = Math.max(v, 1 - (g.w - 1 - x) / right);
-      if (y < top) v = Math.max(v, 1 - y / top);
-      if (v > 0 && bayer(x, y) < v * strength) g.set(x, y, ch);
+/**
+ * Vinheta dithered nas bordas de uma área w x h (px nativos). Pinta só `ch`, em Bayer.
+ * Nas cenas ela fica FORA da camada `front` (que repete em tiles no mundo): no jogo é desenhada uma
+ * única vez em espaço de tela; no preview/`paint()` entra por último sobre a cena de 320x180.
+ */
+export function vignetteLayer(w, h, ch, left, top, right, strength = 0.6) {
+  return createLayerCache(w, h, (ctx) => {
+    fillStyle(ctx, ch);
+    for (let y = 0; y < h; y++) {
+      for (let x = 0; x < w; x++) {
+        let v = 0;
+        if (x < left) v = Math.max(v, 1 - x / left);
+        if (x >= w - right) v = Math.max(v, 1 - (w - 1 - x) / right);
+        if (y < top) v = Math.max(v, 1 - y / top);
+        if (v > 0 && bayer(x, y) < v * strength) ctx.fillRect(x, y, 1, 1);
+      }
     }
-  }
+  });
 }
 
-/** Monta o objeto de cena (API pública usada pelo jogo e pelo preview). */
-export function defineScene({ id, name, seed, meta = {}, background, foreground }) {
+/** Vinheta única do jogo, em espaço de tela (viewW x SCENE_H), no mesmo estilo/paleta das cenas. */
+export function screenVignette(w, h = SCENE_H) {
+  return vignetteLayer(w, h, 'k', 26, 10, 26, 0.5);
+}
+
+/**
+ * Monta o objeto de cena (API pública usada pelo jogo e pelo preview).
+ * `layers` são as quatro camadas pintadas de trás para frente, cada uma `(ctx, t) => void`:
+ * far (céu/horizonte), mid (arquitetura distante), near (chão e adereços) e front (primeiro plano).
+ * O motor pode desenhá-las separadamente (parallax); `paintBackground` = far+mid+near.
+ * `vignette` (ctx,t) é a vinheta de 320x180, separada de `front`; `paintForeground` = front + vinheta.
+ * `meta.anchor`: x local da zona em que o parallax fica alinhado ao mundo.
+ */
+export function defineScene({ id, name, seed, meta = {}, layers, vignette, foreground }) {
+  const { far, mid, near, front } = layers;
+  // primeiro plano completo (front + vinheta): usado pelo preview/paint(); o jogo usa `front` + vinheta de tela
+  const fullFront =
+    foreground ??
+    ((ctx, t) => {
+      front(ctx, t);
+      vignette(ctx, t);
+    });
+  const background = (ctx, t) => {
+    far(ctx, t);
+    mid(ctx, t);
+    near(ctx, t);
+  };
   const scene = {
     id,
     name,
@@ -228,14 +260,16 @@ export function defineScene({ id, name, seed, meta = {}, background, foreground 
     width: SCENE_W,
     height: SCENE_H,
     ...meta,
+    layers: { far, mid, near, front },
+    vignette,
     paintBackground: background,
-    paintForeground: foreground,
+    paintForeground: fullFront,
     /** Pinta cena completa. (width,height) diferentes do nativo escalam; use inteiros. */
     paint(ctx, width = SCENE_W, height = SCENE_H, time = 0) {
       ctx.save();
       if (width !== SCENE_W || height !== SCENE_H) ctx.scale(width / SCENE_W, height / SCENE_H);
       background(ctx, time);
-      foreground(ctx, time);
+      fullFront(ctx, time);
       ctx.restore();
     },
   };
