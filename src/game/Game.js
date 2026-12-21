@@ -1,4 +1,7 @@
-class Game {
+import { Character } from './Character.js';
+import { Carousel } from '../ui/Carousel.js';
+
+export class Game {
   constructor() {
     this.worldElement = document.getElementById('game-world');
     this.character = new Character(
@@ -38,6 +41,3 @@ class Game {
   }
 }
 
-document.addEventListener('DOMContentLoaded', () => {
-  new Game();
-});

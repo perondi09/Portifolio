@@ -14,8 +14,6 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
 
-    <!-- Estilos -->
-    <link rel="stylesheet" href="./src/css/style.css">
 </head>
 
 <body>
@@ -24,7 +22,7 @@
 
         <!-- Personagem principal do portfólio -->
         <div id="character" class="character">
-            <img src="./src/img/peronsagem.gif" alt="Personagem animado - navegue entre seções">
+            <img src="/assets/img/peronsagem.gif" alt="Personagem animado - navegue entre seções">
         </div>
 
         <!-- ========== CENÁRIO 1: APRESENTAÇÃO ========== -->
@@ -35,12 +33,12 @@
 
                 <!-- Stack de tecnologias principais -->
                 <div class="tech-stack">                   
-                    <img src="./src/img/csharplogo.png" alt="C#" title="C#">
-                    <img src="./src/img/dotnetlogo.png" alt=".NET" title=".NET">
-                     <img src="./src/img/logoangular.png" alt="Angular" title="Angular">
-                    <img src="./src/img/sqllogo.png" alt="SQL Server" title="SQL Server">
-                    <img src="./src/img/mongodblogo.png" alt="MongoDB" title="MongoDB">
-                    <img src="./src/img/dockerlogo.png" alt="Docker" title="Docker">
+                    <img src="/assets/img/csharplogo.png" alt="C#" title="C#">
+                    <img src="/assets/img/dotnetlogo.png" alt=".NET" title=".NET">
+                     <img src="/assets/img/logoangular.png" alt="Angular" title="Angular">
+                    <img src="/assets/img/sqllogo.png" alt="SQL Server" title="SQL Server">
+                    <img src="/assets/img/mongodblogo.png" alt="MongoDB" title="MongoDB">
+                    <img src="/assets/img/dockerlogo.png" alt="Docker" title="Docker">
                 </div>
 
                 <p class="hint-text">Use as setas ⬅️ e ➡️ para navegar</p>
@@ -77,7 +75,7 @@
 
                 <nav class="contact-links">
                     <a href="mailto:guilhermeperondi09@gmail.com" class="contact-link" title="Enviar email">
-                        <img src="./src/img/logoemail.png" alt="">
+                        <img src="/assets/img/logoemail.png" alt="">
                         <span>Email</span>
                     </a>
 
@@ -86,7 +84,7 @@
                        rel="noopener noreferrer"
                        class="contact-link"
                        title="Abrir LinkedIn">
-                        <img src="./src/img/logolinkedin.png" alt="">
+                        <img src="/assets/img/logolinkedin.png" alt="">
                         <span>LinkedIn</span>
                     </a>
 
@@ -95,7 +93,7 @@
                        rel="noopener noreferrer"
                        class="contact-link"
                        title="Abrir GitHub">
-                        <img src="./src/img/github-pixel.svg" alt="">
+                        <img src="/assets/img/github-pixel.svg" alt="">
                         <span>GitHub</span>
                     </a>
 
@@ -104,7 +102,7 @@
                        rel="noopener noreferrer"
                        class="contact-link"
                        title="Abrir WhatsApp">
-                        <img src="./src/img/logowpp.png" alt="">
+                        <img src="/assets/img/logowpp.png" alt="">
                         <span>WhatsApp</span>
                     </a>
                 </nav>
@@ -112,10 +110,7 @@
         </section>
     </div>
 
-    <!-- Scripts: carregados em ordem de dependência -->
-    <script src="./src/js/Character.js"></script>
-    <script src="./src/js/Carousel.js"></script>
-    <script src="./src/js/Game.js"></script>
+    <script type="module" src="/src/main.js"></script>
 </body>
 
 </html>
