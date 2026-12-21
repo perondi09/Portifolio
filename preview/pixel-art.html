@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Preview da arte pixel - Perondi DEV</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+  <style>
+    :root { color-scheme: dark; }
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 24px; background: #0d0b12; color: #d8d0b8; font-family: 'Press Start 2P', monospace; font-size: 10px; line-height: 1.8; }
+    h1 { font-size: 16px; color: #f7b83c; margin: 0 0 8px; }
+    h2 { font-size: 12px; color: #9fb0cc; margin: 40px 0 12px; border-bottom: 2px solid #2c2745; padding-bottom: 8px; }
+    p.note { color: #6a7ba0; margin: 0 0 8px; }
+    canvas { image-rendering: pixelated; image-rendering: crisp-edges; display: block; background: #1b1826; }
+    .row { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-end; }
+    .cell { display: flex; flex-direction: column; gap: 6px; align-items: center; text-align: center; max-width: 220px; }
+    .cell small { font-size: 8px; color: #6a7ba0; }
+    .scene { margin-bottom: 24px; }
+    .swatches { display: flex; flex-wrap: wrap; gap: 8px; }
+    .sw { width: 92px; text-align: center; font-size: 8px; }
+    .sw i { display: block; height: 36px; border: 2px solid #3b3b44; margin-bottom: 4px; }
+    .sw b { color: #f2ecd6; font-weight: normal; }
+  </style>
+</head>
+<body>
+  <h1>Preview da arte pixel</h1>
+  <p class="note">Tema soulslike original em 8-bit. Gerado por código, sem imagens externas.</p>
+  <div id="app"></div>
+  <script type="module" src="./pixel-art.js"></script>
+</body>
+</html>

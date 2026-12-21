@@ -1,0 +1,122 @@
+[
+  {
+    "key": "k",
+    "name": "contorno",
+    "hex": "#0d0b12"
+  },
+  {
+    "key": "d",
+    "name": "noite",
+    "hex": "#1b1826"
+  },
+  {
+    "key": "n",
+    "name": "roxo noturno",
+    "hex": "#2c2745"
+  },
+  {
+    "key": "s",
+    "name": "crepúsculo",
+    "hex": "#453e6b"
+  },
+  {
+    "key": "b",
+    "name": "azul escuro",
+    "hex": "#3d4a6b"
+  },
+  {
+    "key": "u",
+    "name": "azul frio",
+    "hex": "#6a7ba0"
+  },
+  {
+    "key": "l",
+    "name": "névoa",
+    "hex": "#9fb0cc"
+  },
+  {
+    "key": "a",
+    "name": "ferro",
+    "hex": "#3b3b44"
+  },
+  {
+    "key": "h",
+    "name": "pedra",
+    "hex": "#6c6c76"
+  },
+  {
+    "key": "g",
+    "name": "pedra clara",
+    "hex": "#a6a6ae"
+  },
+  {
+    "key": "w",
+    "name": "osso",
+    "hex": "#d8d0b8"
+  },
+  {
+    "key": "x",
+    "name": "osso claro",
+    "hex": "#f2ecd6"
+  },
+  {
+    "key": "r",
+    "name": "ferrugem",
+    "hex": "#7a3a22"
+  },
+  {
+    "key": "t",
+    "name": "cobre",
+    "hex": "#b0622f"
+  },
+  {
+    "key": "o",
+    "name": "brasa",
+    "hex": "#e0782a"
+  },
+  {
+    "key": "y",
+    "name": "âmbar",
+    "hex": "#f7b83c"
+  },
+  {
+    "key": "f",
+    "name": "chama",
+    "hex": "#ffe9a0"
+  },
+  {
+    "key": "m",
+    "name": "musgo escuro",
+    "hex": "#2d4a2b"
+  },
+  {
+    "key": "e",
+    "name": "musgo",
+    "hex": "#5c8a3a"
+  },
+  {
+    "key": "v",
+    "name": "verde node",
+    "hex": "#8bb04a"
+  },
+  {
+    "key": "p",
+    "name": "roxo",
+    "hex": "#5b3a8a"
+  },
+  {
+    "key": "q",
+    "name": "roxo claro",
+    "hex": "#9a6fd0"
+  },
+  {
+    "key": "c",
+    "name": "ciano",
+    "hex": "#35c4d8"
+  },
+  {
+    "key": "i",
+    "name": "azul ts",
+    "hex": "#1f6fd1"
+  }
+]

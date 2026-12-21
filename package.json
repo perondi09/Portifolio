@@ -10,6 +10,7 @@
     "lint": "eslint . && stylelint \"src/**/*.css\"",
     "format": "prettier --write .",
     "test": "vitest run",
+    "export:art": "node scripts/export-art.js",
     "check": "npm run lint && npm run test && npm run build"
   },
   "devDependencies": {
