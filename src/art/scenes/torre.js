@@ -2,7 +2,7 @@ import { createLayerCache, mulberry32, renderSprite, animFrame } from '../render
 import { crow, crowFlying } from '../sprites/props.js';
 import {
   Grid, SCENE_W as W, SCENE_H as H, bayer, ditherRect, skyBands, ridge, stoneShade, deadTree,
-  fogLayer, blitScroll, vignette, fillStyle, defineScene,
+  fogLayer, blitScroll, vignetteLayer, fillStyle, defineScene,
 } from './common.js';
 
 /** "Torre do Mensageiro": torre alta numa encosta rochosa com estrada de pedras irregulares, corvos e céu de tempestade. */
@@ -358,7 +358,6 @@ function buildFg(seed) {
     const h = 3 + Math.floor(rng() * 5);
     g.rect(x, H - h, 1, h, 'k');
   }
-  vignette(g, 'k', 26, 12, 26, 0.6);
   return g;
 }
 
@@ -424,17 +423,22 @@ export function createTorreScene(seed = 3303) {
   const mid = createLayerCache(W, H, (ctx) => buildMid(seed + 1).paint(ctx));
   const near = createLayerCache(W, H, (ctx) => buildNear(seed + 2).paint(ctx));
   const fg = createLayerCache(W, H, (ctx) => buildFg(seed + 3).paint(ctx));
+  const vig = vignetteLayer(W, H, 'k', 26, 12, 26, 0.6);
   const cloudA = fogLayer(64, 's', 1.0, seed * 0.011);
   const cloudB = fogLayer(54, 'b', 0.75, seed * 0.017 + 1);
   const cloudC = fogLayer(40, 'u', 0.3, seed * 0.023 + 2);
 
-  function background(ctx, t) {
+  function paintFar(ctx, t) {
     const bolt = lightningAt(t, seed);
     far.blit(ctx);
     blitScroll(ctx, cloudA, -6, t, 7);
     blitScroll(ctx, cloudB, 26, t, 13);
     blitScroll(ctx, cloudC, 6, t, 22);
     if (bolt) paintBolt(ctx, bolt, seed);
+  }
+
+  /** Torre, encosta e tudo o que se apoia nela (janelas, bandeira, corvos). */
+  function paintMid(ctx, t) {
     mid.blit(ctx);
     // janelas acesas (tremeluzem; apagam por instantes)
     WINDOWS.forEach(([x, y, w, h], i) => {
@@ -454,11 +458,9 @@ export function createTorreScene(seed = 3303) {
     // bandeira rasgada ao vento
     fillStyle(ctx, 'r');
     for (let i = 0; i < 14; i++) ctx.fillRect(TOWER_CX + 1 + i, 2 + Math.round(Math.sin(t * 6 + i * 0.7) * 1.2), 1, 4 - (i > 9 ? 1 : 0));
-    near.blit(ctx);
-    // corvos pousados nas pontas do balcão (longe das janelas) e na trilha
+    // corvos pousados nas pontas do balcão (longe das janelas)
     renderSprite(ctx, crow, animFrame(crow, 'idle', t), TOWER_CX - 31, 34, 1, false);
     renderSprite(ctx, crow, animFrame(crow, 'idle', t + 1.1), TOWER_CX + 13, 34, 1, true);
-    renderSprite(ctx, crow, animFrame(crow, 'idle', t + 0.4), 96 - 6, 133, 1, false);
     // corvos em voo, circulando a torre (órbita larga, abaixo do telhado)
     for (let i = 0; i < 6; i++) {
       const a = t * (0.5 + (i % 3) * 0.12) * (i % 2 ? 1 : -1) + i * 1.1;
@@ -469,7 +471,13 @@ export function createTorreScene(seed = 3303) {
     }
   }
 
-  function foreground(ctx, t) {
+  function paintNear(ctx, t) {
+    near.blit(ctx);
+    // corvo na trilha
+    renderSprite(ctx, crow, animFrame(crow, 'idle', t + 0.4), 96 - 6, 133, 1, false);
+  }
+
+  function paintFront(ctx, t, withVignette = false) {
     // chuva
     fillStyle(ctx, 'l');
     for (const [x0, y0, v] of DROPS) {
@@ -479,6 +487,7 @@ export function createTorreScene(seed = 3303) {
       ctx.fillRect(Math.floor(x) - 1, Math.floor(y) + 2, 1, 1);
     }
     fg.blit(ctx);
+    if (withVignette) vig.blit(ctx);
     // clarão do relâmpago: brilho forte nos primeiros 100ms, depois esmaece
     const bolt = lightningAt(t, seed);
     if (bolt && bolt.age < 0.16) {
@@ -494,8 +503,10 @@ export function createTorreScene(seed = 3303) {
     id: 'torre',
     name: 'Torre do Mensageiro',
     seed,
-    meta: { groundY: 168, tower: { x: TOWER_CX } },
-    background,
-    foreground,
+    meta: { groundY: 168, tower: { x: TOWER_CX }, anchor: 158 },
+    layers: { far: paintFar, mid: paintMid, near: paintNear, front: (ctx, t) => paintFront(ctx, t) },
+    vignette: (ctx) => vig.blit(ctx),
+    // preview: a vinheta entra antes do clarão do relâmpago (como no desenho original)
+    foreground: (ctx, t) => paintFront(ctx, t, true),
   });
 }
