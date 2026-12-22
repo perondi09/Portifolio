@@ -94,8 +94,8 @@ export const profile = Object.freeze({
   featuredRepos: Object.freeze(['BeShuffle', 'Portifolio']),
 
   zones: Object.freeze({
-    ruinas: 'Ruínas do Início',
-    catacumbas: 'Catacumbas dos Projetos',
-    torre: 'Torre do Mensageiro',
+    ruinas: 'Santuário das relíquias',
+    catacumbas: 'Catacumbas dos projetos',
+    torre: 'Torre do mensageiro',
   }),
 });

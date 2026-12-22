@@ -21,15 +21,24 @@ export function promptText(touch) {
   return touch ? 'Toque ✋' : 'E: abrir';
 }
 
-/** Aceita apenas http(s) e mailto; qualquer outra coisa (javascript:, data:) vira null. */
-export function safeUrl(url) {
+function parseUrl(url, protocols) {
   if (typeof url !== 'string' || !url.trim()) return null;
   try {
     const u = new URL(url.trim());
-    return ['http:', 'https:', 'mailto:'].includes(u.protocol) ? u.href : null;
+    return protocols.includes(u.protocol) ? u.href : null;
   } catch {
     return null;
   }
+}
+
+/** Contatos: aceita http(s) e mailto; qualquer outra coisa (javascript:, data:, vbscript:) vira null. */
+export function safeUrl(url) {
+  return parseUrl(url, ['http:', 'https:', 'mailto:']);
+}
+
+/** Links de repositório (html_url, homepage): apenas http(s); mailto e demais esquemas viram null. */
+export function safeWebUrl(url) {
+  return parseUrl(url, ['http:', 'https:']);
 }
 
 /** Corta texto longo com reticências. */

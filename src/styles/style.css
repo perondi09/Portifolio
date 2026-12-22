@@ -1,7 +1,23 @@
 /* Layout do jogo; as cores vêm de palette.css e a janela/botões de panel.css */
 :root {
   --pixel: 4px;
+
+  /*
+   * Escala tipografica unica do projeto (HUD, dica, modo lista, janela). Familia pixel unica, espacamento
+   * normal (nunca letter-spacing), tamanhos na grade de 8px (8/16/24 nitidos; 10/12 intermediarios) e
+   * entrelinha confortavel. O texto do canvas usa a mesma familia, em 8/16/24px (src/engine/labels.js).
+   * Cores de texto vem sempre de palette.css.
+   */
   --font: 'Press Start 2P', ui-monospace, monospace;
+  --fs-xs: 8px; /* rotulos, metadados, etiquetas */
+  --fs-sm: 10px; /* texto corrido, botoes, listas */
+  --fs-md: 12px; /* texto base da pagina, subtitulos */
+  --fs-lg: 16px; /* titulos */
+  --fs-xl: 24px; /* destaque (banner de zona, setas) */
+  --lh-tight: 1.4;
+  --lh-ui: 1.6;
+  --lh-body: 1.8;
+  --measure: 56ch;
 
   color-scheme: dark;
 }
@@ -23,8 +39,8 @@ body {
   background: var(--k);
   color: var(--w);
   font-family: var(--font);
-  font-size: 12px;
-  line-height: 1.7;
+  font-size: var(--fs-md);
+  line-height: var(--lh-body);
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -61,12 +77,13 @@ body {
   position: absolute;
   top: 14%;
   left: 50%;
+  width: max-content;
   max-width: 92%;
   padding: 12px 20px;
   border: var(--pixel) solid var(--y);
   background: rgb(13 11 18 / 78%);
   color: var(--x);
-  font-size: clamp(10px, 2.4vw, 20px);
+  font-size: clamp(var(--fs-sm), 2.4vw, 20px);
   text-align: center;
   text-shadow: 2px 2px 0 var(--k);
   opacity: 0;
@@ -85,11 +102,12 @@ body {
   position: absolute;
   bottom: 5%;
   left: 50%;
+  width: max-content;
   max-width: 94%;
   padding: 8px 14px;
   background: rgb(13 11 18 / 70%);
   color: var(--l);
-  font-size: clamp(8px, 1.6vw, 12px);
+  font-size: clamp(var(--fs-xs), 1.6vw, var(--fs-md));
   text-align: center;
   transform: translateX(-50%);
   transition: opacity 0.8s steps(8);
@@ -103,12 +121,13 @@ body {
   position: absolute;
   top: max(10px, env(safe-area-inset-top));
   right: max(10px, env(safe-area-inset-right));
+  min-height: 44px;
   padding: 10px 12px;
   border: 3px solid var(--u);
   background: var(--d);
   color: var(--x);
   font: inherit;
-  font-size: 9px;
+  font-size: var(--fs-xs);
   cursor: pointer;
   pointer-events: auto;
 }
@@ -125,7 +144,8 @@ body {
   display: none;
   justify-content: space-between;
   align-items: flex-end;
-  padding: 0 max(14px, env(safe-area-inset-left));
+  padding-right: max(14px, env(safe-area-inset-right));
+  padding-left: max(14px, env(safe-area-inset-left));
 }
 
 .is-touch .touch-controls {
@@ -144,7 +164,7 @@ body {
   background: rgb(27 24 38 / 82%);
   color: var(--x);
   font: inherit;
-  font-size: 22px;
+  font-size: var(--fs-xl);
   pointer-events: auto;
   touch-action: none;
   user-select: none;
@@ -183,15 +203,16 @@ body {
   white-space: normal;
 }
 
+/* coluna de leitura de 760px alinhada à esquerda da grade de projetos (1040px), ambas centradas */
 .list-mode > * {
   max-width: 760px;
-  margin-inline: auto;
+  margin-inline: max(0px, calc((100% - 1040px) / 2)) auto;
 }
 
 .list-mode h1 {
   margin: 20px auto 6px;
   color: var(--x);
-  font-size: clamp(16px, 4vw, 26px);
+  font-size: clamp(var(--fs-lg), 4vw, var(--fs-xl));
 }
 
 .list-mode h2 {
@@ -199,13 +220,13 @@ body {
   padding-bottom: 8px;
   border-bottom: 3px solid var(--n);
   color: var(--l);
-  font-size: 14px;
+  font-size: var(--fs-md);
 }
 
 .list-mode h3 {
   margin-bottom: 6px;
   color: var(--y);
-  font-size: 11px;
+  font-size: var(--fs-sm);
 }
 
 .list-mode ul {
@@ -216,8 +237,8 @@ body {
 
 .list-mode li p,
 .list-mode li {
-  font-size: 10px;
-  line-height: 1.9;
+  font-size: var(--fs-sm);
+  line-height: var(--lh-body);
 }
 
 .list-title {
@@ -244,6 +265,105 @@ body {
   display: inline-block;
 }
 
+/* projetos: seção mais larga para a grade; destaques mantêm a largura de leitura */
+.list-mode > .list-projects {
+  max-width: 1040px;
+}
+
+.list-featured {
+  max-width: 760px;
+  margin-bottom: 24px;
+}
+
+/* celular: uma fileira rolável (poupa altura); a partir de 640px quebra em linhas */
+.lang-filter {
+  display: flex;
+  gap: 6px;
+  padding-bottom: 6px;
+  overflow-x: auto;
+}
+
+.lang-btn {
+  flex: none;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 10px 14px;
+  font-size: var(--fs-xs);
+}
+
+.lang-btn[aria-pressed='true'] {
+  background: var(--o);
+  color: var(--k);
+}
+
+.list-count {
+  margin: 12px 0 16px;
+  font-size: var(--fs-xs);
+}
+
+.list-compact {
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+
+.repo-card {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  padding: 8px 12px 0;
+  border: 3px solid var(--n);
+  background: var(--k);
+}
+
+.repo-card h3 {
+  margin-bottom: 0;
+  overflow-wrap: anywhere;
+}
+
+.repo-card .list-meta {
+  font-size: var(--fs-xs);
+}
+
+.repo-card .repo-desc {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+  font-size: var(--fs-xs);
+  overflow-wrap: anywhere;
+}
+
+.repo-card .list-links {
+  margin-top: auto;
+  gap: 18px;
+}
+
+.repo-card .list-link,
+.repo-card a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+@media (width >= 640px) {
+  .lang-filter {
+    flex-wrap: wrap;
+    overflow-x: visible;
+  }
+
+  .list-compact {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (width >= 1000px) {
+  .list-compact {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .zone-banner,
   .hint,
@@ -262,7 +382,7 @@ body {
   border: 2px solid var(--u);
   background: rgb(13 11 18 / 78%);
   color: var(--l);
-  font-size: clamp(8px, 1.5vw, 11px);
+  font-size: clamp(var(--fs-xs), 1.5vw, var(--fs-sm));
   text-shadow: 1px 1px 0 var(--k);
 }
 
@@ -275,7 +395,7 @@ body {
 /* Dica no toque: acima dos botões, na faixa abaixo do mundo (nunca em cima do cavaleiro). */
 .is-touch .hint {
   bottom: calc(max(14px, env(safe-area-inset-bottom)) + 68px + 14px);
-  font-size: clamp(9px, 2.6vw, 12px);
+  font-size: clamp(var(--fs-xs), 2.6vw, var(--fs-md));
 }
 
 /* Celular deitado: pouca altura. Banner menor e dica no céu, ambos longe das placas e do cavaleiro. */
@@ -284,7 +404,7 @@ body {
     top: 46px;
     padding: 6px 12px;
     border-width: 3px;
-    font-size: 10px;
+    font-size: var(--fs-sm);
   }
 
   .hint,
@@ -293,11 +413,27 @@ body {
     bottom: auto;
     max-width: calc(100% - 240px);
     padding: 6px 10px;
-    font-size: 9px;
+    font-size: var(--fs-xs);
   }
 
   .touch-btn {
     width: 56px;
     height: 56px;
   }
+}
+
+/* Conteúdo exibido pelo <noscript> (sem JavaScript); estilos aqui porque a CSP proíbe style inline. */
+.noscript-profile {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  padding: 24px;
+  overflow: auto;
+  font-family: sans-serif;
+  color: #d8d0b8;
+  background: #1b1826;
+}
+
+.noscript-profile a {
+  color: #35c4d8;
 }

@@ -26,6 +26,7 @@ import {
 } from '../src/art/sprites/props.js';
 import { portrait, portraitSmall } from '../src/art/sprites/portrait.js';
 import { relicList } from '../src/art/sprites/relics.js';
+import { panelSprites } from '../src/art/ui/panel.js';
 import {
   SCENE_W,
   SCENE_H,
@@ -42,7 +43,7 @@ const OUT = join(ROOT, 'docs', 'pixel-art');
 const SCALE = 4;
 
 let pngCount = 0;
-const manifest = { knight: null, portraits: [], props: [], relics: [], scenes: [] };
+const manifest = { knight: null, portraits: [], props: [], relics: [], ui: [], scenes: [] };
 
 function writePng(file, width, height, rgba) {
   mkdirSync(dirname(file), { recursive: true });
@@ -106,7 +107,7 @@ function exportSprite(sprite, dir, rel) {
 
 // ---------- sprites ----------
 mkdirSync(OUT, { recursive: true });
-for (const d of ['knight', 'portrait', 'props', 'relics', 'scenes', 'palette'])
+for (const d of ['knight', 'portrait', 'props', 'relics', 'ui', 'scenes', 'palette'])
   rmSync(join(OUT, d), { recursive: true, force: true });
 
 manifest.knight = exportSprite(knight, join(OUT, 'knight'), 'knight');
@@ -138,6 +139,9 @@ for (const r of relicList) {
   const id = r.name.replace(/^relic_/, '');
   manifest.relics.push(exportSprite(r, join(OUT, 'relics', id), `relics/${id}`));
 }
+
+for (const u of panelSprites)
+  manifest.ui.push(exportSprite(u, join(OUT, 'ui', u.name), `ui/${u.name}`));
 
 // ---------- cenas ----------
 function paintScene(scene, t) {
@@ -246,6 +250,11 @@ const readme = [
   '## Relíquias',
   '',
   ...manifest.relics.map((p) => spriteBlock(p)),
+  '## Janela',
+  '',
+  'Peças da janela de informação (túmulos, relíquias, contatos e grimório): moldura de pedra 9-slice (44×44, canto de 10 px), tile de pedra escura, botões de pedra e de brasa (24×16, com versão em foco), botão fechar, réguas gravadas, vela de 2 quadros e a gema dos tópicos. O jogo as aplica por `border-image` em escala inteira.',
+  '',
+  ...manifest.ui.map((p) => spriteBlock(p)),
   '## Cenas',
   '',
   'Cenas exportadas em 320×180 (1x) e 1280×720 (@4x), no instante `t = 0`.',
