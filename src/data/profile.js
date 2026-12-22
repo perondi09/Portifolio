@@ -88,8 +88,8 @@ export const profile = Object.freeze({
   ]),
 
   /**
-   * Projetos em destaque: viram portões no jogo, nesta ordem (nome igual ao do GitHub, sem diferenciar
-   * maiúsculas). Os demais ficam atrás da grimório "Mais projetos" e no modo lista.
+   * Projetos em destaque: viram túmulos de herói no jogo, nesta ordem (nome igual ao do GitHub, sem
+   * diferenciar maiúsculas). Os demais ficam no grimório "Mais projetos" e no modo lista.
    */
   featuredRepos: Object.freeze(['BeShuffle', 'Portifolio']),
 
