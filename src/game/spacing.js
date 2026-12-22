@@ -24,6 +24,7 @@ export const promptAlpha = (t) => 0.875 + 0.125 * Math.sin(t * 6);
 export const FLOOR = GROUND_Y + 1; // linha logo abaixo dos pés
 const PEDESTAL_H = pedestalSprite.height;
 const LABEL_MAX = 26;
+const LABEL_NATIVE_W = LABEL_MAX * 4; // largura nativa máxima do rótulo (26 caracteres a 4 px)
 
 /** Topo visual (y) de cada tipo de objeto. */
 export function topOf(it) {
@@ -68,13 +69,16 @@ export function spriteBox(it) {
 
 /** Texto do rótulo como desenhado (portões truncam ao espaço entre vizinhos). */
 export function labelText(it, small, scale, gateStep) {
-  const limit = it.kind === 'tomb' ? maxLabelChars(gateStep || 64, small, scale) : LABEL_MAX;
+  const limit =
+    it.kind === 'tomb'
+      ? maxLabelChars(gateStep || 64, small, scale)
+      : Math.min(LABEL_MAX, Math.floor(LABEL_NATIVE_W / (small / scale)));
   return truncate(it.label, limit);
 }
 
 /** Caixa do rótulo + aviso, incluindo a placa escura atrás do texto (1px). */
-export function calloutBox(it, { scale, touch = false, gateStep = 64 }) {
-  const { small } = labelSizes(scale);
+export function calloutBox(it, { scale, dpr = 1, touch = false, gateStep = 64 }) {
+  const { small } = labelSizes(scale, dpr);
   const cw = small / scale;
   const chars = Math.max(labelText(it, small, scale, gateStep).length, promptText(touch).length);
   const top = topOf(it);

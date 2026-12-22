@@ -1,6 +1,13 @@
 import { profile } from '../data/profile.js';
-import { cameraTarget, clampCamera, followCamera } from '../engine/camera.js';
+import {
+  cameraTarget,
+  centerOn,
+  clampCamera,
+  followCamera,
+  startCamera,
+} from '../engine/camera.js';
 import { InputManager } from '../engine/input.js';
+import { detectTouch } from '../engine/viewport.js';
 import { nearestInteractable } from '../engine/interactions.js';
 import { createLoop } from '../engine/loop.js';
 import { KNIGHT_PHYSICS, stepBody } from '../engine/physics.js';
@@ -62,7 +69,12 @@ export class Game {
       this.reducedMotion = e.matches;
     });
     const params = new URLSearchParams(window.location.search);
-    this.touch = window.matchMedia('(pointer: coarse)').matches || params.has('touch');
+    this.touch = detectTouch({
+      coarse: window.matchMedia('(pointer: coarse)').matches,
+      hoverNone: window.matchMedia('(hover: none)').matches,
+      maxTouchPoints: navigator.maxTouchPoints ?? 0,
+      forced: params.has('touch'),
+    });
 
     this.layout = layoutWorld(0);
     this.interactables = buildInteractables(this.layout, profile, []);
@@ -158,7 +170,7 @@ export class Game {
 
   start() {
     this.resize();
-    this.camX = this.targetCam();
+    this.camX = startCamera(this.knight.x, this.renderer.viewport.viewW);
     this.camX = clampCamera(this.camX, this.renderer.viewport.viewW, this.layout.width);
     this.canvas.focus({ preventScroll: true });
     this.loop.start();
@@ -166,12 +178,16 @@ export class Game {
 
   resize() {
     const vp = this.renderer.resize();
+    // faixa do mundo na tela (px CSS): o HUD se posiciona por ela, sem cobrir o cavaleiro
+    const top = vp.offsetY / vp.dpr;
+    this.gameRoot.style.setProperty('--scene-top', `${top}px`);
+    this.gameRoot.style.setProperty('--scene-bottom', `${top + (180 * vp.scale) / vp.dpr}px`);
     this.camX = clampCamera(this.camX, vp.viewW, this.layout.width);
     this.render();
   }
 
   targetCam() {
-    return cameraTarget(this.knight.x, this.knight.facing, this.renderer.viewport.viewW);
+    return cameraTarget(this.camX, this.knight.x, this.renderer.viewport.viewW);
   }
 
   toggleList(force) {
@@ -273,7 +289,11 @@ export class Game {
       const exit = this.layout.doors[ev.door];
       if (ev.type === 'cut') {
         k.x = exit.x;
-        this.camX = clampCamera(this.targetCam(), this.renderer.viewport.viewW, this.layout.width);
+        this.camX = clampCamera(
+          centerOn(k.x, this.renderer.viewport.viewW),
+          this.renderer.viewport.viewW,
+          this.layout.width,
+        );
       } else {
         k.x = exit.x + ev.dir * DOOR_EXIT_WALK;
         this.setAnim('idle');

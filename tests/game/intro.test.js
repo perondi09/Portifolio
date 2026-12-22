@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { profile } from '../../src/data/profile.js';
-import { cameraTarget, clampCamera } from '../../src/engine/camera.js';
+import { startCamera, clampCamera } from '../../src/engine/camera.js';
 import { centeredSpan, labelSizes, TEXT_MARGIN } from '../../src/engine/labels.js';
 import { computeViewport, MIN_VIEW_W } from '../../src/engine/viewport.js';
 import { CAMPFIRE_X, SPAWN_OFFSET, layoutWorld } from '../../src/engine/world.js';
@@ -8,9 +8,9 @@ import { GRAVESTONE_X } from '../../src/game/interactables.js';
 import { RUINAS_FIRE } from '../../src/art/scenes/index.js';
 import { campfire, knight } from '../../src/art/sprites/index.js';
 
-/** Câmera na partida, como em Game.start(): alvo (olhando à direita) limitado ao mundo. */
+/** Câmera na partida, como em Game.start(): foco centrado limitado ao mundo. */
 function startCam(layout, viewW) {
-  return clampCamera(cameraTarget(layout.spawnX, 1, viewW), viewW, layout.width);
+  return clampCamera(startCamera(layout.spawnX, viewW), viewW, layout.width);
 }
 
 describe('spawn do cavaleiro', () => {
@@ -63,7 +63,9 @@ describe('nome e cargo na tela inicial', () => {
           for (const { str, key } of texts) {
             const { left, right } = centeredSpan(str, GRAVESTONE_X, cam, sizes[key], vp.scale);
             expect(left, `${str} @${cssW}x${cssH}@${dpr}`).toBeGreaterThanOrEqual(TEXT_MARGIN);
-            expect(right, `${str} @${cssW}x${cssH}@${dpr}`).toBeLessThanOrEqual(vp.viewW - TEXT_MARGIN);
+            expect(right, `${str} @${cssW}x${cssH}@${dpr}`).toBeLessThanOrEqual(
+              vp.viewW - TEXT_MARGIN,
+            );
           }
           checked++;
         }

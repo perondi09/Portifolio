@@ -308,7 +308,7 @@ export function createRenderer(canvas) {
   }
 
   function drawLabels(s, camX) {
-    const { big, small } = labelSizes(vp.scale);
+    const { big, small } = labelSizes(vp.scale, vp.dpr);
     const ruinas = s.layout.zones[0];
 
     text(s.profile.name, ruinas.x + GRAVESTONE_X, 60, camX, big, PALETTE.x);
