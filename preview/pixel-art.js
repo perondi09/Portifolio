@@ -14,7 +14,8 @@ import {
   skull,
   relicList,
   doorWall,
-  doorWallFront,
+  doorWallFrontLeft,
+  doorWallFrontRight,
   heroTomb,
   soulWisp,
   grimoire,
@@ -23,6 +24,7 @@ import { portrait, portraitSmall } from '../src/art/sprites/portrait.js';
 import { renderPanel, relicContent, repoContent, moreContent, contactContent } from '../src/ui/panels.js';
 import { profile } from '../src/data/profile.js';
 import { PALETTE, PALETTE_NAMES } from '../src/art/palette.js';
+import { panelSprites } from '../src/art/ui/panel.js';
 import { getSpriteCanvas, animFrame } from '../src/art/render.js';
 import {
   createRuinasScene,
@@ -152,8 +154,11 @@ const blit = (ctx, sprite, anim, t, x, y, scale, flip) =>
   cell(row, 'porta na parede (aberta)', 72, 180, 3, (ctx) =>
     ctx.drawImage(getSpriteCanvas(doorWall, 0, 3, false), 0, 0),
   );
-  cell(row, 'frente do muro (sobre o cavaleiro)', 72, 180, 3, (ctx) =>
-    ctx.drawImage(getSpriteCanvas(doorWallFront, 0, 3, false), 0, 0),
+  cell(row, 'frente do muro: viga esquerda', 72, 180, 3, (ctx) =>
+    ctx.drawImage(getSpriteCanvas(doorWallFrontLeft, 0, 3, false), 0, 0),
+  );
+  cell(row, 'frente do muro: viga direita', 72, 180, 3, (ctx) =>
+    ctx.drawImage(getSpriteCanvas(doorWallFrontRight, 0, 3, false), 0, 0),
   );
 }
 
@@ -183,7 +188,7 @@ const blit = (ctx, sprite, anim, t, x, y, scale, flip) =>
   const p = document.createElement('p');
   p.className = 'note';
   p.textContent =
-    'Caixa de mensagem do jogo (repositório, relíquia, contato e grimório), gerada por renderPanel() e panel.css: pedra gasta de bordas irregulares, três faixas separadas por réguas gravadas (cabeçalho com par à direita, mensagem, confirmação) e botões chapados com ponteiras de metal.';
+    'Janela do jogo (repositório, relíquia, contato e grimório), gerada por renderPanel() e panel.css. A moldura de pedra com musgo, rachadura e rebites, o tile escuro, as réguas gravadas, as placas dos botões (secundária e brasa) e a vela do canto são pixel art (src/art/ui/panel.js) aplicada por border-image em escala inteira, no mesmo tamanho de pixel do jogo.';
   app.append(p);
   const row = document.createElement('div');
   row.className = 'row panel-demo';
@@ -213,6 +218,22 @@ const blit = (ctx, sprite, anim, t, x, y, scale, flip) =>
     wrap.append(dialog);
     row.append(wrap);
   });
+}
+
+/* ---- Peças da janela (9-slice) ---- */
+{
+  const row = section(
+    'Peças da janela',
+    'Moldura 9-slice 44x44 (canto 10, borda repetida), tile de pedra 16x16, botões 24x16 (repouso e foco), fechar, réguas, vela (2 quadros) e gema dos tópicos.',
+  );
+  const S = 4;
+  for (const sprite of panelSprites) {
+    for (let f = 0; f < sprite.frames.length; f++) {
+      cell(row, `${sprite.label.replace('Janela: ', '')}${sprite.frames.length > 1 ? ` (${f + 1})` : ''}`, sprite.width, sprite.height, S, (ctx) =>
+        ctx.drawImage(getSpriteCanvas(sprite, f, S, false), 0, 0),
+      );
+    }
+  }
 }
 
 /* ---- Relíquias ---- */

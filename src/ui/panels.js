@@ -1,6 +1,7 @@
 import { safeUrl } from '../engine/interactions.js';
 import { remainingLabel } from '../game/featured.js';
 import { GENERIC_ERROR, REPOS_URL } from '../game/repoStatus.js';
+import { installPanelArt } from './panelArt.js';
 
 const FOCUSABLE = 'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
@@ -168,7 +169,7 @@ export function helpHints(content) {
 
 function actionLink(spec) {
   const a = el('a', `btn btn-${spec.variant}`);
-  a.append(el('span', 'btn-cap btn-cap-l'), el('span', 'btn-label', spec.label), el('span', 'btn-cap btn-cap-r'));
+  a.append(el('span', 'btn-label', spec.label));
   a.href = spec.url;
   if (spec.external) {
     a.target = '_blank';
@@ -177,13 +178,22 @@ function actionLink(spec) {
   return a;
 }
 
+/** Régua gravada em pixel art: ponta com losango, trecho repetido, ponta espelhada. Decorativa. */
+function rule() {
+  const r = el('div', 'panel-rule');
+  r.setAttribute('aria-hidden', 'true');
+  r.append(el('span', 'rule-cap'), el('span', 'rule-line'), el('span', 'rule-cap rule-cap-r'));
+  return r;
+}
+
 /**
- * Monta o DOM da janela: caixa de mensagem em pedra gasta com três faixas (cabeçalho, mensagem, confirmação)
- * separadas por réguas gravadas. É o mesmo código usado pelo jogo e pela página de preview da arte.
+ * Monta o DOM da janela: laje de pedra em pixel art (a moldura e as texturas vêm de src/art/ui/panel.js)
+ * com três faixas (cabeçalho, mensagem, confirmação) separadas por réguas gravadas. É o mesmo código usado pelo jogo e pela página de preview da arte.
  * `content` vem dos construtores `*Content`.
  * @returns {{dialog: HTMLElement, closeBtn: HTMLButtonElement}}
  */
 export function renderPanel(content, id = 'panel') {
+  installPanelArt();
   const dialog = el('div', `panel panel-${content.kind ?? 'info'}`);
   dialog.setAttribute('role', 'dialog');
   dialog.setAttribute('aria-modal', 'true');
@@ -191,12 +201,14 @@ export function renderPanel(content, id = 'panel') {
   dialog.tabIndex = -1;
 
   const head = el('header', 'panel-head');
-  head.append(el('p', 'panel-kicker', content.kicker ?? ''));
+  const candle = el('span', 'panel-candle');
+  candle.setAttribute('aria-hidden', 'true');
+  head.append(candle, el('p', 'panel-kicker', content.kicker ?? ''));
   const pair = el('p', 'panel-pair');
   if (content.header?.aria) pair.setAttribute('aria-label', content.header.aria);
   pair.append(el('span', 'panel-pair-label', content.header?.label ?? ''));
   if (content.header?.value) pair.append(el('span', 'panel-pair-value', content.header.value));
-  const closeBtn = el('button', 'panel-close', '✕');
+  const closeBtn = el('button', 'panel-close');
   closeBtn.type = 'button';
   closeBtn.setAttribute('aria-label', 'Fechar');
   head.append(pair, closeBtn);
@@ -225,13 +237,13 @@ export function renderPanel(content, id = 'panel') {
     const dismiss = el('button', 'btn btn-secondary');
     dismiss.type = 'button';
     dismiss.dataset.close = '';
-    dismiss.append(el('span', 'btn-cap btn-cap-l'), el('span', 'btn-label', 'Fechar'), el('span', 'btn-cap btn-cap-r'));
+    dismiss.append(el('span', 'btn-label', 'Fechar'));
     actions.append(dismiss);
   }
   if (buttons.length <= 1) actions.classList.add('is-single');
   foot.append(prompt, actions);
 
-  dialog.append(head, body, foot);
+  dialog.append(head, rule(), body, rule(), foot);
   return { dialog, closeBtn };
 }
 
@@ -242,6 +254,7 @@ export function renderPanel(content, id = 'panel') {
  * @param {{background?: HTMLElement[], restoreFocus?: HTMLElement, onOpen?:()=>void, onClose?:()=>void}} opts
  */
 export function createPanels(root, opts = {}) {
+  installPanelArt();
   let backdrop = null;
   let lastFocus = null;
   let uid = 0;

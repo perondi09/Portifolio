@@ -267,6 +267,131 @@ Retrato frontal do cavaleiro (elmo com penacho), em 32×32 e em 16×16 (versão 
 
 <sub>Spritesheet: `relics/aws/glow/sheet@4x.png`</sub>
 
+## Janela
+
+Peças da janela de informação (túmulos, relíquias, contatos e grimório): moldura de pedra 9-slice (44×44, canto de 10 px), tile de pedra escura, botões de pedra e de brasa (24×16, com versão em foco), botão fechar, réguas gravadas, vela de 2 quadros e a gema dos tópicos. O jogo as aplica por `border-image` em escala inteira.
+
+### Janela: moldura de pedra (9-slice)
+
+- Tamanho: 44×44 px por frame
+- Frames: 1
+- Animações: `estatico` (1 frame)
+- Frames individuais (1x e @4x): [`ui/panel_frame/`](ui/panel_frame/)
+
+![Janela: moldura de pedra (9-slice) - estatico](ui/panel_frame/estatico/sheet@4x.png)
+
+<sub>Spritesheet: `ui/panel_frame/estatico/sheet@4x.png`</sub>
+
+### Janela: pedra escura (tile)
+
+- Tamanho: 16×16 px por frame
+- Frames: 1
+- Animações: `estatico` (1 frame)
+- Frames individuais (1x e @4x): [`ui/panel_fill/`](ui/panel_fill/)
+
+![Janela: pedra escura (tile) - estatico](ui/panel_fill/estatico/sheet@4x.png)
+
+<sub>Spritesheet: `ui/panel_fill/estatico/sheet@4x.png`</sub>
+
+### Janela: botão secundário (pedra e ferro)
+
+- Tamanho: 24×16 px por frame
+- Frames: 1
+- Animações: `estatico` (1 frame)
+- Frames individuais (1x e @4x): [`ui/panel_btn_stone/`](ui/panel_btn_stone/)
+
+![Janela: botão secundário (pedra e ferro) - estatico](ui/panel_btn_stone/estatico/sheet@4x.png)
+
+<sub>Spritesheet: `ui/panel_btn_stone/estatico/sheet@4x.png`</sub>
+
+### Janela: botão secundário em foco
+
+- Tamanho: 24×16 px por frame
+- Frames: 1
+- Animações: `estatico` (1 frame)
+- Frames individuais (1x e @4x): [`ui/panel_btn_stoneHover/`](ui/panel_btn_stoneHover/)
+
+![Janela: botão secundário em foco - estatico](ui/panel_btn_stoneHover/estatico/sheet@4x.png)
+
+<sub>Spritesheet: `ui/panel_btn_stoneHover/estatico/sheet@4x.png`</sub>
+
+### Janela: botão principal (brasa)
+
+- Tamanho: 24×16 px por frame
+- Frames: 1
+- Animações: `estatico` (1 frame)
+- Frames individuais (1x e @4x): [`ui/panel_btn_ember/`](ui/panel_btn_ember/)
+
+![Janela: botão principal (brasa) - estatico](ui/panel_btn_ember/estatico/sheet@4x.png)
+
+<sub>Spritesheet: `ui/panel_btn_ember/estatico/sheet@4x.png`</sub>
+
+### Janela: botão principal em foco
+
+- Tamanho: 24×16 px por frame
+- Frames: 1
+- Animações: `estatico` (1 frame)
+- Frames individuais (1x e @4x): [`ui/panel_btn_emberHover/`](ui/panel_btn_emberHover/)
+
+![Janela: botão principal em foco - estatico](ui/panel_btn_emberHover/estatico/sheet@4x.png)
+
+<sub>Spritesheet: `ui/panel_btn_emberHover/estatico/sheet@4x.png`</sub>
+
+### Janela: botão fechar (repouso e foco)
+
+- Tamanho: 15×15 px por frame
+- Frames: 2
+- Animações: `idle` (1 frame, 1 fps), `focus` (1 frame, 1 fps)
+- Frames individuais (1x e @4x): [`ui/panel_close/`](ui/panel_close/)
+
+![Janela: botão fechar (repouso e foco) - idle](ui/panel_close/idle/sheet@4x.png)
+
+![Janela: botão fechar (repouso e foco) - focus](ui/panel_close/focus/sheet@4x.png)
+
+### Janela: régua gravada, ponta com losango
+
+- Tamanho: 11×7 px por frame
+- Frames: 1
+- Animações: `estatico` (1 frame)
+- Frames individuais (1x e @4x): [`ui/panel_rule_cap/`](ui/panel_rule_cap/)
+
+![Janela: régua gravada, ponta com losango - estatico](ui/panel_rule_cap/estatico/sheet@4x.png)
+
+<sub>Spritesheet: `ui/panel_rule_cap/estatico/sheet@4x.png`</sub>
+
+### Janela: régua gravada, trecho repetido
+
+- Tamanho: 8×7 px por frame
+- Frames: 1
+- Animações: `estatico` (1 frame)
+- Frames individuais (1x e @4x): [`ui/panel_rule_mid/`](ui/panel_rule_mid/)
+
+![Janela: régua gravada, trecho repetido - estatico](ui/panel_rule_mid/estatico/sheet@4x.png)
+
+<sub>Spritesheet: `ui/panel_rule_mid/estatico/sheet@4x.png`</sub>
+
+### Janela: vela do canto (2 quadros)
+
+- Tamanho: 7×14 px por frame
+- Frames: 2
+- Animações: `flicker` (2 frames, 3 fps)
+- Frames individuais (1x e @4x): [`ui/panel_candle/`](ui/panel_candle/)
+
+![Janela: vela do canto (2 quadros) - flicker](ui/panel_candle/flicker/sheet@4x.png)
+
+<sub>Spritesheet: `ui/panel_candle/flicker/sheet@4x.png`</sub>
+
+### Janela: gema rúnica dos tópicos
+
+- Tamanho: 5×5 px por frame
+- Frames: 1
+- Animações: `estatico` (1 frame)
+- Frames individuais (1x e @4x): [`ui/panel_gem/`](ui/panel_gem/)
+
+![Janela: gema rúnica dos tópicos - estatico](ui/panel_gem/estatico/sheet@4x.png)
+
+<sub>Spritesheet: `ui/panel_gem/estatico/sheet@4x.png`</sub>
+
 ## Cenas
 
 Cenas exportadas em 320×180 (1x) e 1280×720 (@4x), no instante `t = 0`.
