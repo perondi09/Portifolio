@@ -1,4 +1,4 @@
-import { safeUrl } from '../engine/interactions.js';
+import { safeUrl, safeWebUrl } from '../engine/interactions.js';
 import { remainingLabel } from '../game/featured.js';
 import { GENERIC_ERROR, REPOS_URL } from '../game/repoStatus.js';
 import { installPanelArt } from './panelArt.js';
@@ -130,8 +130,8 @@ export function repoContent(repo) {
     .filter(Boolean)
     .join(' · ');
 
-  const code = safeUrl(repo.url);
-  const demo = safeUrl(repo.homepage);
+  const code = safeWebUrl(repo.url);
+  const demo = safeWebUrl(repo.homepage);
   const buttons = [];
   if (demo) {
     if (code) buttons.push(button('Ver código', code, 'secondary'));
