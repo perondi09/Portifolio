@@ -6,9 +6,24 @@ export function clampCamera(camX, viewW, worldW) {
   return clamp(camX, 0, worldW - viewW);
 }
 
-/** Posição-alvo da câmera: cavaleiro no centro, com leve antecipação na direção que olha. */
-export function cameraTarget(focusX, facing, viewW, lookAhead = 18) {
-  return focusX + facing * lookAhead - viewW / 2;
+/** Meia-largura da janela central (px nativos) onde o cavaleiro anda sem mexer a câmera. */
+export function deadZone(viewW) {
+  return clamp(Math.round(viewW * 0.1), 12, 32);
+}
+
+/** Câmera com o foco exatamente no centro. */
+export const centerOn = (focusX, viewW) => focusX - viewW / 2;
+
+/**
+ * Alvo da câmera com zona morta: enquanto o foco fica na janela central (±`zone` em torno do centro
+ * da tela) a câmera não se move, então virar de lado nunca a empurra. Fora dela, o alvo encosta o foco
+ * na borda da janela.
+ */
+export function cameraTarget(camX, focusX, viewW, zone = deadZone(viewW)) {
+  const off = focusX - (camX + viewW / 2);
+  if (off > zone) return camX + off - zone;
+  if (off < -zone) return camX + off + zone;
+  return camX;
 }
 
 /**
@@ -19,3 +34,7 @@ export function followCamera(camX, targetX, dt, rate, viewW, worldW) {
   const alpha = Number.isFinite(rate) ? 1 - Math.exp(-rate * Math.max(0, dt)) : 1;
   return clampCamera(camX + (targetX - camX) * alpha, viewW, worldW);
 }
+
+/** Câmera na partida: o cavaleiro um pouco à esquerda do centro (dentro da zona morta), mostrando o que vem à frente. */
+export const START_LEAD = 18;
+export const startCamera = (focusX, viewW) => centerOn(focusX + START_LEAD, viewW);

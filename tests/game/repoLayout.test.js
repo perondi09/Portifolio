@@ -118,7 +118,7 @@ describe('catacumbas com 2 destaques + grimório', () => {
     expect(layout.zones[2].x).toBe(cat.x + cat.width);
   });
 
-  it('portões em ordem, a grimório depois deles e tudo dentro da zona', () => {
+  it('túmulos em ordem, o grimório depois deles e tudo dentro da zona', () => {
     expect(layout.gateX).toHaveLength(2);
     expect(layout.gateX[0]).toBeLessThan(layout.gateX[1]);
     expect(layout.cryptX).toBeGreaterThan(layout.gateX[1]);

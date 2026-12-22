@@ -1,5 +1,5 @@
 /**
- * Seleção dos projetos em destaque (portões do jogo). Funções puras, sem DOM.
+ * Seleção dos projetos em destaque (túmulos do jogo). Funções puras, sem DOM.
  */
 
 /**
@@ -36,7 +36,7 @@ export function orderWithFeatured(repos, names = []) {
   ];
 }
 
-/** Quantos projetos ficam fora dos portões (o número da porta selada). */
+/** Quantos projetos ficam fora dos túmulos (o número da grimório). */
 export const remainingCount = (total, featuredCount) => Math.max(0, total - featuredCount);
 
 /** "+17 projetos" / "+1 projeto". */

@@ -7,7 +7,7 @@ import {
   DOOR_KEEPOUT,
   TILE_W,
 } from '../../src/engine/world.js';
-import { computeViewport } from '../../src/engine/viewport.js';
+import { computeViewport, MIN_VIEW_W } from '../../src/engine/viewport.js';
 
 describe('layoutWorld', () => {
   it('sem repositórios mantém uma tela de catacumbas', () => {
@@ -84,8 +84,8 @@ describe('computeViewport', () => {
 
   it('em telas estreitas reduz a escala para manter largura mínima', () => {
     const v = computeViewport(390, 844, 3);
-    expect(v.scale).toBe(4);
-    expect(v.viewW).toBeGreaterThanOrEqual(256);
+    expect(v.scale).toBe(7);
+    expect(v.viewW).toBeGreaterThanOrEqual(MIN_VIEW_W);
   });
 
   it('nunca retorna escala menor que 1', () => {

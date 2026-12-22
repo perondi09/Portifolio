@@ -1,10 +1,11 @@
 import { profile } from '../data/profile.js';
-import { cameraTarget, clampCamera, followCamera } from '../engine/camera.js';
+import { cameraTarget, clampCamera, followCamera, startCamera } from '../engine/camera.js';
 import { InputManager } from '../engine/input.js';
+import { detectTouch } from '../engine/viewport.js';
 import { nearestInteractable } from '../engine/interactions.js';
 import { createLoop } from '../engine/loop.js';
 import { KNIGHT_PHYSICS, stepBody } from '../engine/physics.js';
-import { DOOR_EXIT_WALK, layoutWorld, zoneAt } from '../engine/world.js';
+import { layoutWorld, zoneAt } from '../engine/world.js';
 import {
   aboutContent,
   contactContent,
@@ -19,17 +20,6 @@ import { buildInteractables, normalizeRepos } from './interactables.js';
 import { createRenderer } from './renderer.js';
 import { REPOS_URL } from './repoStatus.js';
 import { orderWithFeatured, remainingCount, selectFeatured } from './featured.js';
-import {
-  beginTransition,
-  fadeOf,
-  idleTransition,
-  isLocked,
-  knightAlphaOf,
-  knightAnimOf,
-  knightXOf,
-  stepTransition,
-  triggerDoor,
-} from './doorTransition.js';
 
 const INTERACT_TIME = 0.35; // s da animação antes de abrir o painel
 const CAMERA_RATE = 6; // 1/s
@@ -48,8 +38,7 @@ export class Game {
     this.gameRoot = gameRoot;
     this.listRoot = listRoot;
     this.repos = []; // todos os repositórios públicos da API
-    this.featured = []; // os que viram portões (profile.featuredRepos)
-    this.door = idleTransition();
+    this.featured = []; // os que viram túmulos (profile.featuredRepos)
     this.reposStatus = 'loading';
     this.reposDetail = null;
     this.t = 0;
@@ -62,7 +51,12 @@ export class Game {
       this.reducedMotion = e.matches;
     });
     const params = new URLSearchParams(window.location.search);
-    this.touch = window.matchMedia('(pointer: coarse)').matches || params.has('touch');
+    this.touch = detectTouch({
+      coarse: window.matchMedia('(pointer: coarse)').matches,
+      hoverNone: window.matchMedia('(hover: none)').matches,
+      maxTouchPoints: navigator.maxTouchPoints ?? 0,
+      forced: params.has('touch'),
+    });
 
     this.layout = layoutWorld(0);
     this.interactables = buildInteractables(this.layout, profile, []);
@@ -109,7 +103,7 @@ export class Game {
   }
 
   /**
-   * Define os repositórios da API: só os de `profile.featuredRepos` viram portões; o modo lista mostra todos
+   * Define os repositórios da API: só os de `profile.featuredRepos` viram túmulos; o modo lista mostra todos
    * (destaques primeiro) e a grimório informa quantos ficaram de fora.
    * @param {{name:string, description?:string, language?:string, stars?:number, url:string,
    *  homepage?:string, fork?:boolean, topics?:string[], pushedAt?:string}[]} list
@@ -145,6 +139,7 @@ export class Game {
       status: this.reposStatus,
       message: this.reposDetail?.message,
       remaining: remainingCount(this.repos.length, this.featured.length),
+      total: this.repos.length,
       url: this.reposDetail?.url ?? REPOS_URL,
     };
   }
@@ -158,7 +153,7 @@ export class Game {
 
   start() {
     this.resize();
-    this.camX = this.targetCam();
+    this.camX = startCamera(this.knight.x, this.renderer.viewport.viewW);
     this.camX = clampCamera(this.camX, this.renderer.viewport.viewW, this.layout.width);
     this.canvas.focus({ preventScroll: true });
     this.loop.start();
@@ -166,12 +161,16 @@ export class Game {
 
   resize() {
     const vp = this.renderer.resize();
+    // faixa do mundo na tela (px CSS): o HUD se posiciona por ela, sem cobrir o cavaleiro
+    const top = vp.offsetY / vp.dpr;
+    this.gameRoot.style.setProperty('--scene-top', `${top}px`);
+    this.gameRoot.style.setProperty('--scene-bottom', `${top + (180 * vp.scale) / vp.dpr}px`);
     this.camX = clampCamera(this.camX, vp.viewW, this.layout.width);
     this.render();
   }
 
   targetCam() {
-    return cameraTarget(this.knight.x, this.knight.facing, this.renderer.viewport.viewW);
+    return cameraTarget(this.camX, this.knight.x, this.renderer.viewport.viewW);
   }
 
   toggleList(force) {
@@ -197,10 +196,6 @@ export class Game {
   update(dt) {
     this.t += dt;
     const k = this.knight;
-    if (isLocked(this.door)) {
-      this.updateDoor(dt);
-      return;
-    }
     const locked = this.interactTimer > 0;
     const dir = locked ? 0 : this.input.axis();
     const next = stepBody(k, dir, dt, KNIGHT_PHYSICS, this.layout.minX, this.layout.maxX);
@@ -208,17 +203,6 @@ export class Game {
     k.vx = next.vx;
     if (dir !== 0) k.facing = dir;
     else if (Math.abs(k.vx) > 1) k.facing = Math.sign(k.vx);
-
-    // andou até uma porta entre zonas: começa a travessia
-    const door = this.panels.isOpen() || locked ? -1 : triggerDoor(this.layout, k.x, dir);
-    if (door >= 0) {
-      this.door = beginTransition(this.door, door, dir, k.x);
-      k.vx = 0;
-      k.facing = dir;
-      this.near = null;
-      this.input.consumeInteract();
-      return;
-    }
 
     // zona atual -> banner
     const zone = zoneAt(this.layout, k.x);
@@ -248,43 +232,6 @@ export class Game {
     }
     k.animTime += dt;
 
-    const rate = this.reducedMotion ? Infinity : CAMERA_RATE;
-    this.camX = followCamera(
-      this.camX,
-      this.targetCam(),
-      dt,
-      rate,
-      this.renderer.viewport.viewW,
-      this.layout.width,
-    );
-  }
-
-  /** Travessia de porta: entrada trava a entrada do jogador até o cavaleiro sair do outro lado. */
-  updateDoor(dt) {
-    const k = this.knight;
-    const before = this.door;
-    const { state, events } = stepTransition(before, dt, this.reducedMotion);
-    this.door = state;
-    this.near = null;
-    this.input.consumeInteract();
-    k.vx = 0;
-    k.facing = before.dir;
-    for (const ev of events) {
-      const exit = this.layout.doors[ev.door];
-      if (ev.type === 'cut') {
-        k.x = exit.x;
-        this.camX = clampCamera(this.targetCam(), this.renderer.viewport.viewW, this.layout.width);
-      } else {
-        k.x = exit.x + ev.dir * DOOR_EXIT_WALK;
-        this.setAnim('idle');
-      }
-    }
-    if (isLocked(state)) {
-      k.x = knightXOf(state, this.layout);
-      this.setAnim(knightAnimOf(state));
-    }
-    k.x = Math.min(Math.max(k.x, this.layout.minX), this.layout.maxX);
-    k.animTime += dt;
     const rate = this.reducedMotion ? Infinity : CAMERA_RATE;
     this.camX = followCamera(
       this.camX,
@@ -326,8 +273,6 @@ export class Game {
       repoCount: this.repos.length,
       featuredCount: this.featured.length,
       doors: this.layout.doors,
-      knightAlpha: knightAlphaOf(this.door),
-      fade: fadeOf(this.door),
       touch: this.touch,
       panelOpen: this.panels.isOpen(),
       reducedMotion: this.reducedMotion,
