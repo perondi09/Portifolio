@@ -1,7 +1,12 @@
+import '../src/styles/palette.css';
+import '../src/styles/panel.css';
 import {
   knight, campfire, torch, runeGate, pedestalSprite, crow, crowFlying,
   scrollSprite, gravestoneSprite, bannerSprite, skull, relicList,
+  doorWall, heroTomb, soulWisp, grimoire,
 } from '../src/art/sprites/index.js';
+import { renderPanel, relicContent, repoContent, moreContent } from '../src/ui/panels.js';
+import { profile } from '../src/data/profile.js';
 import { PALETTE, PALETTE_NAMES } from '../src/art/palette.js';
 import { getSpriteCanvas, animFrame } from '../src/art/render.js';
 import {
@@ -64,7 +69,7 @@ const blit = (ctx, sprite, anim, t, x, y, scale, flip) =>
 
 /* ---- Props ---- */
 {
-  const row = section('Props', 'Todos animados. Fogueira, tocha, portal rúnico (dormente e ativo), corvo, carta, lápide, estandarte.');
+  const row = section('Props', 'Fogueira, tocha, portal rúnico (agora só o contato WhatsApp) (dormente e ativo), corvo, carta, lápide, estandarte.');
   const S = 4;
   cell(row, 'ponto de descanso (4f)', 24, 28, S, (ctx, t) => blit(ctx, campfire, 'burn', t, 0, 0, S, false));
   cell(row, 'tocha de parede (3f)', 16, 34, S, (ctx, t) => blit(ctx, torch, 'burn', t, 0, 0, S, false));
@@ -77,6 +82,59 @@ const blit = (ctx, sprite, anim, t, x, y, scale, flip) =>
   cell(row, 'estandarte (2f)', 22, 38, S, (ctx, t) => blit(ctx, bannerSprite, 'wave', t, 0, 0, S, false));
   cell(row, 'caveira', 8, 8, S, (ctx, t) => blit(ctx, skull, 'still', t, 0, 0, S, false));
   cell(row, 'pedestal', 36, 14, S, (ctx, t) => blit(ctx, pedestalSprite, 'still', t, 0, 0, S, false));
+}
+
+/* ---- Portas, túmulos e grimório ---- */
+{
+  const row = section('Portas', 'Uma única porta aberta por emenda, num muro do chão ao topo da tela que esconde a junção das zonas: o cavaleiro entra na sala, escurece, e sai pela mesma porta do outro lado.');
+  cell(row, 'porta na parede (aberta)', 72, 180, 3, (ctx) => ctx.drawImage(getSpriteCanvas(doorWall, 0, 3, false), 0, 0));
+}
+
+{
+  const row = section('Túmulos de herói e grimório', 'Cada projeto em destaque é um túmulo num nicho; com demo publicada, velas acesas e um fogo-fátuo. O grimório ("Mais projetos") tem páginas que pulsam.');
+  const S = 4;
+  cell(row, 'túmulo: velas apagadas', 44, 52, S, (ctx) => ctx.drawImage(getSpriteCanvas(heroTomb, 0, S, false), 0, 0));
+  cell(row, 'túmulo: com demo (velas acesas)', 44, 52, S, (ctx, t) => ctx.drawImage(getSpriteCanvas(heroTomb, 1 + (Math.floor(t * 5) % 2), S, false), 0, 0));
+  cell(row, 'fogo-fátuo (2f)', 7, 12, S, (ctx, t) => blit(ctx, soulWisp, 'drift', t, 0, 0, S, false));
+  cell(row, 'grimório (2f)', 34, 44, S, (ctx, t) => blit(ctx, grimoire, 'glow', t, 0, 0, S, false));
+}
+
+/* ---- Janela (painel temático, o mesmo código do jogo) ---- */
+{
+  const h = document.createElement('h2');
+  h.textContent = 'Janela';
+  app.append(h);
+  const p = document.createElement('p');
+  p.className = 'note';
+  p.textContent = 'Painel de informações do jogo (repositório, relíquia e porta selada), gerado por renderPanel() e panel.css: moldura de pedra e ferro com rebites, placa gravada, runas e botão de brasa.';
+  app.append(p);
+  const row = document.createElement('div');
+  row.className = 'row panel-demo';
+  app.append(row);
+  const samples = [
+    repoContent({
+      name: 'BeShuffle',
+      description: 'Embaralhe suas playlists com um clique.',
+      language: 'TypeScript',
+      stars: 3,
+      fork: false,
+      topics: ['react', 'spotify', 'playlist'],
+      pushedAt: '2026-01-30T12:00:00Z',
+      url: 'https://github.com/perondi09/BeShuffle',
+      homepage: 'https://example.com',
+    }),
+    relicContent(profile.stacks.find((s) => s.id === 'aws')),
+    moreContent({ status: 'ready', remaining: 17 }),
+  ];
+  samples.forEach((content, i) => {
+    const wrap = document.createElement('div');
+    wrap.className = 'panel-stage';
+    const { dialog } = renderPanel(content, `demo-${i}`);
+    dialog.removeAttribute('aria-modal'); // exibição estática: não é um diálogo aberto
+    dialog.removeAttribute('role');
+    wrap.append(dialog);
+    row.append(wrap);
+  });
 }
 
 /* ---- Relíquias ---- */

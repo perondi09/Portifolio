@@ -1,4 +1,6 @@
 import { safeUrl } from '../engine/interactions.js';
+import { remainingLabel } from '../game/featured.js';
+import { GENERIC_ERROR, REPOS_URL } from '../game/repoStatus.js';
 
 const FOCUSABLE = 'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
@@ -52,6 +54,34 @@ export function contactContent(contact) {
   };
 }
 
+/**
+ * Porta selada "Mais projetos": quantos projetos ficaram fora dos portões e a saída para o GitHub.
+ * @param {{status:'loading'|'ready'|'error', message?:string, remaining:number, url?:string}} info
+ */
+export function moreContent({ status, message, remaining, url = REPOS_URL }) {
+  const body = [];
+  if (status === 'ready' && remaining > 0) {
+    body.push(el('p', 'panel-text', 'Mais projetos repousam no GitHub.'));
+    const count = el('p', 'panel-count', remainingLabel(remaining));
+    body.push(count);
+    body.push(el('p', 'panel-note', 'Cada repositório público, com código e demos, na minha página.'));
+  } else if (status === 'ready') {
+    body.push(el('p', 'panel-text', 'Todos os meus projetos públicos já estão à mostra. O resto da história está no GitHub.'));
+  } else if (status === 'loading') {
+    body.push(el('p', 'panel-text', 'Carregando projetos...'));
+  } else {
+    body.push(el('p', 'panel-text', message || GENERIC_ERROR));
+    body.push(el('p', 'panel-note', 'O GitHub continua a um clique de distância.'));
+  }
+  const href = safeUrl(url);
+  return {
+    title: 'Mais projetos',
+    subtitle: 'Cripta selada',
+    body,
+    actions: href ? [linkButton('Ver todos no GitHub', href)] : [],
+  };
+}
+
 export function repoContent(repo) {
   const body = [];
   const meta = el('ul', 'panel-meta');
@@ -81,6 +111,50 @@ export function repoContent(repo) {
   if (code) actions.push(linkButton('Ver código', code));
   if (demo) actions.push(linkButton('Ver demo', demo, 'secondary'));
   return { title: repo.name, subtitle: 'Portal do projeto', body, actions };
+}
+
+/**
+ * Monta o DOM do painel temático (moldura de pedra e ferro, placa do título, runas). É o mesmo código
+ * usado pelo jogo e pela página de preview da arte. `content` vem dos construtores `*Content`.
+ * @returns {{dialog: HTMLElement, closeBtn: HTMLButtonElement}}
+ */
+export function renderPanel(content, id = 'panel') {
+  const dialog = el('div', 'panel');
+  dialog.setAttribute('role', 'dialog');
+  dialog.setAttribute('aria-modal', 'true');
+  dialog.setAttribute('aria-labelledby', `${id}-title`);
+  dialog.tabIndex = -1;
+
+  for (const corner of ['tl', 'tr', 'bl', 'br']) {
+    const rivet = el('span', `panel-rivet panel-rivet-${corner}`);
+    rivet.setAttribute('aria-hidden', 'true');
+    dialog.append(rivet);
+  }
+
+  const head = el('header', 'panel-head');
+  const plate = el('div', 'panel-plate');
+  const h2 = el('h2', 'panel-title', content.title);
+  h2.id = `${id}-title`;
+  plate.append(h2);
+  if (content.subtitle) plate.append(el('p', 'panel-subtitle', content.subtitle));
+  const closeBtn = el('button', 'panel-close', '✕');
+  closeBtn.type = 'button';
+  closeBtn.setAttribute('aria-label', 'Fechar');
+  head.append(plate, closeBtn);
+
+  const divider = el('div', 'panel-divider');
+  divider.setAttribute('aria-hidden', 'true');
+  divider.append(el('span', 'panel-rune'), el('span', 'panel-gem'), el('span', 'panel-rune'));
+
+  const body = el('div', 'panel-body');
+  body.append(...content.body);
+  dialog.append(head, divider, body);
+  if (content.actions.length) {
+    const foot = el('footer', 'panel-actions');
+    foot.append(...content.actions);
+    dialog.append(foot);
+  }
+  return { dialog, closeBtn };
 }
 
 /**
@@ -126,35 +200,9 @@ export function createPanels(root, opts = {}) {
     close(false);
     lastFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
 
-    const id = `panel-${++uid}`;
     backdrop = el('div', 'panel-backdrop');
-    const dialog = el('div', 'panel');
-    dialog.setAttribute('role', 'dialog');
-    dialog.setAttribute('aria-modal', 'true');
-    dialog.setAttribute('aria-labelledby', `${id}-title`);
-    dialog.tabIndex = -1;
-
-    const head = el('header', 'panel-head');
-    const heading = el('div', 'panel-heading');
-    const h2 = el('h2', 'panel-title', content.title);
-    h2.id = `${id}-title`;
-    heading.append(h2);
-    if (content.subtitle) heading.append(el('p', 'panel-subtitle', content.subtitle));
-    const closeBtn = el('button', 'panel-close', '✕');
-    closeBtn.type = 'button';
-    closeBtn.setAttribute('aria-label', 'Fechar');
+    const { dialog, closeBtn } = renderPanel(content, `panel-${++uid}`);
     closeBtn.addEventListener('click', () => close());
-    head.append(heading, closeBtn);
-
-    const body = el('div', 'panel-body');
-    body.append(...content.body);
-    dialog.append(head, body);
-    if (content.actions.length) {
-      const foot = el('footer', 'panel-actions');
-      foot.append(...content.actions);
-      dialog.append(foot);
-    }
-
     backdrop.append(dialog);
     backdrop.addEventListener('pointerdown', (e) => {
       if (e.target === backdrop) close();

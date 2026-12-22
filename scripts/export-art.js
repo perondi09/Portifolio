@@ -10,7 +10,7 @@ import { paintRows } from '../src/art/render.js';
 import { knight } from '../src/art/sprites/knight.js';
 import {
   campfire, torch, runeGate, pedestalSprite, crow, crowFlying,
-  scrollSprite, gravestoneSprite, bannerSprite, skull,
+  scrollSprite, gravestoneSprite, bannerSprite, skull, doorWall, heroTomb, soulWisp, grimoire,
 } from '../src/art/sprites/props.js';
 import { relicList } from '../src/art/sprites/relics.js';
 import {
@@ -87,7 +87,7 @@ for (const d of ['knight', 'props', 'relics', 'scenes', 'palette']) rmSync(join(
 
 manifest.knight = exportSprite(knight, join(OUT, 'knight'), 'knight');
 
-const props = [campfire, torch, runeGate, pedestalSprite, crow, crowFlying, scrollSprite, gravestoneSprite, bannerSprite, skull];
+const props = [campfire, torch, runeGate, pedestalSprite, crow, crowFlying, scrollSprite, gravestoneSprite, bannerSprite, skull, doorWall, heroTomb, soulWisp, grimoire];
 for (const p of props) manifest.props.push(exportSprite(p, join(OUT, 'props', p.name), `props/${p.name}`));
 
 for (const r of relicList) {

@@ -23,3 +23,28 @@ export function centeredSpan(str, worldX, camX, size, scale) {
   const c = worldX - camX;
   return { left: c - w / 2, right: c + w / 2 };
 }
+
+/** Quebra `str` em linhas de no máximo `max` caracteres, só em espaços (palavra longa fica inteira). */
+export function wrapText(str, max) {
+  const lines = [];
+  let line = '';
+  for (const word of String(str).split(/\s+/).filter(Boolean)) {
+    if (line && line.length + 1 + word.length > max) {
+      lines.push(line);
+      line = word;
+    } else {
+      line = line ? `${line} ${word}` : word;
+    }
+  }
+  if (line) lines.push(line);
+  return lines;
+}
+
+/**
+ * Quantos caracteres de um rótulo cabem no espaço entre dois portões vizinhos (`step`, px nativos),
+ * para que os rótulos de portões adjacentes nunca se sobreponham. Mínimo de 6, máximo de 26.
+ */
+export function maxLabelChars(step, size, scale, { min = 6, max = 26 } = {}) {
+  const perChar = size / scale;
+  return Math.max(min, Math.min(max, Math.floor(step / perChar)));
+}
