@@ -265,7 +265,7 @@ const blit = (ctx, sprite, anim, t, x, y, scale, flip) =>
   };
 
   const hd = document.createElement('h2');
-  hd.textContent = `Cavaleiro atravessando as Ruínas (escala ${SC}x)`;
+  hd.textContent = `Cavaleiro no Santuário das relíquias (escala ${SC}x)`;
   app.append(hd);
   const pn = document.createElement('p');
   pn.className = 'note';

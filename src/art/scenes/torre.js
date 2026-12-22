@@ -5,7 +5,7 @@ import {
   fogLayer, blitScroll, vignetteLayer, fillStyle, defineScene,
 } from './common.js';
 
-/** "Torre do Mensageiro": torre alta numa encosta rochosa com estrada de pedras irregulares, corvos e céu de tempestade. */
+/** "Torre do mensageiro": torre alta numa encosta rochosa com estrada de pedras irregulares, corvos e céu de tempestade. */
 const TOWER_CX = 252;
 const BASE_Y = 114; // topo do platô onde a torre se apoia
 // janelas lanceoladas [x, y, largura, altura]
@@ -501,7 +501,7 @@ export function createTorreScene(seed = 3303) {
 
   return defineScene({
     id: 'torre',
-    name: 'Torre do Mensageiro',
+    name: 'Torre do mensageiro',
     seed,
     meta: { groundY: 168, tower: { x: TOWER_CX }, anchor: 158 },
     layers: { far: paintFar, mid: paintMid, near: paintNear, front: (ctx, t) => paintFront(ctx, t) },

@@ -396,28 +396,28 @@ Peças da janela de informação (túmulos, relíquias, contatos e grimório): m
 
 Cenas exportadas em 320×180 (1x) e 1280×720 (@4x), no instante `t = 0`.
 
-### Ruínas do Início
+### Santuário das relíquias
 
 - Tamanho: 320×180 px (1x) e 1280×720 px (@4x)
 - Arquivos: [`scenes/ruinas.png`](scenes/ruinas.png), [`scenes/ruinas@4x.png`](scenes/ruinas@4x.png)
 
-![Ruínas do Início](scenes/ruinas@4x.png)
+![Santuário das relíquias](scenes/ruinas@4x.png)
 
-### Catacumbas dos Projetos
+### Catacumbas dos projetos
 
 - Tamanho: 320×180 px (1x) e 1280×720 px (@4x)
 - Arquivos: [`scenes/catacumbas.png`](scenes/catacumbas.png), [`scenes/catacumbas@4x.png`](scenes/catacumbas@4x.png)
 
-![Catacumbas dos Projetos](scenes/catacumbas@4x.png)
+![Catacumbas dos projetos](scenes/catacumbas@4x.png)
 
-### Torre do Mensageiro
+### Torre do mensageiro
 
 - Tamanho: 320×180 px (1x) e 1280×720 px (@4x)
 - Arquivos: [`scenes/torre.png`](scenes/torre.png), [`scenes/torre@4x.png`](scenes/torre@4x.png)
 
-![Torre do Mensageiro](scenes/torre@4x.png)
+![Torre do mensageiro](scenes/torre@4x.png)
 
-![Torre do Mensageiro com relâmpago](scenes/torre-raio@4x.png)
+![Torre do mensageiro com relâmpago](scenes/torre-raio@4x.png)
 
 ## Paleta
 

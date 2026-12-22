@@ -18,15 +18,15 @@ O cavaleiro atravessa três zonas, com câmera que o acompanha e fundo em parall
 
 | Zona | O que tem |
 | --- | --- |
-| **Ruínas do Início** | Uma relíquia sobre pedestal para cada stack: Node.js, TypeScript, React, C#, .NET e AWS. |
-| **Catacumbas dos Projetos** | Os projetos em destaque, cada um em um túmulo de herói; o grimório "Mais projetos" leva a todos os repositórios. |
-| **Torre do Mensageiro** | Os contatos: Email, LinkedIn, GitHub e WhatsApp. |
+| **Santuário das relíquias** | Uma relíquia sobre pedestal para cada stack: Node.js, TypeScript, React, C#, .NET e AWS. |
+| **Catacumbas dos projetos** | Os projetos em destaque, cada um em um túmulo de herói; o grimório "Mais projetos" leva a todos os repositórios. |
+| **Torre do mensageiro** | Os contatos: Email, LinkedIn, GitHub e WhatsApp. |
 
-![Ruínas do Início](docs/pixel-art/scenes/ruinas@4x.png)
+![Santuário das relíquias](docs/pixel-art/scenes/ruinas@4x.png)
 
-![Catacumbas dos Projetos](docs/pixel-art/scenes/catacumbas@4x.png)
+![Catacumbas dos projetos](docs/pixel-art/scenes/catacumbas@4x.png)
 
-![Torre do Mensageiro](docs/pixel-art/scenes/torre@4x.png)
+![Torre do mensageiro](docs/pixel-art/scenes/torre@4x.png)
 
 ### Portas entre zonas
 
