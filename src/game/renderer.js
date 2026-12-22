@@ -26,7 +26,7 @@ import {
 import { screenVignette } from '../art/scenes/common.js';
 import { computeViewport } from '../engine/viewport.js';
 import { TILE_W } from '../engine/world.js';
-import { doorsOverKnight, nextFarSides } from './doorOcclusion.js';
+import { doorsOverKnight, knightHeading, nextFarSides } from './doorOcclusion.js';
 import { layerOrigin, parallaxFactors, stripTiles } from '../engine/parallax.js';
 import { TEXT_MARGIN, labelSizes, textWidthNative, wrapText } from '../engine/labels.js';
 import { promptText } from '../engine/interactions.js';
@@ -272,7 +272,7 @@ export function createRenderer(canvas) {
     bctx.translate(-camX, 0);
     blit(bctx, knight, frame, Math.round(k.x) - knight.width / 2, FLOOR - knight.height, k.facing < 0);
     // só a metade distante do muro (2ª viga + alvenaria além dela) passa por cima dele; a 1ª viga fica atrás
-    doorFar = nextFarSides(doorFar, k.x, k.facing, s.doors);
+    doorFar = nextFarSides(doorFar, k.x, knightHeading(k), s.doors);
     for (const { index, side } of doorsOverKnight(k.x, s.doors, doorFar)) {
       const part = side > 0 ? doorWallFrontRight : doorWallFrontLeft;
       blit(bctx, part, 0, s.doors[index].x - part.width / 2, 0);
