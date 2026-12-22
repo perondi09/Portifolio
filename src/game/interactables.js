@@ -7,12 +7,12 @@ import { TILE_W, RELIC_X, CONTACT_X } from '../engine/world.js';
 export const GRAVESTONE_X = 232;
 
 /**
- * Monta a lista de objetos interativos a partir do layout, do perfil e dos repositórios.
+ * Monta a lista de objetos interativos a partir do layout, do perfil e dos repositórios em destaque.
  * Função pura (sem DOM), usada pelo jogo e testável em Node.
  * @returns {{id:string, kind:string, x:number, radius:number, label:string, payload:object}[]}
  */
-export function buildInteractables(layout, profile, repos = [], { fallbackLink = null } = {}) {
-  const [ruinas, catacumbas, torre] = layout.zones;
+export function buildInteractables(layout, profile, featured = []) {
+  const [ruinas, , torre] = layout.zones;
   const list = [
     {
       id: 'about',
@@ -38,29 +38,28 @@ export function buildInteractables(layout, profile, repos = [], { fallbackLink =
     });
   });
 
-  repos.forEach((repo, i) => {
+  featured.forEach((repo, i) => {
     list.push({
       id: `repo-${i}`,
-      kind: 'gate',
+      kind: 'tomb',
       zone: 'catacumbas',
-      x: layout.gateX[i] ?? catacumbas.x + i * 64,
+      x: layout.gateX[i],
       radius: 24,
       label: repo.name,
       payload: { type: 'repo', repo },
     });
   });
 
-  if (fallbackLink && repos.length === 0) {
-    list.push({
-      id: 'repos-fallback',
-      kind: 'scroll',
-      zone: 'catacumbas',
-      x: catacumbas.x + catacumbas.width / 2,
-      radius: 26,
-      label: fallbackLink.label,
-      payload: { type: 'link', ...fallbackLink },
-    });
-  }
+  // grimório no fim das catacumbas: leva ao restante dos projetos no GitHub (também se a API falhar)
+  list.push({
+    id: 'more',
+    kind: 'grimoire',
+    zone: 'catacumbas',
+    x: layout.cryptX,
+    radius: 26,
+    label: 'Mais projetos',
+    payload: { type: 'more' },
+  });
 
   profile.contacts.forEach((contact, i) => {
     list.push({

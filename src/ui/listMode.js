@@ -57,6 +57,7 @@ export function createListMode(root, profile, { onClose } = {}) {
       for (const repo of repos) {
         const li = el('li');
         const title = el('h3', null, repo.name);
+        if (repo.featured) title.append(el('span', 'badge badge-featured', 'Destaque'));
         if (repo.fork) title.append(el('span', 'badge badge-fork', 'Fork'));
         li.append(title, el('p', null, repo.description || 'Sem descrição'));
         const meta = [repo.language, `★ ${repo.stars ?? 0}`].filter(Boolean).join(' · ');

@@ -421,3 +421,292 @@ export const skull = defineSprite({
   ]],
   animations: { still: { frames: [0], fps: 1 } },
 });
+
+/* ------------------------- parede-porta entre as zonas ------------------------ */
+// Muro de contraforte que cobre a emenda entre as zonas, do chão ao topo da tela, com UMA porta aberta
+// no meio: uma sala escura com luz quente no chão, a folha da porta encostada na parede. 72x180, 1 quadro.
+const WALL_W = 72;
+const WALL_H = 180;
+const DOOR_X = 19; // onde o batente (34x56) se encaixa na parede
+const DOOR_Y = 113;
+const DOOR_TOP = [[9, 22], [6, 25], [4, 27], [3, 28], [2, 29], [1, 30]];
+const DOOR_OPEN_TOP = [[10, 21], [8, 23], [7, 24], [6, 25]];
+
+function doorFrame() {
+  const g = new Grid(32, 54);
+  DOOR_TOP.forEach(([a, b], y) => g.rect(a, y, b - a + 1, 1, 'h'));
+  g.rect(0, 6, 32, 48, 'h');
+  const inOpening = (x, y) => {
+    if (x < 6 || x > 25 || y < 8 || y > 51) return false;
+    if (y > 11) return true;
+    const [a, b] = DOOR_OPEN_TOP[y - 8];
+    return x >= a && x <= b;
+  };
+  // sala adentro: fundo escuro, degraus e luz de brasa no chão
+  for (let y = 8; y <= 51; y++) {
+    for (let x = 6; x <= 25; x++) {
+      if (!inOpening(x, y)) continue;
+      let c = y < 30 ? 'k' : 'd';
+      if (y > 36 && (x + y) % 3 === 0) c = 'n';
+      if (y >= 46) c = (x + y) % 2 ? 'r' : 'k';
+      if (y >= 49) c = (x + y) % 2 ? 'o' : 'r';
+      g.set(x, y, c);
+    }
+  }
+  g.rect(12, 20, 1, 12, 'a'); // tocha apagada ao fundo
+  g.set(12, 19, 'y');
+  g.set(12, 18, 'o');
+  // sombreado e juntas do batente
+  for (let y = 0; y < 54; y++) {
+    for (let x = 0; x < 32; x++) {
+      if (g.get(x, y) !== 'h') continue;
+      if (x <= 1) g.set(x, y, 'g');
+      else if (x >= 30) g.set(x, y, 'a');
+      if (y > 5 && y % 7 === 6) g.set(x, y, 'a');
+      else if (y > 5 && (x + (y >> 3) * 5) % 9 === 0 && y % 7 !== 0) g.set(x, y, 'a');
+    }
+  }
+  g.rect(14, 0, 4, 3, 'g'); // pedra-chave
+  g.rect(14, 2, 4, 1, 'a');
+  g.rect(0, 52, 32, 2, 'a');
+  g.rect(0, 52, 32, 1, 'g');
+  // folha da porta aberta, de lado, encostada na ombreira esquerda
+  for (let y = 8; y <= 51; y++) {
+    for (let x = 6; x <= 9; x++) {
+      if (!inOpening(x, y)) continue;
+      g.set(x, y, x === 9 ? 'd' : x === 7 ? 't' : x === 6 ? 'k' : 'r');
+    }
+  }
+  for (const by of [16, 30, 44]) {
+    g.rect(6, by, 4, 1, 'h');
+    g.rect(6, by + 1, 4, 1, 'a');
+  }
+  g.set(7, 14, 'g'); // rebites
+  g.set(8, 29, 'g');
+  g.set(7, 43, 'g');
+  const out = new Grid(34, 56);
+  out.stamp(g.rows(), 1, 1);
+  return out.outline('k');
+}
+
+function doorWallFrame() {
+  const g = new Grid(WALL_W, WALL_H);
+  g.rect(0, 0, WALL_W, WALL_H, 'a');
+  // fiadas de tijolos (8px) com juntas desencontradas e variação de tom
+  for (let y = 0; y < WALL_H; y += 8) {
+    g.rect(0, y, WALL_W, 1, 'k');
+    const off = ((y / 8) % 2) * 9;
+    for (let x = off; x < WALL_W; x += 18) g.rect(x, y + 1, 1, 7, 'k');
+    for (let x = off + 1; x < WALL_W; x += 18) {
+      const w = Math.min(17, WALL_W - x);
+      const shade = ((x * 7 + y * 3) % 5);
+      if (shade === 0) g.rect(x, y + 1, w, 2, 'h');
+      else if (shade === 1) g.rect(x, y + 1, w, 1, 'h');
+    }
+  }
+  // contrafortes nas bordas e cornija no topo
+  g.rect(0, 0, 8, WALL_H, 'h');
+  g.rect(WALL_W - 8, 0, 8, WALL_H, 'h');
+  for (let y = 0; y < WALL_H; y += 12) {
+    g.rect(0, y, 8, 1, 'a');
+    g.rect(WALL_W - 8, y, 8, 1, 'a');
+  }
+  g.rect(0, 0, 2, WALL_H, 'g');
+  g.rect(WALL_W - 2, 0, 2, WALL_H, 'a');
+  g.rect(8, 0, 1, WALL_H, 'k');
+  g.rect(WALL_W - 9, 0, 1, WALL_H, 'k');
+  g.rect(0, 0, WALL_W, 5, 'h');
+  g.rect(0, 0, WALL_W, 1, 'g');
+  g.rect(0, 4, WALL_W, 1, 'k');
+  // arco de aduelas em volta do batente
+  for (let x = DOOR_X - 5; x < DOOR_X + 39; x++) {
+    const dx = x + 0.5 - (DOOR_X + 17);
+    const r = 24;
+    if (Math.abs(dx) > r) continue;
+    const top = Math.round(DOOR_Y + 6 - Math.sqrt(Math.max(0, r * r - dx * dx)));
+    g.rect(x, top, 1, 3, x % 4 === 0 ? 'k' : 'g');
+  }
+  g.rect(DOOR_X - 5, DOOR_Y + 6, 5, WALL_H - DOOR_Y - 6, 'h');
+  g.rect(DOOR_X + 34, DOOR_Y + 6, 5, WALL_H - DOOR_Y - 6, 'h');
+  g.rect(DOOR_X - 6, DOOR_Y + 6, 1, WALL_H - DOOR_Y - 6, 'k');
+  g.rect(DOOR_X + 39, DOOR_Y + 6, 1, WALL_H - DOOR_Y - 6, 'k');
+  g.stamp(doorFrame().rows(), DOOR_X, DOOR_Y);
+  // base e degrau
+  g.rect(0, 169, WALL_W, 11, 'a');
+  g.rect(0, 169, WALL_W, 1, 'h');
+  g.rect(0, 175, WALL_W, 1, 'k');
+  // musgo, hera e rachaduras
+  const moss = [[10, 40], [11, 41], [58, 70], [59, 71], [14, 96], [60, 120], [12, 150], [61, 160], [30, 20], [31, 21], [44, 92]];
+  moss.forEach(([x, y], i) => g.set(x, y, i % 2 ? 'e' : 'm'));
+  for (const x of [22, 25, 41, 47]) {
+    for (let y = DOOR_Y - 18; y < DOOR_Y - 18 + 8 + ((x * 3) % 9); y++) g.set(x, y, y % 3 === 0 ? 'e' : 'm');
+  }
+  g.line(52, 30, 55, 48, 'k');
+  g.line(14, 60, 17, 76, 'k');
+  g.rect(0, 0, 1, WALL_H, 'k');
+  g.rect(WALL_W - 1, 0, 1, WALL_H, 'k');
+  return g;
+}
+
+export const doorWall = defineSprite({
+  name: 'door_wall',
+  label: 'Porta na parede',
+  width: WALL_W,
+  height: WALL_H,
+  frames: [doorWallFrame()],
+  animations: { open: { frames: [0], fps: 1 } },
+});
+
+/* ----------------------------- túmulo de herói ---------------------------- */
+// Cada projeto em destaque: sarcófago de pedra sobre um plinto num nicho em arco da parede (arcosolium), com
+// epitáfio gravado e um grupo de velas. 44x52, 3 quadros: 0 velas apagadas, 1 e 2 acesas (chama tremulando).
+function tombFrame(step) {
+  const g = new Grid(42, 50);
+  [[12, 29], [8, 33], [5, 36], [3, 38], [2, 39], [1, 40]].forEach(([a, b], y) => g.rect(a, y, b - a + 1, 1, 'h'));
+  g.rect(0, 6, 42, 44, 'h');
+  for (let y = 6; y < 50; y++) {
+    g.set(0, y, 'g');
+    g.set(1, y, 'g');
+    g.set(40, y, 'a');
+    g.set(41, y, 'a');
+    if (y % 7 === 3) g.rect(2, y, 38, 1, 'a');
+  }
+  g.rect(19, 0, 4, 2, 'g'); // pedra-chave
+  // recesso do nicho
+  const top = [[13, 28], [10, 31], [8, 33], [7, 34]];
+  top.forEach(([a, b], k) => g.rect(a, 8 + k, b - a + 1, 1, 'k'));
+  g.rect(6, 12, 30, 31, 'k');
+  for (let y = 12; y < 42; y++) for (let x = 6; x < 36; x++) if ((x * 3 + y * 5) % 11 === 0) g.set(x, y, 'd');
+  if (step > 0) {
+    // brilho das velas na parede do fundo
+    for (let y = 18; y < 40; y++)
+      for (let x = 24; x < 36; x++) if ((x + y) % 2 === 0 && (x - 24) * 2 + (40 - y) < 22) g.set(x, y, 'r');
+  }
+  // plinto
+  g.rect(3, 41, 36, 9, 'a');
+  g.rect(3, 41, 36, 1, 'h');
+  g.rect(3, 48, 36, 2, 'k');
+  // sarcófago: tampa e caixa
+  g.rect(7, 25, 22, 4, 'g');
+  g.rect(7, 25, 22, 1, 'x');
+  g.rect(7, 28, 22, 1, 'h');
+  g.rect(8, 29, 20, 12, 'h');
+  g.rect(8, 29, 1, 12, 'g');
+  g.rect(26, 29, 2, 12, 'a');
+  g.rect(8, 40, 20, 1, 'a');
+  g.line(11, 26, 25, 26, 'h'); // vinco da tampa
+  // placa do epitáfio com linhas gravadas
+  g.rect(11, 31, 14, 8, 'k');
+  g.rect(12, 32, 12, 6, 'n');
+  g.rect(14, 33, 8, 1, 'w');
+  g.rect(13, 35, 3, 1, 'w');
+  g.rect(17, 35, 6, 1, 'w');
+  g.rect(15, 37, 6, 1, 'w');
+  g.set(11, 31, 'a');
+  g.set(24, 38, 'a');
+  // velas (grupo à direita)
+  const candles = [[31, 5], [34, 8], [37, 4]];
+  for (const [cx, h] of candles) {
+    g.rect(cx, 40 - h, 2, h, 'x');
+    g.rect(cx + 1, 40 - h, 1, h, 'w');
+    g.set(cx, 40 - h - 1, 'k');
+    if (step > 0) {
+      const f = step === 1 ? 0 : 1;
+      g.set(cx, 40 - h - 2 - f, 'y');
+      g.set(cx, 40 - h - 3 - f, 'o');
+      g.set(cx + 1, 40 - h - 2, 'f');
+    }
+  }
+  g.rect(30, 40, 9, 1, 'a'); // pires
+  g.set(5, 39, 'e'); // musgo
+  g.set(6, 40, 'm');
+  g.set(38, 30, 'm');
+  const out = new Grid(44, 52);
+  out.stamp(g.rows(), 1, 1);
+  return out.outline('k');
+}
+
+export const heroTomb = defineSprite({
+  name: 'hero_tomb',
+  label: 'Túmulo de herói',
+  width: 44,
+  height: 52,
+  frames: [tombFrame(0), tombFrame(1), tombFrame(2)],
+  animations: { unlit: { frames: [0], fps: 1 }, lit: { frames: [1, 2], fps: 5 } },
+});
+
+// Fogo-fátuo que paira sobre túmulos com projeto no ar. 7x12, 2 quadros.
+function wispFrame(i) {
+  const g = new Grid(7, 12);
+  g.ellipse(3.5, 4.5, 2.4, 3.2, 'l');
+  g.ellipse(3.5, 4.5, 1.4, 2.2, i ? 'x' : 'f');
+  g.set(3, 3, 'c');
+  for (let k = 0; k < 4; k++) g.set(3 + (k % 2 ? (i ? 1 : -1) : 0), 8 + k, k < 2 ? 'c' : 'u'); // rabo ondulante
+  g.set(3, 4, 'k');
+  return g;
+}
+
+export const soulWisp = defineSprite({
+  name: 'soul_wisp',
+  label: 'Fogo-fátuo',
+  width: 7,
+  height: 12,
+  frames: [wispFrame(0), wispFrame(1)],
+  animations: { drift: { frames: [0, 1], fps: 3 } },
+});
+
+/* --------------------------------- grimório ------------------------------- */
+// "Mais projetos": livro aberto com runas que pulsam, num atril de pedra. 34x44, 2 quadros (brilho das páginas).
+function grimoireFrame(glow) {
+  const g = new Grid(34, 44);
+  // atril
+  g.rect(14, 31, 6, 7, 'h');
+  g.rect(14, 31, 1, 7, 'g');
+  g.rect(19, 31, 1, 7, 'a');
+  g.rect(8, 38, 18, 4, 'a');
+  g.rect(8, 38, 18, 1, 'h');
+  g.rect(5, 28, 24, 3, 'a'); // tampo inclinado
+  g.rect(5, 28, 24, 1, 'h');
+  // capa e páginas
+  g.rect(3, 24, 28, 4, 'r');
+  g.rect(3, 24, 28, 1, 't');
+  g.rect(4, 15, 13, 10, 'w');
+  g.rect(17, 15, 13, 10, 'w');
+  g.rect(4, 15, 13, 1, 'x');
+  g.rect(17, 15, 13, 1, 'x');
+  g.rect(4, 24, 13, 1, 't');
+  g.rect(17, 24, 13, 1, 't');
+  g.rect(16, 14, 2, 11, 'r'); // lombada
+  g.set(4, 16, 'w');
+  g.set(29, 16, 'w');
+  g.rect(5, 14, 11, 1, 'x'); // curvatura das páginas
+  g.rect(18, 14, 11, 1, 'x');
+  // runas
+  const rc = glow ? 'o' : 'h';
+  const RS = [['.#.', '###', '#.#'], ['#.#', '.#.', '###'], ['##.', '.##', '#..'], ['###', '#.#', '.#.']];
+  const put = (rows, x, y, ch) => rows.forEach((r, j) => { for (let i = 0; i < 3; i++) if (r[i] === '#') g.set(x + i, y + j, ch); });
+  put(RS[0], 6, 17, rc);
+  put(RS[1], 11, 20, rc);
+  put(RS[2], 20, 17, rc);
+  put(RS[3], 25, 20, rc);
+  g.rect(6, 22, 8, 1, 'h');
+  g.rect(20, 22, 7, 1, 'h');
+  g.rect(15, 28, 4, 3, 'y'); // fecho dourado
+  if (glow) {
+    for (const [x, y] of [[8, 11], [14, 8], [20, 10], [26, 7], [11, 5], [23, 4], [17, 12]]) {
+      g.set(x, y, 'y');
+      if ((x + y) % 2) g.set(x, y - 1, 'f');
+    }
+    for (let x = 4; x < 30; x += 2) g.set(x, 13, 'y');
+  }
+  return g.outline('k');
+}
+
+export const grimoire = defineSprite({
+  name: 'grimoire',
+  label: 'Grimório',
+  width: 34,
+  height: 44,
+  frames: [grimoireFrame(false), grimoireFrame(true)],
+  animations: { glow: { frames: [0, 1], fps: 2 } },
+});

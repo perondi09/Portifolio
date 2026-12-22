@@ -145,7 +145,7 @@ export function createCatacumbasScene(seed = 2202) {
   const near = createLayerCache(W, H, (ctx) => buildNear(seed + 2).paint(ctx));
   const fg = createLayerCache(W, H, (ctx) => buildFg(seed + 3).paint(ctx));
   const vig = vignetteLayer(W, H, 'k', 28, 10, 28, 0.55);
-  const fog = fogLayer(40, 'u', 0.34, seed * 0.007);
+  const fog = fogLayer(40, 'u', 0.2, seed * 0.007); // névoa do chão: mais rala (era 0.34)
   const glows = [glowLayer(34), glowLayer(38), glowLayer(36)];
   const dustRng = mulberry32(seed + 8);
   const dust = Array.from({ length: 26 }, () => [dustRng() * W, 20 + dustRng() * 120, 0.4 + dustRng() * 0.8, dustRng() * 6]);

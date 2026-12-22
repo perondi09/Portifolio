@@ -1,3 +1,5 @@
+import './styles/palette.css';
+import './styles/panel.css';
 import './styles/style.css';
 import { Game } from './game/Game.js';
 import { loadRepos } from './data/github.js';

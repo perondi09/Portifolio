@@ -1,23 +1,24 @@
 // @vitest-environment node
 import { describe, it, expect } from 'vitest';
 import { profile } from '../../src/data/profile.js';
-import {
-  centeredSpan,
-  labelSizes,
-  maxLabelChars,
-  wrapText,
-  textWidthNative,
-} from '../../src/engine/labels.js';
+import { centeredSpan, labelSizes, maxLabelChars, wrapText } from '../../src/engine/labels.js';
 import { truncate } from '../../src/engine/interactions.js';
-import { TILE_W, catacombTiles, layoutWorld } from '../../src/engine/world.js';
+import { DOOR_HALF, TILE_W, catacombTiles, layoutWorld } from '../../src/engine/world.js';
 import { buildInteractables, normalizeRepos } from '../../src/game/interactables.js';
-import { REPOS_LINK_LABEL, REPOS_URL } from '../../src/game/repoStatus.js';
+import {
+  orderWithFeatured,
+  remainingCount,
+  remainingLabel,
+  selectFeatured,
+} from '../../src/game/featured.js';
+import { REPOS_URL } from '../../src/game/repoStatus.js';
+import { calloutBox, keepoutBoxes, overlaps, spriteBox } from '../../src/game/spacing.js';
 
 const NAMES = [
   'Portifolio',
   'petfinder',
   'gestao-de-eventos',
-  'BeShuffle',
+  'beshuffle', // a API pode devolver outra caixa: a seleção não diferencia
   'SoundFy',
   'protekaji',
   'desafio-magalu',
@@ -44,61 +45,193 @@ const REPOS = normalizeRepos(
   })),
 );
 
-describe('catacumbas com 19 repositórios', () => {
-  const layout = layoutWorld(REPOS.length);
-  const cat = layout.zones[1];
-
-  it('a zona cresce e o mundo inclui todas as zonas sem vãos', () => {
-    expect(cat.tiles).toBe(catacombTiles(19));
-    expect(cat.tiles).toBe(5);
-    expect(layout.width).toBe((2 + 5 + 1) * TILE_W);
-    expect(layout.zones[2].x).toBe(cat.x + cat.width);
-    expect(layout.tiles.filter((t) => t.zone === 'catacumbas')).toHaveLength(5);
+describe('projetos em destaque', () => {
+  it('seleciona só os configurados, na ordem do perfil, sem diferenciar maiúsculas', () => {
+    expect(profile.featuredRepos).toEqual(['BeShuffle', 'Portifolio']);
+    const featured = selectFeatured(REPOS, profile.featuredRepos);
+    expect(featured.map((r) => r.name)).toEqual(['beshuffle', 'Portifolio']);
+    expect(selectFeatured(REPOS, ['PORTIFOLIO', 'petfinder']).map((r) => r.name)).toEqual([
+      'Portifolio',
+      'petfinder',
+    ]);
   });
 
-  it('os portões ficam dentro da zona, em ordem e com espaçamento uniforme', () => {
-    expect(layout.gateX).toHaveLength(19);
-    layout.gateX.forEach((x, i) => {
-      expect(x).toBeGreaterThan(cat.x);
-      expect(x).toBeLessThan(cat.x + cat.width);
-      if (i > 0) {
-        const d = x - layout.gateX[i - 1];
-        expect(Math.abs(d - layout.gateStep)).toBeLessThanOrEqual(1);
-        expect(d).toBeGreaterThan(40); // o portal tem 30px de largura
-      }
+  it('ignora destaques que a API não devolveu e nomes repetidos', () => {
+    expect(selectFeatured(REPOS, ['inexistente', 'Pokedex', 'POKEDEX']).map((r) => r.name)).toEqual(
+      ['Pokedex'],
+    );
+    expect(selectFeatured(REPOS, [])).toEqual([]);
+    expect(selectFeatured([], profile.featuredRepos)).toEqual([]);
+  });
+
+  it('usa os dados da API (descrição, linguagem, estrelas...) do repositório escolhido', () => {
+    const api = normalizeRepos([
+      {
+        name: 'BeShuffle',
+        description: 'd',
+        language: 'TypeScript',
+        stars: 3,
+        url: 'u',
+        topics: ['x'],
+      },
+    ]);
+    expect(selectFeatured(api, ['beshuffle'])[0]).toMatchObject({
+      description: 'd',
+      language: 'TypeScript',
+      stars: 3,
+      topics: ['x'],
     });
   });
 
-  it('interagíveis seguem a ordem recebida (pushedAt desc) e marcam forks', () => {
-    const gates = buildInteractables(layout, profile, REPOS).filter(
-      (i) => i.payload.type === 'repo',
-    );
-    expect(gates.map((g) => g.label)).toEqual(NAMES);
-    expect(gates.filter((g) => g.payload.repo.fork)).toHaveLength(4);
-    const dates = gates.map((g) => Date.parse(g.payload.repo.pushedAt));
-    expect(dates).toEqual([...dates].sort((a, b) => b - a));
+  it('conta quantos ficam de fora: 19 repositórios, 2 em destaque = +17 projetos', () => {
+    const featured = selectFeatured(REPOS, profile.featuredRepos);
+    expect(remainingCount(REPOS.length, featured.length)).toBe(17);
+    expect(remainingLabel(17)).toBe('+17 projetos');
+    expect(remainingLabel(1)).toBe('+1 projeto');
+    expect(remainingCount(1, 2)).toBe(0);
   });
 
-  it('rótulos truncados de portões vizinhos nunca se sobrepõem, em qualquer escala', () => {
+  it('o modo lista mostra todos, destaques primeiro (na ordem do perfil) e marcados', () => {
+    const list = orderWithFeatured(REPOS, profile.featuredRepos);
+    expect(list).toHaveLength(REPOS.length);
+    expect(list.slice(0, 2).map((r) => [r.name, r.featured])).toEqual([
+      ['beshuffle', true],
+      ['Portifolio', true],
+    ]);
+    expect(list.slice(2).every((r) => r.featured === false)).toBe(true);
+    // os demais mantêm a ordem original (pushedAt desc)
+    const rest = list.slice(2).map((r) => r.name);
+    expect(rest).toEqual(NAMES.filter((n) => n !== 'beshuffle' && n !== 'Portifolio'));
+  });
+});
+
+describe('catacumbas com 2 destaques + grimório', () => {
+  const featured = selectFeatured(REPOS, profile.featuredRepos);
+  const layout = layoutWorld(featured.length);
+  const cat = layout.zones[1];
+
+  it('a zona volta a ter 1 tile (320 px)', () => {
+    expect(cat.tiles).toBe(1);
+    expect(cat.width).toBe(TILE_W);
+    expect(catacombTiles(2)).toBe(1);
+    expect(layout.width).toBe(4 * TILE_W);
+    expect(layout.zones[2].x).toBe(cat.x + cat.width);
+  });
+
+  it('portões em ordem, a grimório depois deles e tudo dentro da zona', () => {
+    expect(layout.gateX).toHaveLength(2);
+    expect(layout.gateX[0]).toBeLessThan(layout.gateX[1]);
+    expect(layout.cryptX).toBeGreaterThan(layout.gateX[1]);
+    expect(layout.cryptX).toBeLessThan(cat.x + cat.width);
+    const gates = buildInteractables(layout, profile, featured);
+    expect(gates.filter((i) => i.payload.type === 'repo').map((g) => g.label)).toEqual([
+      'beshuffle',
+      'Portifolio',
+    ]);
+    const more = gates.find((i) => i.id === 'more');
+    expect(more).toMatchObject({ kind: 'grimoire', label: 'Mais projetos', zone: 'catacumbas' });
+    expect(more.x).toBe(layout.cryptX);
+  });
+
+  it('a grimório existe mesmo sem destaques (erro da API / carregando)', () => {
+    const l0 = layoutWorld(0);
+    const items = buildInteractables(l0, profile, []);
+    expect(items.filter((i) => i.zone === 'catacumbas').map((i) => i.id)).toEqual(['more']);
+    expect(l0.zones[1].tiles).toBe(1);
+    expect(REPOS_URL).toBe('https://github.com/perondi09?tab=repositories');
+  });
+
+  it('mais destaques ampliam a zona sem sair dela', () => {
+    for (const n of [3, 4, 6]) {
+      const l = layoutWorld(n);
+      expect(l.zones[1].tiles).toBeGreaterThan(1);
+      expect(l.cryptX).toBeLessThan(l.zones[2].x);
+    }
+  });
+});
+
+describe('espaçamento: nada de sprite, rótulo ou aviso sobre as portas ou sobre outro objeto', () => {
+  const scenarios = {
+    '2 destaques + grimório': selectFeatured(REPOS, profile.featuredRepos),
+    '1 destaque': selectFeatured(REPOS, ['Pokedex']),
+    'sem destaques (erro/vazio)': [],
+  };
+
+  for (const [name, featured] of Object.entries(scenarios)) {
+    describe(name, () => {
+      const layout = layoutWorld(featured.length);
+      const items = buildInteractables(layout, profile, featured);
+      const keepouts = keepoutBoxes(layout);
+
+      for (const touch of [false, true]) {
+        for (let scale = 2; scale <= 8; scale++) {
+          it(`escala ${scale}${touch ? ' (toque)' : ''}`, () => {
+            const opts = { scale, touch, gateStep: layout.gateStep };
+            const boxes = items.map((it) => ({
+              it,
+              sprite: spriteBox(it),
+              callout: calloutBox(it, opts),
+            }));
+            for (const { it, sprite, callout } of boxes) {
+              for (const k of keepouts) {
+                expect(overlaps(sprite, k), `${it.id} sprite x porta`).toBe(false);
+                expect(overlaps(callout, k), `${it.id} rótulo x porta`).toBe(false);
+              }
+            }
+            for (let i = 0; i < boxes.length; i++) {
+              for (let j = i + 1; j < boxes.length; j++) {
+                const a = boxes[i];
+                const b = boxes[j];
+                const pair = `${a.it.id} x ${b.it.id}`;
+                expect(overlaps(a.sprite, b.sprite), `sprite ${pair}`).toBe(false);
+                expect(overlaps(a.callout, b.callout), `rótulo ${pair}`).toBe(false);
+                expect(overlaps(a.callout, b.sprite), `rótulo de ${pair}`).toBe(false);
+                expect(overlaps(b.callout, a.sprite), `rótulo de ${b.it.id} x ${a.it.id}`).toBe(
+                  false,
+                );
+              }
+            }
+          });
+        }
+      }
+    });
+  }
+
+  it('a última relíquia (AWS) fica a ≥ 40 px do muro da porta, com pedestal, rótulo e aviso', () => {
+    const layout = layoutWorld(2);
+    const items = buildInteractables(layout, profile, []);
+    const aws = items.find((i) => i.id === 'relic-aws');
+    const doorLeft = layout.doors[0].x - DOOR_HALF;
+    for (let scale = 2; scale <= 8; scale++) {
+      for (const touch of [false, true]) {
+        expect(doorLeft - spriteBox(aws).r).toBeGreaterThanOrEqual(40);
+        expect(doorLeft - calloutBox(aws, { scale, touch }).r).toBeGreaterThanOrEqual(40);
+      }
+    }
+  });
+
+  it('as portas ficam fora de qualquer interagível', () => {
+    const layout = layoutWorld(2);
+    const items = buildInteractables(layout, profile, []);
+    for (const d of layout.doors) {
+      const door = { l: d.x - DOOR_HALF, r: d.x + DOOR_HALF, t: 0, b: 999 };
+      for (const it of items) expect(overlaps(spriteBox(it), door), it.id).toBe(false);
+    }
+  });
+});
+
+describe('rótulos dos portões', () => {
+  it('truncados, vizinhos nunca se sobrepõem, em qualquer escala', () => {
+    const layout = layoutWorld(6);
     for (let scale = 1; scale <= 8; scale++) {
       const { small } = labelSizes(scale);
       const limit = maxLabelChars(layout.gateStep, small, scale);
       const spans = layout.gateX.map((x, i) =>
-        centeredSpan(truncate(NAMES[i], limit), x, 0, small, scale),
+        centeredSpan(truncate(NAMES[i + 10], limit), x, 0, small, scale),
       );
-      // o piso de 6 caracteres só vale quando o limite calculado é maior que ele
       for (let i = 1; i < spans.length; i++)
         if (limit > 6) expect(spans[i].left).toBeGreaterThanOrEqual(spans[i - 1].right);
     }
-  });
-
-  it('o corte usa reticências e o nome completo continua no painel', () => {
-    const long = 'trilha-net-banco-de-dados-desafio';
-    const cut = truncate(long, 12);
-    expect(cut).toHaveLength(12);
-    expect(cut.endsWith('…')).toBe(true);
-    expect(textWidthNative(cut, 16, 4)).toBeLessThan(textWidthNative(long, 16, 4));
-    expect(REPOS[16].name).toBe(long); // o painel (repoContent) usa o nome inteiro
   });
 });
 
@@ -118,25 +251,5 @@ describe('maxLabelChars', () => {
     expect(maxLabelChars(77, 16, 4)).toBe(19);
     expect(maxLabelChars(1000, 16, 4)).toBe(26);
     expect(maxLabelChars(10, 16, 4)).toBe(6);
-  });
-});
-
-describe('link de saída quando a API falha', () => {
-  const link = { label: REPOS_LINK_LABEL, title: 't', url: REPOS_URL };
-
-  it('cria um objeto nas catacumbas só com lista vazia e link', () => {
-    const layout = layoutWorld(0);
-    const items = buildInteractables(layout, profile, [], { fallbackLink: link });
-    const it = items.find((i) => i.id === 'repos-fallback');
-    expect(it.zone).toBe('catacumbas');
-    expect(it.x).toBeGreaterThan(layout.zones[1].x);
-    expect(it.x).toBeLessThan(layout.zones[2].x);
-    expect(it.payload).toMatchObject({ type: 'link', url: REPOS_URL });
-    expect(buildInteractables(layout, profile, [])).not.toContainEqual(
-      expect.objectContaining({ id: 'repos-fallback' }),
-    );
-    expect(
-      buildInteractables(layoutWorld(1), profile, REPOS.slice(0, 1), { fallbackLink: link }),
-    ).not.toContainEqual(expect.objectContaining({ id: 'repos-fallback' }));
   });
 });

@@ -4,7 +4,7 @@ import {
   layoutWorld,
   visibleTiles,
   zoneAt,
-  GATE_PAD,
+  DOOR_KEEPOUT,
   TILE_W,
 } from '../../src/engine/world.js';
 import { computeViewport } from '../../src/engine/viewport.js';
@@ -32,15 +32,15 @@ describe('layoutWorld', () => {
   });
 
   it('cresce com o número de repositórios e cada portão cabe na zona', () => {
-    expect(catacombTiles(3)).toBe(1);
+    expect(catacombTiles(2)).toBe(1);
     expect(catacombTiles(10)).toBeGreaterThan(catacombTiles(3));
     for (const n of [1, 3, 5, 12, 33]) {
       const l = layoutWorld(n);
       const cat = l.zones[1];
       expect(l.gateX).toHaveLength(n);
       l.gateX.forEach((gx, i) => {
-        expect(gx).toBeGreaterThanOrEqual(cat.x + GATE_PAD / 2);
-        expect(gx).toBeLessThanOrEqual(cat.x + cat.width - GATE_PAD / 2);
+        expect(gx).toBeGreaterThan(cat.x + DOOR_KEEPOUT);
+        expect(gx).toBeLessThan(l.cryptX);
         if (i > 0) expect(gx - l.gateX[i - 1]).toBeGreaterThanOrEqual(60);
       });
     }

@@ -129,6 +129,50 @@ Arte 8-bit original, em estilo dark fantasy, feita com código para o portfólio
 
 <sub>Spritesheet: `props/skull/still/sheet@4x.png`</sub>
 
+### Porta na parede
+
+- Tamanho: 72×180 px por frame
+- Frames: 1
+- Animações: `open` (1 frame, 1 fps)
+- Frames individuais (1x e @4x): [`props/door_wall/`](props/door_wall/)
+
+![Porta na parede - open](props/door_wall/open/sheet@4x.png)
+
+<sub>Spritesheet: `props/door_wall/open/sheet@4x.png`</sub>
+
+### Túmulo de herói
+
+- Tamanho: 44×52 px por frame
+- Frames: 3
+- Animações: `unlit` (1 frame, 1 fps), `lit` (2 frames, 5 fps)
+- Frames individuais (1x e @4x): [`props/hero_tomb/`](props/hero_tomb/)
+
+![Túmulo de herói - unlit](props/hero_tomb/unlit/sheet@4x.png)
+
+![Túmulo de herói - lit](props/hero_tomb/lit/sheet@4x.png)
+
+### Fogo-fátuo
+
+- Tamanho: 7×12 px por frame
+- Frames: 2
+- Animações: `drift` (2 frames, 3 fps)
+- Frames individuais (1x e @4x): [`props/soul_wisp/`](props/soul_wisp/)
+
+![Fogo-fátuo - drift](props/soul_wisp/drift/sheet@4x.png)
+
+<sub>Spritesheet: `props/soul_wisp/drift/sheet@4x.png`</sub>
+
+### Grimório
+
+- Tamanho: 34×44 px por frame
+- Frames: 2
+- Animações: `glow` (2 frames, 2 fps)
+- Frames individuais (1x e @4x): [`props/grimoire/`](props/grimoire/)
+
+![Grimório - glow](props/grimoire/glow/sheet@4x.png)
+
+<sub>Spritesheet: `props/grimoire/glow/sheet@4x.png`</sub>
+
 ## Relíquias
 
 ### Node.js

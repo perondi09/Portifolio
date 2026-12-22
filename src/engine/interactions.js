@@ -18,7 +18,7 @@ export function nearestInteractable(x, list, defaultRadius = 26) {
 
 /** Texto do aviso sobre o objeto. */
 export function promptText(touch) {
-  return touch ? 'Toque ✋' : 'E — interagir';
+  return touch ? 'Toque ✋' : 'E: abrir';
 }
 
 /** Aceita apenas http(s) e mailto; qualquer outra coisa (javascript:, data:) vira null. */
