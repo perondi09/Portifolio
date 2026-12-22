@@ -1,42 +1,7 @@
 import './styles/style.css';
 import { Game } from './game/Game.js';
-
-/** Amostra só para desenvolvimento: dados obviamente falsos, até a API real ser integrada. */
-const DEV_SAMPLE_REPOS = [
-  {
-    name: 'exemplo-api',
-    description: '[DEV] Repositório de exemplo para testar as portas rúnicas.',
-    language: 'JavaScript',
-    stars: 12,
-    url: 'https://github.com/perondi09',
-    homepage: 'https://example.com',
-    fork: false,
-    topics: ['exemplo', 'api'],
-    pushedAt: '2025-01-15T12:00:00Z',
-  },
-  {
-    name: 'exemplo-sem-descricao',
-    description: '',
-    language: 'C#',
-    stars: 0,
-    url: 'https://github.com/perondi09',
-    homepage: '',
-    fork: true,
-    topics: [],
-    pushedAt: '2024-06-01T12:00:00Z',
-  },
-  {
-    name: 'exemplo-com-nome-bem-longo-para-testar-o-corte',
-    description: '[DEV] Terceiro item fictício.',
-    language: 'TypeScript',
-    stars: 3,
-    url: 'https://github.com/perondi09',
-    homepage: '',
-    fork: false,
-    topics: ['demo', 'typescript', 'placeholder'],
-    pushedAt: '',
-  },
-];
+import { loadRepos } from './data/github.js';
+import { loadIntoGame } from './game/repoStatus.js';
 
 const game = new Game({
   canvas: document.getElementById('stage'),
@@ -46,12 +11,7 @@ const game = new Game({
   panelRoot: document.getElementById('panel-root'),
 });
 
-if (import.meta.env.DEV) {
-  game.setRepos(DEV_SAMPLE_REPOS);
-} else {
-  // Produção: "Carregando projetos..." até a integração com a API do GitHub chamar game.setRepos(lista).
-  game.setReposStatus('loading');
-}
+loadIntoGame(game, () => loadRepos({ user: 'perondi09' }));
 
 game.start();
 window.__game = import.meta.env.DEV ? game : undefined;

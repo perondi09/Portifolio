@@ -11,7 +11,7 @@ export const GRAVESTONE_X = 232;
  * Função pura (sem DOM), usada pelo jogo e testável em Node.
  * @returns {{id:string, kind:string, x:number, radius:number, label:string, payload:object}[]}
  */
-export function buildInteractables(layout, profile, repos = []) {
+export function buildInteractables(layout, profile, repos = [], { fallbackLink = null } = {}) {
   const [ruinas, catacumbas, torre] = layout.zones;
   const list = [
     {
@@ -49,6 +49,18 @@ export function buildInteractables(layout, profile, repos = []) {
       payload: { type: 'repo', repo },
     });
   });
+
+  if (fallbackLink && repos.length === 0) {
+    list.push({
+      id: 'repos-fallback',
+      kind: 'scroll',
+      zone: 'catacumbas',
+      x: catacumbas.x + catacumbas.width / 2,
+      radius: 26,
+      label: fallbackLink.label,
+      payload: { type: 'link', ...fallbackLink },
+    });
+  }
 
   profile.contacts.forEach((contact, i) => {
     list.push({

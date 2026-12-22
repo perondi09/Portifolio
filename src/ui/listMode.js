@@ -1,4 +1,5 @@
 import { safeUrl } from '../engine/interactions.js';
+import { REPOS_LINK_LABEL, statusMessage } from '../game/repoStatus.js';
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -29,6 +30,7 @@ export function createListMode(root, profile, { onClose } = {}) {
   let open = false;
   let repos = [];
   let status = 'loading';
+  let detail = null;
 
   const backBtn = el('button', 'btn btn-secondary list-back', 'Voltar ao jogo');
   backBtn.type = 'button';
@@ -43,12 +45,13 @@ export function createListMode(root, profile, { onClose } = {}) {
     h.id = 'list-repos-title';
     reposSection.append(h);
     if (repos.length === 0) {
-      const msg =
-        {
-          loading: 'Carregando projetos...',
-          error: 'Não foi possível carregar os projetos agora.',
-        }[status] ?? 'Nenhum projeto encontrado.';
-      reposSection.append(el('p', null, msg));
+      reposSection.append(el('p', null, statusMessage(status, detail?.message)));
+      const fallback = status === 'error' && detail?.url ? externalLink(REPOS_LINK_LABEL, detail.url) : null;
+      if (fallback) {
+        const row = el('p', 'list-links');
+        row.append(fallback);
+        reposSection.append(row);
+      }
     } else {
       const ul = el('ul', 'list-repos');
       for (const repo of repos) {
@@ -125,10 +128,12 @@ export function createListMode(root, profile, { onClose } = {}) {
     setRepos(list, newStatus = status) {
       repos = list;
       status = newStatus;
+      detail = null;
       renderRepos();
     },
-    setStatus(newStatus) {
+    setStatus(newStatus, newDetail = null) {
       status = newStatus;
+      detail = newDetail;
       renderRepos();
     },
     open() {

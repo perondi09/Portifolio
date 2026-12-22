@@ -14,15 +14,17 @@ import {
   createRuinasScene,
   createCatacumbasScene,
   createTorreScene,
+  createExitTransition,
   SCENE_H,
 } from '../art/scenes/index.js';
 import { bayer, screenVignette } from '../art/scenes/common.js';
 import { computeViewport } from '../engine/viewport.js';
 import { GROUND_Y, SEAM_W, TILE_W } from '../engine/world.js';
 import { layerOrigin, parallaxFactors, stripTiles } from '../engine/parallax.js';
-import { labelSizes } from '../engine/labels.js';
+import { TEXT_MARGIN, labelSizes, maxLabelChars, textWidthNative, wrapText } from '../engine/labels.js';
 import { promptText, truncate } from '../engine/interactions.js';
 import { GRAVESTONE_X } from './interactables.js';
+import { statusMessage } from './repoStatus.js';
 
 const FONT = '"Press Start 2P", monospace';
 const FLOOR = GROUND_Y + 1; // linha logo abaixo dos pés
@@ -70,6 +72,24 @@ function sparkles(ctx, cx, top, t) {
   }
 }
 
+/** Runa de bifurcação (fork): pequeno "Y" ciano com contorno, sobre o portal, na paleta da arte. */
+const FORK_RUNE = ['x.x', 'x.x', 'xxx', '.x.', '.x.'];
+function forkRune(ctx, cx, top) {
+  const x0 = Math.round(cx) - 1;
+  const y0 = Math.round(top) - FORK_RUNE.length - 2;
+  const each = (fn) => {
+    for (let j = 0; j < FORK_RUNE.length; j++)
+      for (let i = 0; i < 3; i++) if (FORK_RUNE[j][i] !== '.') fn(x0 + i, y0 + j);
+  };
+  ctx.fillStyle = PALETTE.k;
+  each((x, y) => {
+    ctx.fillRect(x - 1, y, 3, 1);
+    ctx.fillRect(x, y - 1, 1, 3);
+  });
+  ctx.fillStyle = PALETTE.c;
+  each((x, y) => ctx.fillRect(x, y, 1, 1));
+}
+
 function drawInteractable(ctx, it, near, t) {
   const x = it.x;
   const top = topOf(it);
@@ -89,6 +109,7 @@ function drawInteractable(ctx, it, near, t) {
     }
     case 'gate':
       blit(ctx, runeGate, near ? 1 : 0, x - runeGate.width / 2, top);
+      if (it.payload?.repo?.fork) forkRune(ctx, x, top);
       break;
     case 'banner':
       blit(ctx, bannerSprite, animFrame(bannerSprite, 'wave', t), x - bannerSprite.width / 2, top);
@@ -145,6 +166,7 @@ export function createRenderer(canvas) {
     catacumbas: createCatacumbasScene(),
     torre: createTorreScene(),
   };
+  const exit = createExitTransition();
   const seam = makeSeamLayer();
   let vp = computeViewport(canvas.clientWidth || 1, canvas.clientHeight || 1, 1);
   // vinheta única em espaço de tela (a camada 'front' repete em tiles no mundo e não a contém)
@@ -231,6 +253,11 @@ export function createRenderer(canvas) {
 
     for (const layer of ['far', 'mid', 'near']) paintLayer(bctx, s, layer, camX, factors[layer], tScene);
 
+    // arco de saída quebrado sobre a fronteira catacumbas -> torre (a névoa da emenda vem por cima)
+    const exitSeam = s.layout.seams[1] - camX;
+    const exitVisible = exitSeam + exit.width > 0 && exitSeam - exit.seamX < vp.viewW;
+    if (exitVisible) exit.paintArch(bctx, exitSeam);
+
     bctx.save();
     bctx.translate(-camX, 0);
     for (const it of s.interactables) {
@@ -252,11 +279,13 @@ export function createRenderer(canvas) {
     );
 
     paintLayer(bctx, s, 'front', camX, factors.front, tScene);
-    vignette.blit(bctx, 0, 0);
     for (const sx of s.layout.seams) {
       const x = sx - SEAM_W / 2 - camX;
       if (x + SEAM_W > 0 && x < vp.viewW) seam.blit(bctx, x, 0);
     }
+    // pedras e capim do descampado: à frente da névoa, que senão os esconderia
+    if (exitVisible) exit.paintGround(bctx, exitSeam);
+    vignette.blit(bctx, 0, 0);
 
     // ampliação em escala inteira + letterbox
     ctx.imageSmoothingEnabled = false;
@@ -293,19 +322,26 @@ export function createRenderer(canvas) {
 
     if (s.repoCount === 0) {
       const cat = s.layout.zones[1];
-      const msg =
-        {
-          loading: 'Carregando projetos...',
-          error: 'Não foi possível carregar os projetos',
-        }[s.reposStatus] ?? 'Nenhum projeto encontrado';
-      text(msg, cat.x + cat.width / 2, 90, camX, small, PALETTE.l);
+      // mensagem em linhas que cabem na tela, centrada na zona sem sair da janela visível
+      const perChar = small / vp.scale;
+      const lines = wrapText(
+        statusMessage(s.reposStatus, s.reposMessage),
+        Math.floor((vp.viewW - TEXT_MARGIN * 2) / perChar),
+      );
+      const half = textWidthNative('x'.repeat(Math.max(...lines.map((l) => l.length))), small, vp.scale) / 2;
+      const cx = Math.min(
+        Math.max(cat.x + cat.width / 2, camX + TEXT_MARGIN + half),
+        camX + vp.viewW - TEXT_MARGIN - half,
+      );
+      lines.forEach((line, i) => text(line, cx, 90 + i * (small * 1.6) / vp.scale, camX, small, PALETTE.l));
     }
 
     if (s.near && !s.panelOpen) {
       const it = s.near;
       const top = topOf(it);
       const blink = 0.65 + 0.35 * Math.sin(s.t * 6);
-      text(truncate(it.label, 26), it.x, top - 14, camX, small, PALETTE.x);
+      const limit = maxLabelChars(s.layout.gateStep || 64, small, vp.scale);
+      text(truncate(it.label, it.kind === 'gate' ? limit : 26), it.x, top - 14, camX, small, PALETTE.x);
       text(promptText(s.touch), it.x, top - 5, camX, small, PALETTE.y, 'center', blink);
     }
   }

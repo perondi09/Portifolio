@@ -52,6 +52,17 @@ export function contactContent(contact) {
   };
 }
 
+/** Painel com um único link externo (ex.: saída para o GitHub quando a API falha). */
+export function linkContent({ title, subtitle, text, url, label }) {
+  const href = safeUrl(url);
+  return {
+    title,
+    subtitle,
+    body: text ? [el('p', 'panel-text', text)] : [],
+    actions: href ? [linkButton(label, href)] : [],
+  };
+}
+
 export function repoContent(repo) {
   const body = [];
   const meta = el('ul', 'panel-meta');

@@ -9,6 +9,7 @@ import {
   aboutContent,
   contactContent,
   createPanels,
+  linkContent,
   relicContent,
   repoContent,
 } from '../ui/panels.js';
@@ -16,6 +17,7 @@ import { createHud } from '../ui/hud.js';
 import { createListMode } from '../ui/listMode.js';
 import { buildInteractables, normalizeRepos } from './interactables.js';
 import { createRenderer } from './renderer.js';
+import { REPOS_LINK_LABEL } from './repoStatus.js';
 
 const INTERACT_TIME = 0.35; // s da animação antes de abrir o painel
 const CAMERA_RATE = 6; // 1/s
@@ -35,6 +37,7 @@ export class Game {
     this.listRoot = listRoot;
     this.repos = [];
     this.reposStatus = 'loading';
+    this.reposDetail = null;
     this.t = 0;
     this.pendingInteract = null;
     this.interactTimer = 0;
@@ -99,19 +102,46 @@ export class Game {
   setRepos(list) {
     this.repos = normalizeRepos(list);
     this.reposStatus = 'ready';
+    this.reposDetail = null;
     this.relayout();
     this.list.setRepos(this.repos, 'ready');
   }
 
-  /** 'loading' | 'ready' | 'error' — mensagem exibida enquanto não há repositórios. */
-  setReposStatus(status) {
+  /**
+   * 'loading' | 'ready' | 'error' — mensagem exibida enquanto não há repositórios.
+   * Em 'error', `detail` = { message, url }: o texto do vazio e o link de saída para o GitHub
+   * (um objeto nas catacumbas e no modo lista).
+   */
+  setReposStatus(status, detail = null) {
     this.reposStatus = status;
-    this.list.setStatus(status);
+    this.reposDetail = detail;
+    this.list.setStatus(status, detail);
+    if (this.repos.length === 0) this.relayout();
+  }
+
+  /** Aviso pequeno e não bloqueante no HUD; `null` limpa. */
+  setNotice(text) {
+    this.hud.setNotice(text);
+  }
+
+  /** Link de saída só existe quando a lista está vazia por erro. */
+  fallbackLink() {
+    const d = this.reposDetail;
+    if (this.reposStatus !== 'error' || !d?.url) return null;
+    return {
+      label: REPOS_LINK_LABEL,
+      title: 'Repositórios no GitHub',
+      subtitle: 'Portal alternativo',
+      text: d.message,
+      url: d.url,
+    };
   }
 
   relayout() {
     this.layout = layoutWorld(this.repos.length);
-    this.interactables = buildInteractables(this.layout, profile, this.repos);
+    this.interactables = buildInteractables(this.layout, profile, this.repos, {
+      fallbackLink: this.fallbackLink(),
+    });
     this.knight.x = Math.min(Math.max(this.knight.x, this.layout.minX), this.layout.maxX);
     this.camX = clampCamera(this.camX, this.renderer.viewport.viewW, this.layout.width);
   }
@@ -217,6 +247,7 @@ export class Game {
     if (p.type === 'about') this.panels.open(aboutContent(profile));
     else if (p.type === 'relic') this.panels.open(relicContent(p.stack));
     else if (p.type === 'repo') this.panels.open(repoContent(p.repo));
+    else if (p.type === 'link') this.panels.open(linkContent(p));
     else if (p.type === 'contact') this.panels.open(contactContent(p.contact));
   }
 
@@ -229,6 +260,7 @@ export class Game {
       near: this.near,
       knight: this.knight,
       reposStatus: this.reposStatus,
+      reposMessage: this.reposDetail?.message,
       repoCount: this.repos.length,
       touch: this.touch,
       panelOpen: this.panels.isOpen(),

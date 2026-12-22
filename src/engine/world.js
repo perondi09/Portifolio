@@ -22,7 +22,7 @@ export function catacombTiles(repoCount) {
 /**
  * @returns {{width:number, zones:{id:string,x:number,width:number,tiles:number}[],
  *  tiles:{zone:string,x:number,mirror:boolean,variant:'a'|'b'}[], seams:number[], spawnX:number,
- *  minX:number, maxX:number, gateX:number[]}}
+ *  minX:number, maxX:number, gateX:number[], gateStep:number}}
  */
 export function layoutWorld(repoCount = 0) {
   const counts = [
@@ -57,6 +57,7 @@ export function layoutWorld(repoCount = 0) {
     minX: 24,
     maxX: zones[2].x + TORRE_WALK_MAX,
     gateX,
+    gateStep: step,
   };
 }
 

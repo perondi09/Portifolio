@@ -424,3 +424,21 @@ body {
     transition: none;
   }
 }
+
+.hud-notice {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  max-width: min(70%, 420px);
+  margin: 0;
+  padding: 6px 10px;
+  border: 2px solid var(--u);
+  background: rgb(13 11 18 / 78%);
+  color: var(--l);
+  font-size: clamp(8px, 1.5vw, 11px);
+  text-shadow: 1px 1px 0 var(--k);
+}
+
+.hud-notice[hidden] {
+  display: none;
+}
