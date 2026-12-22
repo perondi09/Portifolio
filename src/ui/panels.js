@@ -95,7 +95,7 @@ export function contactContent(contact) {
 }
 
 /**
- * Porta selada "Mais projetos": quantos projetos ficaram fora dos portões e a saída para o GitHub.
+ * Grimório "Mais projetos": quantos projetos ficaram fora dos túmulos e a saída para o GitHub.
  * @param {{status:'loading'|'ready'|'error', message?:string, remaining:number, total?:number, url?:string}} info
  */
 export function moreContent({ status, message, remaining, total, url = REPOS_URL }) {
@@ -107,7 +107,7 @@ export function moreContent({ status, message, remaining, total, url = REPOS_URL
       'Mais projetos repousam no GitHub. Cada repositório público, com código e demos, na minha página.';
     rating = { text: `+${remaining}`, label: remainingLabel(remaining) };
     if (Number.isFinite(total)) rows.push({ label: 'Total de repositórios', value: String(total), hot: true });
-    rows.push({ label: 'Fora dos portões', value: String(remaining), hot: !Number.isFinite(total) });
+    rows.push({ label: 'No grimório', value: String(remaining), hot: !Number.isFinite(total) });
   } else if (status === 'ready') {
     description =
       'Todos os meus projetos públicos já estão à mostra. O resto da história está no GitHub.';

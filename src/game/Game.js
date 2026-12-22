@@ -38,7 +38,7 @@ export class Game {
     this.gameRoot = gameRoot;
     this.listRoot = listRoot;
     this.repos = []; // todos os repositórios públicos da API
-    this.featured = []; // os que viram portões (profile.featuredRepos)
+    this.featured = []; // os que viram túmulos (profile.featuredRepos)
     this.reposStatus = 'loading';
     this.reposDetail = null;
     this.t = 0;
@@ -103,7 +103,7 @@ export class Game {
   }
 
   /**
-   * Define os repositórios da API: só os de `profile.featuredRepos` viram portões; o modo lista mostra todos
+   * Define os repositórios da API: só os de `profile.featuredRepos` viram túmulos; o modo lista mostra todos
    * (destaques primeiro) e a grimório informa quantos ficaram de fora.
    * @param {{name:string, description?:string, language?:string, stars?:number, url:string,
    *  homepage?:string, fork?:boolean, topics?:string[], pushedAt?:string}[]} list
@@ -139,6 +139,7 @@ export class Game {
       status: this.reposStatus,
       message: this.reposDetail?.message,
       remaining: remainingCount(this.repos.length, this.featured.length),
+      total: this.repos.length,
       url: this.reposDetail?.url ?? REPOS_URL,
     };
   }

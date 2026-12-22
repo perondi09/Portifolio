@@ -67,7 +67,7 @@ export function spriteBox(it) {
   return { l: it.x - w / 2, r: it.x + w / 2, t: topOf(it), b: FLOOR };
 }
 
-/** Texto do rótulo como desenhado (portões truncam ao espaço entre vizinhos). */
+/** Texto do rótulo como desenhado (túmulos truncam ao espaço entre vizinhos). */
 export function labelText(it, small, scale, gateStep) {
   const limit =
     it.kind === 'tomb'

@@ -51,8 +51,8 @@ export function wrapText(str, max) {
 }
 
 /**
- * Quantos caracteres de um rótulo cabem no espaço entre dois portões vizinhos (`step`, px nativos),
- * para que os rótulos de portões adjacentes nunca se sobreponham. Mínimo de 6, máximo de 26.
+ * Quantos caracteres de um rótulo cabem no espaço entre dois túmulos vizinhos (`step`, px nativos),
+ * para que os rótulos de túmulos adjacentes nunca se sobreponham. Mínimo de 6, máximo de 26.
  */
 export function maxLabelChars(step, size, scale, { min = 6, max = 26 } = {}) {
   const perChar = size / scale;

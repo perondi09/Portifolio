@@ -104,13 +104,13 @@ describe('moreContent (grimório)', () => {
   it('mostra total de repositórios e o botão para o GitHub', () => {
     const c = moreContent({ status: 'ready', remaining: 17, total: 23 });
     expect(c.rating.text).toBe('+17');
-    expect(labels(c)).toEqual(['Total de repositórios', 'Fora dos portões']);
+    expect(labels(c)).toEqual(['Total de repositórios', 'No grimório']);
     expect(c.rows[0].value).toBe('23');
     expect(buttonLabels(c)).toEqual(['Ver todos no GitHub']);
   });
 
   it('sem total mantém só a contagem restante', () => {
-    expect(labels(moreContent({ status: 'ready', remaining: 2 }))).toEqual(['Fora dos portões']);
+    expect(labels(moreContent({ status: 'ready', remaining: 2 }))).toEqual(['No grimório']);
   });
 
   it('erro e carregamento não quebram e URL insegura some', () => {
