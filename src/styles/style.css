@@ -1,7 +1,23 @@
 /* Layout do jogo; as cores vêm de palette.css e a janela/botões de panel.css */
 :root {
   --pixel: 4px;
+
+  /*
+   * Escala tipografica unica do projeto (HUD, dica, modo lista, janela). Familia pixel unica, espacamento
+   * normal (nunca letter-spacing), tamanhos na grade de 8px (8/16/24 nitidos; 10/12 intermediarios) e
+   * entrelinha confortavel. O texto do canvas usa a mesma familia, em 8/16/24px (src/engine/labels.js).
+   * Cores de texto vem sempre de palette.css.
+   */
   --font: 'Press Start 2P', ui-monospace, monospace;
+  --fs-xs: 8px; /* rotulos, metadados, etiquetas */
+  --fs-sm: 10px; /* texto corrido, botoes, listas */
+  --fs-md: 12px; /* texto base da pagina, subtitulos */
+  --fs-lg: 16px; /* titulos */
+  --fs-xl: 24px; /* destaque (banner de zona, setas) */
+  --lh-tight: 1.4;
+  --lh-ui: 1.6;
+  --lh-body: 1.8;
+  --measure: 56ch;
 
   color-scheme: dark;
 }
@@ -23,8 +39,8 @@ body {
   background: var(--k);
   color: var(--w);
   font-family: var(--font);
-  font-size: 12px;
-  line-height: 1.7;
+  font-size: var(--fs-md);
+  line-height: var(--lh-body);
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -66,7 +82,7 @@ body {
   border: var(--pixel) solid var(--y);
   background: rgb(13 11 18 / 78%);
   color: var(--x);
-  font-size: clamp(10px, 2.4vw, 20px);
+  font-size: clamp(var(--fs-sm), 2.4vw, 20px);
   text-align: center;
   text-shadow: 2px 2px 0 var(--k);
   opacity: 0;
@@ -89,7 +105,7 @@ body {
   padding: 8px 14px;
   background: rgb(13 11 18 / 70%);
   color: var(--l);
-  font-size: clamp(8px, 1.6vw, 12px);
+  font-size: clamp(var(--fs-xs), 1.6vw, var(--fs-md));
   text-align: center;
   transform: translateX(-50%);
   transition: opacity 0.8s steps(8);
@@ -108,7 +124,7 @@ body {
   background: var(--d);
   color: var(--x);
   font: inherit;
-  font-size: 9px;
+  font-size: var(--fs-xs);
   cursor: pointer;
   pointer-events: auto;
 }
@@ -144,7 +160,7 @@ body {
   background: rgb(27 24 38 / 82%);
   color: var(--x);
   font: inherit;
-  font-size: 22px;
+  font-size: var(--fs-xl);
   pointer-events: auto;
   touch-action: none;
   user-select: none;
@@ -191,7 +207,7 @@ body {
 .list-mode h1 {
   margin: 20px auto 6px;
   color: var(--x);
-  font-size: clamp(16px, 4vw, 26px);
+  font-size: clamp(var(--fs-lg), 4vw, var(--fs-xl));
 }
 
 .list-mode h2 {
@@ -199,13 +215,13 @@ body {
   padding-bottom: 8px;
   border-bottom: 3px solid var(--n);
   color: var(--l);
-  font-size: 14px;
+  font-size: var(--fs-md);
 }
 
 .list-mode h3 {
   margin-bottom: 6px;
   color: var(--y);
-  font-size: 11px;
+  font-size: var(--fs-sm);
 }
 
 .list-mode ul {
@@ -216,8 +232,8 @@ body {
 
 .list-mode li p,
 .list-mode li {
-  font-size: 10px;
-  line-height: 1.9;
+  font-size: var(--fs-sm);
+  line-height: var(--lh-body);
 }
 
 .list-title {
@@ -262,7 +278,7 @@ body {
   border: 2px solid var(--u);
   background: rgb(13 11 18 / 78%);
   color: var(--l);
-  font-size: clamp(8px, 1.5vw, 11px);
+  font-size: clamp(var(--fs-xs), 1.5vw, var(--fs-sm));
   text-shadow: 1px 1px 0 var(--k);
 }
 
@@ -275,7 +291,7 @@ body {
 /* Dica no toque: acima dos botões, na faixa abaixo do mundo (nunca em cima do cavaleiro). */
 .is-touch .hint {
   bottom: calc(max(14px, env(safe-area-inset-bottom)) + 68px + 14px);
-  font-size: clamp(9px, 2.6vw, 12px);
+  font-size: clamp(var(--fs-xs), 2.6vw, var(--fs-md));
 }
 
 /* Celular deitado: pouca altura. Banner menor e dica no céu, ambos longe das placas e do cavaleiro. */
@@ -284,7 +300,7 @@ body {
     top: 46px;
     padding: 6px 12px;
     border-width: 3px;
-    font-size: 10px;
+    font-size: var(--fs-sm);
   }
 
   .hint,
@@ -293,7 +309,7 @@ body {
     bottom: auto;
     max-width: calc(100% - 240px);
     padding: 6px 10px;
-    font-size: 9px;
+    font-size: var(--fs-xs);
   }
 
   .touch-btn {
