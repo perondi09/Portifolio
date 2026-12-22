@@ -14,6 +14,7 @@ import {
   skull,
   relicList,
   doorWall,
+  doorWallFront,
   heroTomb,
   soulWisp,
   grimoire,
@@ -146,10 +147,13 @@ const blit = (ctx, sprite, anim, t, x, y, scale, flip) =>
 {
   const row = section(
     'Portas',
-    'Uma única porta aberta por emenda, num muro do chão ao topo da tela que esconde a junção das zonas: o cavaleiro entra na sala, escurece, e sai pela mesma porta do outro lado.',
+    'Uma única porta aberta por emenda, num muro do chão ao topo da tela que esconde a junção das zonas. O cavaleiro a atravessa andando: a frente do muro passa por cima dele, que só aparece pelo vão da porta.',
   );
   cell(row, 'porta na parede (aberta)', 72, 180, 3, (ctx) =>
     ctx.drawImage(getSpriteCanvas(doorWall, 0, 3, false), 0, 0),
+  );
+  cell(row, 'frente do muro (sobre o cavaleiro)', 72, 180, 3, (ctx) =>
+    ctx.drawImage(getSpriteCanvas(doorWallFront, 0, 3, false), 0, 0),
   );
 }
 

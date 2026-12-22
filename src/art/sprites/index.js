@@ -1,6 +1,6 @@
 export { knight } from './knight.js';
 export {
   campfire, torch, runeGate, pedestalSprite, crow, crowFlying,
-  scrollSprite, gravestoneSprite, bannerSprite, skull, doorWall, heroTomb, soulWisp, grimoire,
+  scrollSprite, gravestoneSprite, bannerSprite, skull, doorWall, doorWallFront, heroTomb, soulWisp, grimoire,
 } from './props.js';
 export { relics, relicList } from './relics.js';
