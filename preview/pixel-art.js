@@ -1,16 +1,35 @@
 import '../src/styles/palette.css';
 import '../src/styles/panel.css';
 import {
-  knight, campfire, torch, runeGate, pedestalSprite, crow, crowFlying,
-  scrollSprite, gravestoneSprite, bannerSprite, skull, relicList,
-  doorWall, heroTomb, soulWisp, grimoire,
+  knight,
+  campfire,
+  torch,
+  runeGate,
+  pedestalSprite,
+  crow,
+  crowFlying,
+  scrollSprite,
+  gravestoneSprite,
+  bannerSprite,
+  skull,
+  relicList,
+  doorWall,
+  doorWallFront,
+  heroTomb,
+  soulWisp,
+  grimoire,
 } from '../src/art/sprites/index.js';
+import { portrait, portraitSmall } from '../src/art/sprites/portrait.js';
 import { renderPanel, relicContent, repoContent, moreContent } from '../src/ui/panels.js';
 import { profile } from '../src/data/profile.js';
 import { PALETTE, PALETTE_NAMES } from '../src/art/palette.js';
 import { getSpriteCanvas, animFrame } from '../src/art/render.js';
 import {
-  createRuinasScene, createCatacumbasScene, createTorreScene, SCENE_W, SCENE_H,
+  createRuinasScene,
+  createCatacumbasScene,
+  createTorreScene,
+  SCENE_W,
+  SCENE_H,
 } from '../src/art/scenes/index.js';
 
 const app = document.getElementById('app');
@@ -57,45 +76,102 @@ const blit = (ctx, sprite, anim, t, x, y, scale, flip) =>
 
 /* ---- Cavaleiro ---- */
 {
-  const row = section('Cavaleiro', 'Protagonista 32x40. Idle (4 frames), caminhada (6), interagir (2). Direita e esquerda (flip).');
+  const row = section(
+    'Cavaleiro',
+    'Protagonista 32x40. Idle (4 frames), caminhada (6), interagir (2). Direita e esquerda (flip).',
+  );
   for (const name of Object.keys(knight.animations)) {
     const n = knight.animations[name].frames.length;
     for (const flip of [false, true]) {
       cell(row, `${name} - ${n} frames ${flip ? '(esq)' : '(dir)'}`, 32, 40, 4, (ctx, t) =>
-        blit(ctx, knight, name, t, 0, 0, 4, flip));
+        blit(ctx, knight, name, t, 0, 0, 4, flip),
+      );
     }
   }
 }
 
+/* ---- Retrato ---- */
+{
+  const row = section(
+    'Retrato',
+    'Retrato frontal do cavaleiro: 32x32 e 16x16 (favicon), um frame cada.',
+  );
+  const S = 8;
+  cell(row, 'retrato 32x32', 32, 32, S, (ctx) =>
+    ctx.drawImage(getSpriteCanvas(portrait, 0, S, false), 0, 0),
+  );
+  cell(row, 'retrato pequeno 16x16', 16, 16, S, (ctx) =>
+    ctx.drawImage(getSpriteCanvas(portraitSmall, 0, S, false), 0, 0),
+  );
+}
+
 /* ---- Props ---- */
 {
-  const row = section('Props', 'Fogueira, tocha, portal rúnico (agora só o contato WhatsApp) (dormente e ativo), corvo, carta, lápide, estandarte.');
+  const row = section(
+    'Props',
+    'Fogueira, tocha, portal rúnico (usado só no contato WhatsApp; dormente e ativo), corvo, carta, lápide, estandarte.',
+  );
   const S = 4;
-  cell(row, 'ponto de descanso (4f)', 24, 28, S, (ctx, t) => blit(ctx, campfire, 'burn', t, 0, 0, S, false));
-  cell(row, 'tocha de parede (3f)', 16, 34, S, (ctx, t) => blit(ctx, torch, 'burn', t, 0, 0, S, false));
-  cell(row, 'portal rúnico: dormente', 30, 38, S, (ctx, t) => blit(ctx, runeGate, 'dormant', t, 0, 0, S, false));
-  cell(row, 'portal rúnico: ativo', 30, 38, S, (ctx, t) => blit(ctx, runeGate, 'active', t, 0, 0, S, false));
+  cell(row, 'ponto de descanso (4f)', 24, 28, S, (ctx, t) =>
+    blit(ctx, campfire, 'burn', t, 0, 0, S, false),
+  );
+  cell(row, 'tocha de parede (3f)', 16, 34, S, (ctx, t) =>
+    blit(ctx, torch, 'burn', t, 0, 0, S, false),
+  );
+  cell(row, 'portal rúnico: dormente', 30, 38, S, (ctx, t) =>
+    blit(ctx, runeGate, 'dormant', t, 0, 0, S, false),
+  );
+  cell(row, 'portal rúnico: ativo', 30, 38, S, (ctx, t) =>
+    blit(ctx, runeGate, 'active', t, 0, 0, S, false),
+  );
   cell(row, 'corvo parado (2f)', 18, 15, S, (ctx, t) => blit(ctx, crow, 'idle', t, 0, 0, S, false));
-  cell(row, 'corvo em voo (2f)', 14, 10, S, (ctx, t) => blit(ctx, crowFlying, 'fly', t, 0, 0, S, false));
-  cell(row, 'carta (2f)', 16, 12, S, (ctx, t) => blit(ctx, scrollSprite, 'glow', t, 0, 0, S, false));
-  cell(row, 'lápide (nome)', 24, 30, S, (ctx, t) => blit(ctx, gravestoneSprite, 'still', t, 0, 0, S, false));
-  cell(row, 'estandarte (2f)', 22, 38, S, (ctx, t) => blit(ctx, bannerSprite, 'wave', t, 0, 0, S, false));
+  cell(row, 'corvo em voo (2f)', 14, 10, S, (ctx, t) =>
+    blit(ctx, crowFlying, 'fly', t, 0, 0, S, false),
+  );
+  cell(row, 'carta (2f)', 16, 12, S, (ctx, t) =>
+    blit(ctx, scrollSprite, 'glow', t, 0, 0, S, false),
+  );
+  cell(row, 'lápide (nome)', 24, 30, S, (ctx, t) =>
+    blit(ctx, gravestoneSprite, 'still', t, 0, 0, S, false),
+  );
+  cell(row, 'estandarte (2f)', 22, 38, S, (ctx, t) =>
+    blit(ctx, bannerSprite, 'wave', t, 0, 0, S, false),
+  );
   cell(row, 'caveira', 8, 8, S, (ctx, t) => blit(ctx, skull, 'still', t, 0, 0, S, false));
-  cell(row, 'pedestal', 36, 14, S, (ctx, t) => blit(ctx, pedestalSprite, 'still', t, 0, 0, S, false));
+  cell(row, 'pedestal', 36, 14, S, (ctx, t) =>
+    blit(ctx, pedestalSprite, 'still', t, 0, 0, S, false),
+  );
 }
 
 /* ---- Portas, túmulos e grimório ---- */
 {
-  const row = section('Portas', 'Uma única porta aberta por emenda, num muro do chão ao topo da tela que esconde a junção das zonas: o cavaleiro entra na sala, escurece, e sai pela mesma porta do outro lado.');
-  cell(row, 'porta na parede (aberta)', 72, 180, 3, (ctx) => ctx.drawImage(getSpriteCanvas(doorWall, 0, 3, false), 0, 0));
+  const row = section(
+    'Portas',
+    'Uma única porta aberta por emenda, num muro do chão ao topo da tela que esconde a junção das zonas. O cavaleiro a atravessa andando: a frente do muro passa por cima dele, que só aparece pelo vão da porta.',
+  );
+  cell(row, 'porta na parede (aberta)', 72, 180, 3, (ctx) =>
+    ctx.drawImage(getSpriteCanvas(doorWall, 0, 3, false), 0, 0),
+  );
+  cell(row, 'frente do muro (sobre o cavaleiro)', 72, 180, 3, (ctx) =>
+    ctx.drawImage(getSpriteCanvas(doorWallFront, 0, 3, false), 0, 0),
+  );
 }
 
 {
-  const row = section('Túmulos de herói e grimório', 'Cada projeto em destaque é um túmulo num nicho; com demo publicada, velas acesas e um fogo-fátuo. O grimório ("Mais projetos") tem páginas que pulsam.');
+  const row = section(
+    'Túmulos de herói e grimório',
+    'Cada projeto em destaque é um túmulo num nicho; com demo publicada, velas acesas e um fogo-fátuo. O grimório ("Mais projetos") tem páginas que pulsam.',
+  );
   const S = 4;
-  cell(row, 'túmulo: velas apagadas', 44, 52, S, (ctx) => ctx.drawImage(getSpriteCanvas(heroTomb, 0, S, false), 0, 0));
-  cell(row, 'túmulo: com demo (velas acesas)', 44, 52, S, (ctx, t) => ctx.drawImage(getSpriteCanvas(heroTomb, 1 + (Math.floor(t * 5) % 2), S, false), 0, 0));
-  cell(row, 'fogo-fátuo (2f)', 7, 12, S, (ctx, t) => blit(ctx, soulWisp, 'drift', t, 0, 0, S, false));
+  cell(row, 'túmulo: velas apagadas', 44, 52, S, (ctx) =>
+    ctx.drawImage(getSpriteCanvas(heroTomb, 0, S, false), 0, 0),
+  );
+  cell(row, 'túmulo: com demo (velas acesas)', 44, 52, S, (ctx, t) =>
+    ctx.drawImage(getSpriteCanvas(heroTomb, 1 + (Math.floor(t * 5) % 2), S, false), 0, 0),
+  );
+  cell(row, 'fogo-fátuo (2f)', 7, 12, S, (ctx, t) =>
+    blit(ctx, soulWisp, 'drift', t, 0, 0, S, false),
+  );
   cell(row, 'grimório (2f)', 34, 44, S, (ctx, t) => blit(ctx, grimoire, 'glow', t, 0, 0, S, false));
 }
 
@@ -106,7 +182,8 @@ const blit = (ctx, sprite, anim, t, x, y, scale, flip) =>
   app.append(h);
   const p = document.createElement('p');
   p.className = 'note';
-  p.textContent = 'Painel de informações do jogo (repositório, relíquia e porta selada), gerado por renderPanel() e panel.css: moldura de pedra e ferro com rebites, placa gravada, runas e botão de brasa.';
+  p.textContent =
+    'Painel de informações do jogo (repositório, relíquia e porta selada), gerado por renderPanel() e panel.css: moldura de pedra e ferro com rebites, placa gravada, runas e botão de brasa.';
   app.append(p);
   const row = document.createElement('div');
   row.className = 'row panel-demo';
@@ -139,13 +216,16 @@ const blit = (ctx, sprite, anim, t, x, y, scale, flip) =>
 
 /* ---- Relíquias ---- */
 {
-  const row = section('Relíquias da stack', 'Seis relíquias 32x32 sobre pedestais, com frame de brilho.');
+  const row = section(
+    'Relíquias da stack',
+    'Seis relíquias 32x32 sobre pedestais, com frame de brilho.',
+  );
   const S = 4;
   for (const relic of relicList) {
     cell(row, relic.label, 36, 48, S, (ctx, t) => {
       blit(ctx, pedestalSprite, 'still', t, 0, 34 * S, S, false);
       const bob = Math.round(Math.sin(t * 2.5) * 1) * S;
-      ctx.drawImage(getSpriteCanvas(relic, Math.floor(t * 2) % 2, S, false), 2 * S, (2 * S) + bob);
+      ctx.drawImage(getSpriteCanvas(relic, Math.floor(t * 2) % 2, S, false), 2 * S, 2 * S + bob);
     });
   }
 }
@@ -156,7 +236,8 @@ const blit = (ctx, sprite, anim, t, x, y, scale, flip) =>
   const SC = Math.max(1, Math.min(4, Math.floor(avail / SCENE_W))); // escala inteira
   const scenes = [createRuinasScene(), createCatacumbasScene(), createTorreScene()];
   const notes = {
-    ruinas: 'Arcos góticos em ruínas, castelo distante, lua, névoa e o ponto de descanso (fogueira).',
+    ruinas:
+      'Arcos góticos em ruínas, castelo distante, lua, névoa e o ponto de descanso (fogueira).',
     catacumbas: 'Cofres subterrâneos, pilares, nichos com caveiras e tochas com luz tremeluzente.',
     torre: 'Torre alta num penhasco, corvos em voo, nuvens correndo, chuva e relâmpagos.',
   };
@@ -166,7 +247,8 @@ const blit = (ctx, sprite, anim, t, x, y, scale, flip) =>
   app.append(hd);
   const pn = document.createElement('p');
   pn.className = 'note';
-  pn.textContent = 'Caminhada em loop sobre a cena (a): fundo, cavaleiro, depois névoa e vinheta em primeiro plano.';
+  pn.textContent =
+    'Caminhada em loop sobre a cena (a): fundo, cavaleiro, depois névoa e vinheta em primeiro plano.';
   app.append(pn);
   {
     const scene = scenes[0];
@@ -175,7 +257,9 @@ const blit = (ctx, sprite, anim, t, x, y, scale, flip) =>
     canvas.style.height = `${SCENE_H * SC}px`;
     app.append(canvas);
     animated.push({
-      ctx, w: SCENE_W, h: SCENE_H,
+      ctx,
+      w: SCENE_W,
+      h: SCENE_H,
       draw: (c, t) => {
         scene.paintBackground(c, t);
         const x = ((t * 34) % (SCENE_W + 64)) - 32;
@@ -198,7 +282,12 @@ const blit = (ctx, sprite, anim, t, x, y, scale, flip) =>
     canvas.style.width = `${SCENE_W * SC}px`;
     canvas.style.height = `${SCENE_H * SC}px`;
     app.append(canvas);
-    animated.push({ ctx, w: SCENE_W, h: SCENE_H, draw: (c, t) => scene.paint(c, SCENE_W, SCENE_H, t) });
+    animated.push({
+      ctx,
+      w: SCENE_W,
+      h: SCENE_H,
+      draw: (c, t) => scene.paint(c, SCENE_W, SCENE_H, t),
+    });
   }
 }
 

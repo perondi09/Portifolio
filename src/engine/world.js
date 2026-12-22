@@ -11,11 +11,9 @@ export const CRYPT_GAP = 80; // do último portão à porta selada "Mais projeto
 export const CRYPT_EMPTY = 160; // posição da porta selada quando não há portões
 export const CRYPT_MARGIN = 70; // da porta selada ao fim da zona (rótulo + área da porta de saída)
 
-// Uma porta aberta por emenda, num muro do chão ao topo da tela que esconde a junção das zonas.
+// Uma porta aberta por emenda, num muro atravessável (o cavaleiro anda por ele; a alvenaria o cobre) do chão ao topo da tela que esconde a junção das zonas.
 export const DOOR_HALF = 36; // meia-largura do muro (sprite `doorWall`)
-export const DOOR_REACH = 10; // a que distância do centro a porta é acionada (andando em direção a ela)
 export const DOOR_KEEPOUT = 40; // faixa (±) em volta de cada emenda onde nenhum interagível pode ficar
-export const DOOR_EXIT_WALK = 26; // quanto o cavaleiro anda ao sair da porta
 
 export const CAMPFIRE_X = 160; // x da fogueira (ruínas); coincide com RUINAS_FIRE.x da arte
 export const SPAWN_OFFSET = 34; // o cavaleiro nasce ao lado da fogueira, nunca sobre ela

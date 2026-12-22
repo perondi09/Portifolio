@@ -548,12 +548,32 @@ function doorWallFrame() {
   return g;
 }
 
+// Vão da porta no muro (coordenadas do sprite): o cavaleiro só aparece aqui; a alvenaria o cobre.
+export const DOOR_OPENING = Object.freeze({ x: 26, y: 122, w: 20, h: 46 });
+
 export const doorWall = defineSprite({
   name: 'door_wall',
   label: 'Porta na parede',
   width: WALL_W,
   height: WALL_H,
   frames: [doorWallFrame()],
+  animations: { open: { frames: [0], fps: 1 } },
+});
+
+// Frente do muro: o mesmo muro com o vão da porta transparente. Desenhada DEPOIS do cavaleiro, esconde-o
+// atrás da alvenaria e dos batentes; pelo vão ele continua visível, sobre a sala escura.
+const wallRows = doorWallFrame().rows();
+const { x: OX, y: OY, w: OW, h: OH } = DOOR_OPENING;
+export const doorWallFront = defineSprite({
+  name: 'door_wall_front',
+  label: 'Porta na parede (frente)',
+  width: WALL_W,
+  height: WALL_H,
+  frames: [
+    wallRows.map((row, y) =>
+      y >= OY && y < OY + OH ? row.slice(0, OX) + '.'.repeat(OW) + row.slice(OX + OW) : row,
+    ),
+  ],
   animations: { open: { frames: [0], fps: 1 } },
 });
 
