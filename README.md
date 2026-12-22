@@ -2,25 +2,45 @@
 
 ![Portfólio jogável: cavaleiro em pixel art 8-bit de fantasia sombria](public/og-image.png)
 
-Um portfólio jogável em pixel art 8-bit de fantasia sombria: conduza um cavaleiro por ruínas, catacumbas e uma torre para conhecer minhas tecnologias, projetos e contatos.
+Um portfólio em forma de jogo 2D 8-bit de fantasia sombria: conduza um cavaleiro por três zonas e descubra tecnologias, projetos e contatos.
 
 [![CI](https://github.com/perondi09/Portifolio/actions/workflows/ci.yml/badge.svg)](https://github.com/perondi09/Portifolio/actions/workflows/ci.yml)
 [![Deploy](https://github.com/perondi09/Portifolio/actions/workflows/deploy.yml/badge.svg)](https://github.com/perondi09/Portifolio/actions/workflows/deploy.yml)
 [![Pixel art: CC BY 4.0](https://img.shields.io/badge/pixel%20art-CC%20BY%204.0-lightgrey.svg)](https://creativecommons.org/licenses/by/4.0/)
 
-## Jogue agora
+**Jogue agora: https://perondi09.github.io/Portifolio/**
 
-**https://perondi09.github.io/Portifolio/**
+## Sumário
 
-## O jogo
+- [Como jogar](#como-jogar)
+- [O mundo](#o-mundo)
+- [Destaques técnicos](#destaques-técnicos)
+- [Desenvolvimento](#desenvolvimento)
+- [Galeria de pixel art](#galeria-de-pixel-art)
+- [Autor](#autor)
 
-O cavaleiro atravessa três zonas, com câmera que o acompanha e fundo em parallax:
+## Como jogar
 
-| Zona | O que tem |
-| --- | --- |
-| **Santuário das relíquias** | Uma relíquia sobre pedestal para cada stack: Node.js, TypeScript, React, C#, .NET e AWS. |
-| **Catacumbas dos projetos** | Os projetos em destaque, cada um em um túmulo de herói; o grimório "Mais projetos" leva a todos os repositórios. |
-| **Torre do mensageiro** | Os contatos: Email, LinkedIn, GitHub e WhatsApp. |
+| Ação          | Teclado                  | Celular                 |
+| ------------- | ------------------------ | ----------------------- |
+| Andar         | `←` `→` ou `A` `D`       | Botões de toque na tela |
+| Interagir     | `E`, `Enter` ou `Espaço` | Botão de interação      |
+| Fechar painel | `Esc`                    | Botão de fechar         |
+| Modo lista    | Botão "Modo lista"       | Botão "Modo lista"      |
+
+Aproxime-se de um objeto e interaja: abre-se um painel temático (moldura de pedra e ferro) com os detalhes e o link de saída.
+
+**Modo lista (acessibilidade):** o botão "Modo lista" mostra o mesmo conteúdo como uma página comum, em texto: stacks, contatos e todos os repositórios, com os destaques primeiro. Sem JavaScript, um `<noscript>` gerado no build apresenta o perfil estático.
+
+## O mundo
+
+O cavaleiro atravessa três zonas, com câmera que o acompanha e fundo em parallax.
+
+| Zona                        | O que tem                                                                                                                                                          |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Santuário das relíquias** | Uma relíquia sobre pedestal para cada stack: Node.js, TypeScript, React, C#, .NET e AWS.                                                                           |
+| **Catacumbas dos projetos** | Túmulos de herói gerados a partir dos repositórios reais do GitHub (via API). Os destaques são BeShuffle e Portifolio; o grimório "Mais projetos" leva aos demais. |
+| **Torre do mensageiro**     | Os contatos: Email, LinkedIn, GitHub e WhatsApp.                                                                                                                   |
 
 ![Santuário das relíquias](docs/pixel-art/scenes/ruinas@4x.png)
 
@@ -28,55 +48,47 @@ O cavaleiro atravessa três zonas, com câmera que o acompanha e fundo em parall
 
 ![Torre do mensageiro](docs/pixel-art/scenes/torre@4x.png)
 
-### Portas entre zonas
+**Portas entre zonas.** Entre uma zona e outra há uma única porta aberta num muro de pedra: o cavaleiro entra na sala, a tela escurece e ele sai pela mesma porta do outro lado.
 
-Entre uma zona e outra há uma única porta aberta num muro de pedra. O cavaleiro entra na sala, a tela escurece e ele sai pela mesma porta do outro lado.
+**Túmulos.** Projetos com demo publicada ganham velas acesas e um fogo-fátuo; os demais têm as velas apagadas.
 
-### Projetos nas catacumbas
-
-Os repositórios vêm da API pública do GitHub. Os destaques viram túmulos de herói; quando o projeto tem demo publicada, o túmulo ganha velas acesas e um fogo-fátuo. Os demais ficam atrás do grimório "Mais projetos".
-
-| Túmulo sem demo | Túmulo com demo | Fogo-fátuo | Grimório | Porta |
-| --- | --- | --- | --- | --- |
+| Túmulo sem demo                                                                 | Túmulo com demo                                                             | Fogo-fátuo                                                       | Grimório                                                     | Porta                                                             |
+| ------------------------------------------------------------------------------- | --------------------------------------------------------------------------- | ---------------------------------------------------------------- | ------------------------------------------------------------ | ----------------------------------------------------------------- |
 | ![Túmulo com velas apagadas](docs/pixel-art/props/hero_tomb/unlit/sheet@4x.png) | ![Túmulo com velas acesas](docs/pixel-art/props/hero_tomb/lit/sheet@4x.png) | ![Fogo-fátuo](docs/pixel-art/props/soul_wisp/drift/sheet@4x.png) | ![Grimório](docs/pixel-art/props/grimoire/glow/sheet@4x.png) | ![Porta aberta](docs/pixel-art/props/door_wall/open/sheet@4x.png) |
 
-Ao interagir com uma relíquia, um túmulo, o grimório ou um contato, abre-se um painel temático (moldura de pedra e ferro) com os detalhes e o link de saída.
-
-## Controles
-
-| Ação | Teclado | Celular |
-| --- | --- | --- |
-| Andar | `←` `→` ou `A` `D` | Botões de toque na tela |
-| Interagir | `E`, `Enter` ou `Espaço` | Botão de interação |
-| Fechar painel | `Esc` | Botão de fechar |
-| Modo lista | Botão "Modo lista" | Botão "Modo lista" |
-
-## Modo lista e sem JavaScript
-
-O **Modo lista** mostra o mesmo conteúdo como uma página comum, para quem prefere ler sem jogar: stacks, contatos e todos os repositórios, com os destaques primeiro (na ordem configurada). Sem JavaScript, um `<noscript>` gerado no build apresenta o perfil estático.
-
-## Acessibilidade
-
-- Jogo inteiro jogável pelo teclado; no celular, controles de toque com rótulos acessíveis.
-- Painéis são diálogos com foco preso, fecham com `Esc` e devolvem o foco ao elemento de origem.
-- `prefers-reduced-motion`: sem parallax, câmera sem suavização e cena da torre estática.
-- O Modo lista é a alternativa completa em texto.
-
-## Como alterar os projetos em destaque
-
-Edite `featuredRepos` em [`src/data/profile.js`](src/data/profile.js): é a lista de nomes de repositórios do GitHub (sem diferenciar maiúsculas), na ordem em que aparecem como túmulos.
+Para mudar os projetos em destaque, edite `featuredRepos` em [`src/data/profile.js`](src/data/profile.js), que é a fonte única do conteúdo (jogo, modo lista e HTML estático):
 
 ```js
 featuredRepos: Object.freeze(['BeShuffle', 'Portifolio']),
 ```
 
-Stacks e contatos ficam no mesmo arquivo, que é a fonte única do conteúdo (jogo, modo lista e HTML estático).
+## Destaques técnicos
 
-## API do GitHub: cache e limite de requisições
+- **JavaScript puro + Vite**, sem framework de UI: o jogo roda em `<canvas>` e o restante (HUD, painéis, modo lista) é DOM.
+- **Pixel art procedural em Canvas 2D:** sprites são grades de caracteres mapeadas para uma paleta fixa de 25 cores; as cenas são pintadas por código em 320×180.
+- **Escala inteira** do mundo para a janela, mantendo os pixels nítidos.
+- **Física com delta-time** (dt limitado, independente da taxa de quadros), **câmera com zona morta** e suavização, e **parallax** em camadas.
+- **Cliente da API do GitHub** sem dependências: paginação, cache em `sessionStorage` por 10 minutos, uso de dados salvos quando a rede falha ("Mostrando dados salvos — GitHub indisponível") e **erros tipados** (`GitHubError`: limite de requisições, HTTP, rede, timeout, resposta inválida).
+- **Diálogos acessíveis:** foco preso no painel, `Esc` fecha, o foco volta ao elemento de origem, e links externos passam por `safeUrl`.
+- **`prefers-reduced-motion`:** sem parallax, câmera sem suavização e cena da torre estática.
+- **SEO e compartilhamento:** metadados Open Graph, favicons, ícones do manifest e imagem social gerados a partir da própria pixel art (`npm run build:meta`).
 
-- A lista é buscada em tempo de execução e guardada em `sessionStorage` por 10 minutos, evitando requisições repetidas.
-- Se a rede falhar mas houver cache antigo, o jogo usa os dados salvos e avisa: "Mostrando dados salvos — GitHub indisponível".
-- Se não houver cache e a API falhar, as catacumbas mostram a mensagem de erro com o link "Ver repositórios no GitHub". Ao atingir o limite da API, a mensagem informa o horário em que ele é liberado.
+### Arquitetura
+
+O `Game` orquestra o laço; cada responsabilidade tem seu módulo. Os objetos do mundo herdam de uma classe base `Interactable` (posição, alcance, rótulo, brilho), e cada tipo sobrescreve só o sprite, o desenho e o painel que abre.
+
+```text
+src/engine    loop, câmera, parallax, entrada, física, colisão e viewport
+src/game      Game (orquestrador), Knight, RepoCatalog, InteractionTimer,
+              entities/ (Interactable e subclasses por tipo), renderer, portas
+src/ui        DOM: HUD, painéis temáticos e modo lista
+src/art       paleta, sprites e cenas pintadas por código
+src/data      conteúdo (profile.js) e cliente da API do GitHub
+scripts       exportação da pixel art e ativos de SEO
+tests         testes (Vitest) de engine, jogo, arte, dados e UI
+preview       galeria de desenvolvimento (/preview/pixel-art.html)
+docs          PNGs exportados e catálogo da pixel art
+```
 
 ## Desenvolvimento
 
@@ -87,51 +99,41 @@ npm ci
 npm run dev
 ```
 
-| Script | O que faz |
-| --- | --- |
-| `npm run dev` | Servidor de desenvolvimento |
-| `npm run build` | Build de produção em `dist/` |
-| `npm run preview` | Serve o build localmente |
-| `npm run lint` | ESLint e Stylelint |
-| `npm run format` | Formata com Prettier |
-| `npm test` | Testes com Vitest |
-| `npm run check` | Lint, testes e build |
-| `npm run export:art` | Regenera os PNGs e o catálogo em `docs/pixel-art/` |
+| Script               | O que faz                                                            |
+| -------------------- | -------------------------------------------------------------------- |
+| `npm run dev`        | Servidor de desenvolvimento                                          |
+| `npm run build`      | Build de produção em `dist/`                                         |
+| `npm run preview`    | Serve o build localmente                                             |
+| `npm test`           | Testes com Vitest                                                    |
+| `npm run lint`       | ESLint e Stylelint                                                   |
+| `npm run format`     | Formata com Prettier                                                 |
+| `npm run check`      | Lint, testes e build                                                 |
+| `npm run export:art` | Regenera os PNGs e o catálogo em `docs/pixel-art/`                   |
 | `npm run build:meta` | Regenera favicons, ícones do manifest e a imagem social em `public/` |
 
-### Arquitetura
+### CI/CD
 
-```text
-src/engine    loop, câmera, parallax, entrada, física e colisão
-src/game      jogo, zonas, interações, túmulos em destaque e transição de portas
-src/ui        DOM: HUD, painéis temáticos e modo lista
-src/art       paleta, sprites e cenas pintadas por código
-src/data      conteúdo (profile.js) e cliente da API do GitHub
-scripts       exportação da pixel art e ativos de SEO
-preview       galeria de desenvolvimento (/preview/pixel-art.html)
-docs/pixel-art  PNGs exportados e catálogo
-```
+- **CI** (`ci.yml`, job "Lint, testes e build"): roda lint, testes e build em cada PR e em pushes para `main` e `release/**`.
+- **Deploy** (`deploy.yml`): publica no GitHub Pages via GitHub Actions a cada push em `main`, manualmente e toda segunda-feira (a reconstrução semanal atualiza os dados estáticos).
 
-## Fluxo de branches e CI/CD
+### Fluxo de branches
 
-`main` é produção e só recebe PRs com CI verde. Durante a v2 o fluxo é `main` ← `release/v2` ← `feat/*`: as features entram em `release/v2` por PRs com squash, e `release/v2` é mesclada em `main` no lançamento. Commits seguem Conventional Commits em português. Detalhes em [CONTRIBUTING.md](CONTRIBUTING.md).
+`main` é produção e só recebe PRs com CI verde. O fluxo é `main` ← `release/*` ← `feat/*` e `fix/*`: as mudanças entram na branch de release por PRs com squash, e a release é mesclada em `main` no lançamento. Commits seguem Conventional Commits em português. Detalhes em [CONTRIBUTING.md](CONTRIBUTING.md).
 
-- **CI** (`ci.yml`): lint, testes e build em cada PR e push em `main` e `release/**`.
-- **Deploy** (`deploy.yml`): publica no GitHub Pages via GitHub Actions a cada push em `main`, manualmente e toda segunda-feira (a rebuild semanal atualiza os dados estáticos).
+## Galeria de pixel art
 
-## Pixel art
+Toda a arte é original, gerada por código e exportada em PNG (1x e @4x): frames, spritesheets, relíquias, props, cenas e paleta. Veja a galeria completa em [docs/pixel-art/README.md](docs/pixel-art/README.md).
 
-Toda a arte é original, gerada por código e exportada em PNG (1x e @4x) para reuso: frames, spritesheets, relíquias, props, cenas e paleta. Veja a galeria completa em [docs/pixel-art/README.md](docs/pixel-art/README.md). Em desenvolvimento, a prévia animada fica em `/preview/pixel-art.html`.
-
-| Retrato | Cavaleiro andando | Relíquia Node.js | Portal rúnico |
-| --- | --- | --- | --- |
+| Retrato                                                                         | Cavaleiro andando                                             | Relíquia Node.js                                                  | Portal rúnico                                                              |
+| ------------------------------------------------------------------------------- | ------------------------------------------------------------- | ----------------------------------------------------------------- | -------------------------------------------------------------------------- |
 | ![Retrato do cavaleiro](docs/pixel-art/portrait/portrait/estatico/sheet@4x.png) | ![Cavaleiro andando](docs/pixel-art/knight/walk/sheet@4x.png) | ![Relíquia Node.js](docs/pixel-art/relics/node/glow/sheet@4x.png) | ![Portal rúnico ativo](docs/pixel-art/props/rune_gate/active/sheet@4x.png) |
 
 Pixel art por Guilherme Perondi, livre para reutilizar com crédito ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)).
 
 ## Autor
 
-Guilherme Perondi
+**Guilherme Perondi**, Engenheiro de Software.
 
 - LinkedIn: https://www.linkedin.com/in/guilherme-perondi/
 - GitHub: https://github.com/perondi09
+- Email: guilhermeperondi09@gmail.com
