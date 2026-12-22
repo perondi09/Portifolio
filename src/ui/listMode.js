@@ -1,12 +1,6 @@
+import { el } from './dom.js';
 import { safeUrl } from '../engine/interactions.js';
 import { REPOS_LINK_LABEL, statusMessage } from '../game/repoStatus.js';
-
-function el(tag, className, text) {
-  const node = document.createElement(tag);
-  if (className) node.className = className;
-  if (text !== undefined) node.textContent = text;
-  return node;
-}
 
 function externalLink(label, url) {
   const href = safeUrl(url);
@@ -46,7 +40,8 @@ export function createListMode(root, profile, { onClose } = {}) {
     reposSection.append(h);
     if (repos.length === 0) {
       reposSection.append(el('p', null, statusMessage(status, detail?.message)));
-      const fallback = status === 'error' && detail?.url ? externalLink(REPOS_LINK_LABEL, detail.url) : null;
+      const fallback =
+        status === 'error' && detail?.url ? externalLink(REPOS_LINK_LABEL, detail.url) : null;
       if (fallback) {
         const row = el('p', 'list-links');
         row.append(fallback);
