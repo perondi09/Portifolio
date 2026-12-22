@@ -7,7 +7,7 @@ import {
 } from './common.js';
 
 /**
- * "Ruínas do Início": arcos góticos em ruínas, castelo distante, névoa, lua e uma fogueira de descanso.
+ * "Santuário das relíquias": arcos góticos em ruínas, castelo distante, névoa, lua e uma fogueira de descanso.
  *
  * Variantes: 'a' é a cena completa (lua, castelo, fogueira). 'b' é a segunda metade da zona: mesmo estilo
  * e paleta, mas sem lua, sem fogueira e com ruínas em outros lugares. As `EDGE` colunas de cada borda
@@ -303,7 +303,7 @@ export function createRuinasScene(seed = 1101, { variant = 'a' } = {}) {
 
   return defineScene({
     id: isB ? 'ruinas-b' : 'ruinas',
-    name: 'Ruínas do Início',
+    name: 'Santuário das relíquias',
     seed,
     meta: { groundY: 168, campfire: isB ? null : RUINAS_FIRE, variant, anchor: 194 },
     layers: { far: paintFar, mid: paintMid, near: paintNear, front: paintFront },

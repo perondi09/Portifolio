@@ -1,12 +1,13 @@
+import { el } from './dom.js';
 import { safeUrl } from '../engine/interactions.js';
+import {
+  ALL_LANGUAGES,
+  filterByLanguage,
+  languageOptions,
+  resultsLabel,
+  splitFeatured,
+} from './repoFilter.js';
 import { REPOS_LINK_LABEL, statusMessage } from '../game/repoStatus.js';
-
-function el(tag, className, text) {
-  const node = document.createElement(tag);
-  if (className) node.className = className;
-  if (text !== undefined) node.textContent = text;
-  return node;
-}
 
 function externalLink(label, url) {
   const href = safeUrl(url);
@@ -31,6 +32,7 @@ export function createListMode(root, profile, { onClose } = {}) {
   let repos = [];
   let status = 'loading';
   let detail = null;
+  let language = ALL_LANGUAGES;
 
   const backBtn = el('button', 'btn btn-secondary list-back', 'Voltar ao jogo');
   backBtn.type = 'button';
@@ -38,6 +40,92 @@ export function createListMode(root, profile, { onClose } = {}) {
 
   const reposSection = el('section');
   reposSection.setAttribute('aria-labelledby', 'list-repos-title');
+  reposSection.className = 'list-projects';
+
+  function repoLinks(repo) {
+    const row = el('p', 'list-links');
+    const code = externalLink('Ver código', repo.url);
+    const demo = externalLink('Acessar', repo.homepage);
+    if (code) row.append(code);
+    if (demo) row.append(demo);
+    return row;
+  }
+
+  const metaOf = (repo) => [repo.language, `★ ${repo.stars ?? 0}`].filter(Boolean).join(' · ');
+
+  /** Destaque: bloco grande, igual ao modo lista original. */
+  function featuredItem(repo) {
+    const li = el('li');
+    const title = el('h3', null, repo.name);
+    title.append(el('span', 'badge badge-featured', 'Destaque'));
+    if (repo.fork) title.append(el('span', 'badge badge-fork', 'Fork'));
+    li.append(title, el('p', null, repo.description || 'Sem descrição'));
+    li.append(el('p', 'list-meta', metaOf(repo)));
+    if (repo.topics?.length) li.append(el('p', 'list-meta', `Tópicos: ${repo.topics.join(', ')}`));
+    li.append(repoLinks(repo));
+    return li;
+  }
+
+  /** Demais repositórios: cartão compacto (nome, linguagem/estrelas, descrição em 2 linhas, links). */
+  function compactItem(repo) {
+    const li = el('li', 'repo-card');
+    const title = el('h3', null, repo.name);
+    if (repo.fork) title.append(el('span', 'badge badge-fork', 'Fork'));
+    li.append(
+      title,
+      el('p', 'list-meta', metaOf(repo)),
+      el('p', 'repo-desc', repo.description || 'Sem descrição'),
+      repoLinks(repo),
+    );
+    return li;
+  }
+
+  const filterBar = el('div', 'lang-filter');
+  filterBar.setAttribute('role', 'group');
+  filterBar.setAttribute('aria-label', 'Filtrar por linguagem');
+  const resultsStatus = el('p', 'list-meta list-count');
+  resultsStatus.setAttribute('role', 'status');
+  resultsStatus.setAttribute('aria-live', 'polite');
+  const results = el('div', 'list-results');
+  const filterButtons = new Map();
+
+  function buildFilter() {
+    filterBar.replaceChildren();
+    filterButtons.clear();
+    for (const opt of languageOptions(repos)) {
+      const btn = el('button', 'btn lang-btn', `${opt.label} (${opt.count})`);
+      btn.type = 'button';
+      btn.dataset.lang = opt.key;
+      btn.addEventListener('click', () => {
+        language = opt.key;
+        renderResults();
+      });
+      filterButtons.set(opt.key, btn);
+      filterBar.append(btn);
+    }
+  }
+
+  /** Atualiza só botões, contagem anunciada e resultados: a barra de filtros não se move. */
+  function renderResults() {
+    for (const [key, btn] of filterButtons)
+      btn.setAttribute('aria-pressed', String(key === language));
+    const shown = filterByLanguage(repos, language);
+    const { featured, others } = splitFeatured(shown);
+    resultsStatus.textContent = resultsLabel(shown.length);
+    results.replaceChildren();
+    if (featured.length) {
+      const ul = el('ul', 'list-repos list-featured');
+      ul.append(...featured.map(featuredItem));
+      results.append(ul);
+    }
+    if (others.length) {
+      const ul = el('ul', 'list-repos list-compact');
+      ul.append(...others.map(compactItem));
+      results.append(ul);
+    }
+    if (!shown.length) results.append(el('p', null, 'Nenhum repositório nesta linguagem.'));
+    syncTabbable();
+  }
 
   function renderRepos() {
     reposSection.replaceChildren();
@@ -46,33 +134,18 @@ export function createListMode(root, profile, { onClose } = {}) {
     reposSection.append(h);
     if (repos.length === 0) {
       reposSection.append(el('p', null, statusMessage(status, detail?.message)));
-      const fallback = status === 'error' && detail?.url ? externalLink(REPOS_LINK_LABEL, detail.url) : null;
+      const fallback =
+        status === 'error' && detail?.url ? externalLink(REPOS_LINK_LABEL, detail.url) : null;
       if (fallback) {
         const row = el('p', 'list-links');
         row.append(fallback);
         reposSection.append(row);
       }
     } else {
-      const ul = el('ul', 'list-repos');
-      for (const repo of repos) {
-        const li = el('li');
-        const title = el('h3', null, repo.name);
-        if (repo.featured) title.append(el('span', 'badge badge-featured', 'Destaque'));
-        if (repo.fork) title.append(el('span', 'badge badge-fork', 'Fork'));
-        li.append(title, el('p', null, repo.description || 'Sem descrição'));
-        const meta = [repo.language, `★ ${repo.stars ?? 0}`].filter(Boolean).join(' · ');
-        li.append(el('p', 'list-meta', meta));
-        if (repo.topics?.length)
-          li.append(el('p', 'list-meta', `Tópicos: ${repo.topics.join(', ')}`));
-        const row = el('p', 'list-links');
-        const code = externalLink('Ver código', repo.url);
-        const demo = externalLink('Acessar', repo.homepage);
-        if (code) row.append(code);
-        if (demo) row.append(demo);
-        li.append(row);
-        ul.append(li);
-      }
-      reposSection.append(ul);
+      if (!languageOptions(repos).some((o) => o.key === language)) language = ALL_LANGUAGES;
+      buildFilter();
+      reposSection.append(filterBar, resultsStatus, results);
+      renderResults();
     }
     syncTabbable();
   }

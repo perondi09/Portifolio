@@ -5,7 +5,7 @@ import {
   glowLayer, vignetteLayer, fillStyle, defineScene,
 } from './common.js';
 
-/** "Catacumbas dos Projetos": cofres subterrâneos, pilares, nichos com caveiras e tochas. */
+/** "Catacumbas dos projetos": cofres subterrâneos, pilares, nichos com caveiras e tochas. */
 const PILLARS = [24, 104, 184, 264];
 const TORCHES = PILLARS.map((cx) => [cx - 8, 61]);
 
@@ -181,7 +181,7 @@ export function createCatacumbasScene(seed = 2202) {
 
   return defineScene({
     id: 'catacumbas',
-    name: 'Catacumbas dos Projetos',
+    name: 'Catacumbas dos projetos',
     seed,
     meta: { groundY: 168, torches: TORCHES, anchor: 160 },
     layers: { far: paintFar, mid: paintMid, near: paintNear, front: paintFront },

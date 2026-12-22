@@ -1,33 +1,26 @@
 import { profile } from '../data/profile.js';
 import { cameraTarget, clampCamera, followCamera, startCamera } from '../engine/camera.js';
+import { detectTouchDevice, watchReducedMotion } from '../engine/environment.js';
 import { InputManager } from '../engine/input.js';
-import { detectTouch } from '../engine/viewport.js';
 import { nearestInteractable } from '../engine/interactions.js';
 import { createLoop } from '../engine/loop.js';
-import { KNIGHT_PHYSICS, stepBody } from '../engine/physics.js';
+import { WORLD_H } from '../engine/viewport.js';
 import { layoutWorld, zoneAt } from '../engine/world.js';
-import {
-  aboutContent,
-  contactContent,
-  createPanels,
-  moreContent,
-  relicContent,
-  repoContent,
-} from '../ui/panels.js';
+import { createPanels } from '../ui/panels.js';
 import { createHud } from '../ui/hud.js';
 import { createListMode } from '../ui/listMode.js';
-import { buildInteractables, normalizeRepos } from './interactables.js';
+import { InteractionTimer } from './InteractionTimer.js';
+import { Knight } from './Knight.js';
+import { RepoCatalog } from './RepoCatalog.js';
+import { buildInteractables } from './interactables.js';
 import { createRenderer } from './renderer.js';
-import { REPOS_URL } from './repoStatus.js';
-import { orderWithFeatured, remainingCount, selectFeatured } from './featured.js';
 
-const INTERACT_TIME = 0.35; // s da animação antes de abrir o painel
 const CAMERA_RATE = 6; // 1/s
-const WALK_THRESHOLD = 6; // px/s
 
 /**
- * Orquestrador: liga entrada, física, câmera, renderização e interface.
- * API pública: `setRepos(list)`, `setReposStatus(status)`, `start()`.
+ * Orquestrador: liga entrada, física, câmera, renderização e interface. O estado de cada parte vive
+ * em seu próprio módulo (`Knight`, `RepoCatalog`, `InteractionTimer`, objetos de `entities/`).
+ * API pública: `setRepos(list)`, `setReposStatus(status)`, `setNotice(text)`, `start()`.
  */
 export class Game {
   /**
@@ -36,31 +29,16 @@ export class Game {
   constructor({ canvas, hudRoot, listRoot, panelRoot, gameRoot }) {
     this.canvas = canvas;
     this.gameRoot = gameRoot;
-    this.listRoot = listRoot;
-    this.repos = []; // todos os repositórios públicos da API
-    this.featured = []; // os que viram túmulos (profile.featuredRepos)
-    this.reposStatus = 'loading';
-    this.reposDetail = null;
+    this.catalog = new RepoCatalog(profile);
+    this.interaction = new InteractionTimer();
     this.t = 0;
-    this.pendingInteract = null;
-    this.interactTimer = 0;
 
-    this.motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
-    this.reducedMotion = this.motionQuery.matches;
-    this.motionQuery.addEventListener('change', (e) => {
-      this.reducedMotion = e.matches;
-    });
-    const params = new URLSearchParams(window.location.search);
-    this.touch = detectTouch({
-      coarse: window.matchMedia('(pointer: coarse)').matches,
-      hoverNone: window.matchMedia('(hover: none)').matches,
-      maxTouchPoints: navigator.maxTouchPoints ?? 0,
-      forced: params.has('touch'),
-    });
+    this.motion = watchReducedMotion(window);
+    this.touch = detectTouchDevice(window);
 
     this.layout = layoutWorld(0);
     this.interactables = buildInteractables(this.layout, profile, []);
-    this.knight = { x: this.layout.spawnX, vx: 0, facing: 1, anim: 'idle', animTime: 0 };
+    this.knight = new Knight(this.layout.spawnX);
     this.camX = 0;
     this.near = null;
     this.zoneId = '';
@@ -102,6 +80,10 @@ export class Game {
       new ResizeObserver(() => this.resize()).observe(canvas);
   }
 
+  get reducedMotion() {
+    return this.motion.reduced;
+  }
+
   /**
    * Define os repositórios da API: só os de `profile.featuredRepos` viram túmulos; o modo lista mostra todos
    * (destaques primeiro) e a grimório informa quantos ficaram de fora.
@@ -109,12 +91,9 @@ export class Game {
    *  homepage?:string, fork?:boolean, topics?:string[], pushedAt?:string}[]} list
    */
   setRepos(list) {
-    this.repos = normalizeRepos(list);
-    this.featured = selectFeatured(this.repos, profile.featuredRepos);
-    this.reposStatus = 'ready';
-    this.reposDetail = null;
+    this.catalog.setRepos(list);
     this.relayout();
-    this.list.setRepos(orderWithFeatured(this.repos, profile.featuredRepos), 'ready');
+    this.list.setRepos(this.catalog.ordered(), 'ready');
   }
 
   /**
@@ -123,8 +102,7 @@ export class Game {
    * (um objeto nas catacumbas e no modo lista).
    */
   setReposStatus(status, detail = null) {
-    this.reposStatus = status;
-    this.reposDetail = detail;
+    this.catalog.setStatus(status, detail);
     this.list.setStatus(status, detail);
   }
 
@@ -133,21 +111,10 @@ export class Game {
     this.hud.setNotice(text);
   }
 
-  /** Conteúdo do painel da grimório, conforme o estado dos repositórios. */
-  moreInfo() {
-    return {
-      status: this.reposStatus,
-      message: this.reposDetail?.message,
-      remaining: remainingCount(this.repos.length, this.featured.length),
-      total: this.repos.length,
-      url: this.reposDetail?.url ?? REPOS_URL,
-    };
-  }
-
   relayout() {
-    this.layout = layoutWorld(this.featured.length);
-    this.interactables = buildInteractables(this.layout, profile, this.featured);
-    this.knight.x = Math.min(Math.max(this.knight.x, this.layout.minX), this.layout.maxX);
+    this.layout = layoutWorld(this.catalog.featured.length);
+    this.interactables = buildInteractables(this.layout, profile, this.catalog.featured);
+    this.knight.clampX(this.layout.minX, this.layout.maxX);
     this.camX = clampCamera(this.camX, this.renderer.viewport.viewW, this.layout.width);
   }
 
@@ -164,13 +131,9 @@ export class Game {
     // faixa do mundo na tela (px CSS): o HUD se posiciona por ela, sem cobrir o cavaleiro
     const top = vp.offsetY / vp.dpr;
     this.gameRoot.style.setProperty('--scene-top', `${top}px`);
-    this.gameRoot.style.setProperty('--scene-bottom', `${top + (180 * vp.scale) / vp.dpr}px`);
+    this.gameRoot.style.setProperty('--scene-bottom', `${top + (WORLD_H * vp.scale) / vp.dpr}px`);
     this.camX = clampCamera(this.camX, vp.viewW, this.layout.width);
     this.render();
-  }
-
-  targetCam() {
-    return cameraTarget(this.camX, this.knight.x, this.renderer.viewport.viewW);
   }
 
   toggleList(force) {
@@ -196,71 +159,57 @@ export class Game {
   update(dt) {
     this.t += dt;
     const k = this.knight;
-    const locked = this.interactTimer > 0;
-    const dir = locked ? 0 : this.input.axis();
-    const next = stepBody(k, dir, dt, KNIGHT_PHYSICS, this.layout.minX, this.layout.maxX);
-    k.x = next.x;
-    k.vx = next.vx;
-    if (dir !== 0) k.facing = dir;
-    else if (Math.abs(k.vx) > 1) k.facing = Math.sign(k.vx);
+    const locked = this.interaction.active;
 
-    // zona atual -> banner
-    const zone = zoneAt(this.layout, k.x);
-    if (zone.id !== this.zoneId) {
-      this.zoneId = zone.id;
-      this.hud.showZone(profile.zones[zone.id]);
-    }
-
+    k.move(locked ? 0 : this.input.axis(), dt, this.layout.minX, this.layout.maxX);
+    this.updateZone();
     this.near = this.panels.isOpen() ? null : nearestInteractable(k.x, this.interactables);
+    this.updateInteraction(dt, locked);
+    k.tick(dt);
+    this.updateCamera(dt);
+  }
 
-    // interação
+  /** Mostra o banner quando o cavaleiro muda de zona. */
+  updateZone() {
+    const zone = zoneAt(this.layout, this.knight.x);
+    if (zone.id === this.zoneId) return;
+    this.zoneId = zone.id;
+    this.hud.showZone(profile.zones[zone.id]);
+  }
+
+  /** Inicia a interação pedida e, ao fim da animação, abre o painel do objeto. */
+  updateInteraction(dt, locked) {
+    const k = this.knight;
     if (this.input.consumeInteract() && this.near && !locked && !this.panels.isOpen()) {
-      this.pendingInteract = this.near;
-      this.interactTimer = INTERACT_TIME;
-      k.vx = 0;
-      this.setAnim('interact');
+      this.interaction.start(this.near);
+      k.stop();
+      k.setAnim('interact');
     }
-    if (this.interactTimer > 0) {
-      this.interactTimer -= dt;
-      if (this.interactTimer <= 0) {
-        this.interactTimer = 0;
-        this.openFor(this.pendingInteract);
-        this.pendingInteract = null;
-      }
+    if (this.interaction.active) {
+      const done = this.interaction.tick(dt);
+      if (done) this.openPanel(done);
     } else {
-      this.setAnim(Math.abs(k.vx) > WALK_THRESHOLD ? 'walk' : 'idle');
+      k.setLocomotionAnim();
     }
-    k.animTime += dt;
+  }
 
+  updateCamera(dt) {
+    const viewW = this.renderer.viewport.viewW;
+    const target = cameraTarget(this.camX, this.knight.x, viewW);
     const rate = this.reducedMotion ? Infinity : CAMERA_RATE;
-    this.camX = followCamera(
-      this.camX,
-      this.targetCam(),
-      dt,
-      rate,
-      this.renderer.viewport.viewW,
-      this.layout.width,
-    );
+    this.camX = followCamera(this.camX, target, dt, rate, viewW, this.layout.width);
   }
 
-  setAnim(name) {
-    if (this.knight.anim !== name) {
-      this.knight.anim = name;
-      this.knight.animTime = 0;
-    }
-  }
-
-  openFor(it) {
-    if (!it) return;
-    const p = it.payload;
-    if (p.type === 'about') this.panels.open(aboutContent(profile));
-    else if (p.type === 'relic') this.panels.open(relicContent(p.stack));
-    else if (p.type === 'repo') this.panels.open(repoContent(p.repo));
-    else if (p.type === 'more') this.panels.open(moreContent(this.moreInfo()));
-    else if (p.type === 'contact') this.panels.open(contactContent(p.contact));
+  openPanel(interactable) {
+    const content = interactable.panelContent({
+      profile,
+      moreInfo: () => this.catalog.moreInfo(),
+    });
+    if (content) this.panels.open(content);
   }
 
   render() {
+    const { repos, featured, status, detail } = this.catalog;
     this.renderer.draw({
       camX: this.camX,
       t: this.t,
@@ -268,10 +217,10 @@ export class Game {
       interactables: this.interactables,
       near: this.near,
       knight: this.knight,
-      reposStatus: this.reposStatus,
-      reposMessage: this.reposDetail?.message,
-      repoCount: this.repos.length,
-      featuredCount: this.featured.length,
+      reposStatus: status,
+      reposMessage: detail?.message,
+      repoCount: repos.length,
+      featuredCount: featured.length,
       doors: this.layout.doors,
       touch: this.touch,
       panelOpen: this.panels.isOpen(),

@@ -1,3 +1,4 @@
+import '@fontsource/press-start-2p/latin-400.css';
 import './styles/palette.css';
 import './styles/panel.css';
 import './styles/style.css';

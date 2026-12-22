@@ -3,6 +3,7 @@ import {
   nearestInteractable,
   promptText,
   safeUrl,
+  safeWebUrl,
   truncate,
 } from '../../src/engine/interactions.js';
 import { keyToAction, axisFromHeld } from '../../src/engine/input.js';
@@ -48,6 +49,49 @@ describe('helpers de texto e URL', () => {
     expect(safeUrl('')).toBeNull();
     expect(safeUrl(undefined)).toBeNull();
     expect(safeUrl('não é url')).toBeNull();
+  });
+
+  it('safeUrl rejeita variações maliciosas', () => {
+    for (const bad of [
+      'javascript:alert(1)',
+      '  JavaScript:alert(1)',
+      'JAVASCRIPT:alert(1)',
+      '\tjava\nscript:alert(1)',
+      'data:text/html;base64,PHNjcmlwdD4=',
+      'vbscript:msgbox(1)',
+      '//evil.example/x',
+      'file:///etc/passwd',
+      'ftp://x.io/f',
+    ]) {
+      expect(safeUrl(bad)).toBeNull();
+    }
+    expect(safeUrl('  HTTPS://Example.com/a  ')).toBe('https://example.com/a');
+    expect(safeUrl('MAILTO:a@b.com')).toBe('mailto:a@b.com');
+  });
+
+  it('safeWebUrl (repositórios) aceita só http(s)', () => {
+    expect(safeWebUrl('https://github.com/perondi09/x')).toBe('https://github.com/perondi09/x');
+    expect(safeWebUrl(' http://x.io ')).toBe('http://x.io/');
+    for (const bad of [
+      'mailto:a@b.com',
+      'javascript:alert(1)',
+      'data:text/html,x',
+      'vbscript:x',
+      '//x.io',
+      '',
+      null,
+      5,
+    ]) {
+      expect(safeWebUrl(bad)).toBeNull();
+    }
+  });
+
+  it('normalizeRepos descarta url/homepage não http(s)', () => {
+    const [r] = normalizeRepos([
+      { name: 'a', url: 'javascript:alert(1)', homepage: 'mailto:a@b.com' },
+    ]);
+    expect(r.url).toBe('');
+    expect(r.homepage).toBe('');
   });
 });
 
