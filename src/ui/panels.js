@@ -1,17 +1,6 @@
 import { safeUrl } from '../engine/interactions.js';
 import { remainingLabel } from '../game/featured.js';
 import { GENERIC_ERROR, REPOS_URL } from '../game/repoStatus.js';
-import { getSpriteCanvas } from '../art/render.js';
-import {
-  heroTomb,
-  relics,
-  scrollSprite,
-  bannerSprite,
-  crow,
-  runeGate,
-  grimoire,
-} from '../art/sprites/index.js';
-import { portrait } from '../art/sprites/portrait.js';
 
 const FOCUSABLE = 'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
@@ -26,14 +15,16 @@ const dateFmt = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'medium' });
 
 /* ---------- modelo do painel (dados puros, sem DOM: testável em Node) ----------
  *
+ * Caixa de mensagem em três faixas (como a mensagem de pedra dos soulslikes):
  * {
  *   kind: 'repo' | 'relic' | 'contact' | 'more' | 'about',
- *   title, rating: {text, label},         // cabeçalho: título à esquerda, valor à direita
- *   rows: [{label, value} | {label, tags: string[]}, hot?],   // tabela de estatísticas
- *   description,                          // faixa de texto
- *   prompt,                               // linha central ("Visitar projeto?"), ou ''
+ *   kicker,                               // texto pequeno à esquerda da faixa superior (ex.: linguagem), ou ''
+ *   header: {label, value, aria},         // par à direita da faixa superior ("Estrelas  3")
+ *   title, description,                   // faixa da mensagem
+ *   meta,                                 // linha discreta sob a descrição, ou ''
+ *   tags: string[],                       // tópicos em texto simples
+ *   prompt,                               // pergunta da faixa inferior ("Visitar projeto?"), ou ''
  *   buttons: [{label, url, variant: 'primary'|'secondary', external}],  // urls já passaram por safeUrl
- *   emblem: {sprite, frame} | null,       // ícone do brasão no canto
  * }
  */
 
@@ -49,48 +40,43 @@ function validDate(value) {
 export function aboutContent(profile) {
   return {
     kind: 'about',
+    kicker: '',
+    header: { label: 'Perfil', value: '', aria: 'Perfil' },
     title: profile.name,
-    rating: { text: 'Perfil', label: 'Perfil' },
-    rows: [{ label: 'Ofício', value: profile.title }],
     description: profile.summary,
+    meta: profile.title,
+    tags: [],
     prompt: '',
     buttons: [],
-    emblem: { sprite: portrait, frame: 0 },
   };
 }
 
 export function relicContent(stack) {
   return {
     kind: 'relic',
+    kicker: '',
+    header: { label: 'Stack', value: 'Relíquia', aria: 'Relíquia da stack' },
     title: stack.name,
-    rating: { text: 'Stack', label: 'Relíquia da stack' },
-    rows: [
-      { label: 'Tipo', value: 'Relíquia da stack' },
-      { label: 'Tecnologia', value: stack.name, hot: true },
-    ],
     description: stack.description,
+    meta: '',
+    tags: [],
     prompt: '',
     buttons: [],
-    emblem: { sprite: relics[stack.relic] ?? null, frame: 0 },
   };
 }
-
-const CONTACT_SPRITES = { scroll: scrollSprite, banner: bannerSprite, crow, gate: runeGate };
 
 export function contactContent(contact) {
   const url = safeUrl(contact.url);
   return {
     kind: 'contact',
+    kicker: '',
+    header: { label: 'Contato', value: '', aria: 'Contato' },
     title: contact.name,
-    rating: { text: 'Contato', label: 'Contato' },
-    rows: [
-      { label: 'Canal', value: contact.name },
-      { label: 'Endereço', value: contact.handle, hot: true },
-    ],
     description: `Fale comigo por ${contact.name}.`,
+    meta: contact.handle ?? '',
+    tags: [],
     prompt: url ? 'Abrir contato?' : '',
     buttons: url ? [button(contact.cta, url, 'primary')] : [],
-    emblem: { sprite: CONTACT_SPRITES[contact.kind] ?? null, frame: 0 },
   };
 }
 
@@ -99,48 +85,49 @@ export function contactContent(contact) {
  * @param {{status:'loading'|'ready'|'error', message?:string, remaining:number, total?:number, url?:string}} info
  */
 export function moreContent({ status, message, remaining, total, url = REPOS_URL }) {
-  const rows = [];
+  const totalHeader = { label: 'Repositórios', value: String(total), aria: `${total} repositórios` };
   let description;
-  let rating = { text: '...', label: 'Carregando' };
+  let meta = '';
+  let header = { label: 'Repositórios', value: '...', aria: 'Carregando' };
   if (status === 'ready' && remaining > 0) {
     description =
       'Mais projetos repousam no GitHub. Cada repositório público, com código e demos, na minha página.';
-    rating = { text: `+${remaining}`, label: remainingLabel(remaining) };
-    if (Number.isFinite(total)) rows.push({ label: 'Total de repositórios', value: String(total), hot: true });
-    rows.push({ label: 'No grimório', value: String(remaining), hot: !Number.isFinite(total) });
+    header = Number.isFinite(total)
+      ? totalHeader
+      : { label: 'Restantes', value: `+${remaining}`, aria: remainingLabel(remaining) };
+    meta = remainingLabel(remaining);
   } else if (status === 'ready') {
     description =
       'Todos os meus projetos públicos já estão à mostra. O resto da história está no GitHub.';
-    rating = { text: '0', label: 'Nenhum projeto restante' };
-    if (Number.isFinite(total)) rows.push({ label: 'Total de repositórios', value: String(total), hot: true });
+    header = Number.isFinite(total)
+      ? totalHeader
+      : { label: 'Restantes', value: '0', aria: 'Nenhum projeto restante' };
   } else if (status === 'loading') {
     description = 'Carregando projetos...';
   } else {
     description = `${message || GENERIC_ERROR} O GitHub continua a um clique de distância.`;
-    rating = { text: '!', label: 'Erro ao carregar' };
+    header = { label: 'Repositórios', value: '!', aria: 'Erro ao carregar' };
   }
   const href = safeUrl(url);
   return {
     kind: 'more',
+    kicker: '',
+    header,
     title: 'Mais projetos',
-    rating,
-    rows,
     description,
+    meta,
+    tags: [],
     prompt: href ? 'Ver todos os projetos?' : '',
     buttons: href ? [button('Ver todos no GitHub', href, 'primary')] : [],
-    emblem: { sprite: grimoire, frame: 0 },
   };
 }
 
 export function repoContent(repo) {
   const stars = repo.stars ?? 0;
-  const rows = [];
-  if (repo.language) rows.push({ label: 'Linguagem', value: repo.language });
-  rows.push({ label: 'Estrelas', value: `★ ${stars}`, hot: true });
   const pushed = validDate(repo.pushedAt);
-  if (pushed) rows.push({ label: 'Atualizado', value: dateFmt.format(pushed) });
-  if (repo.fork) rows.push({ label: 'Fork', value: 'Sim' });
-  if (repo.topics?.length) rows.push({ label: 'Tópicos', tags: [...repo.topics] });
+  const meta = [repo.fork ? 'Fork' : '', pushed ? `Atualizado em ${dateFmt.format(pushed)}` : '']
+    .filter(Boolean)
+    .join(' · ');
 
   const code = safeUrl(repo.url);
   const demo = safeUrl(repo.homepage);
@@ -153,41 +140,31 @@ export function repoContent(repo) {
   }
   return {
     kind: 'repo',
+    kicker: repo.language || '',
+    header: {
+      label: 'Estrelas',
+      value: String(stars),
+      aria: `${stars} ${stars === 1 ? 'estrela' : 'estrelas'}`,
+    },
     title: repo.name,
-    rating: { text: `★ ${stars}`, label: `${stars} ${stars === 1 ? 'estrela' : 'estrelas'}` },
-    rows,
     description: repo.description || 'Sem descrição',
+    meta,
+    tags: repo.topics?.length ? [...repo.topics] : [],
     prompt: demo ? 'Visitar projeto?' : code ? 'Ver o código?' : '',
     buttons,
-    emblem: { sprite: heroTomb, frame: demo ? 1 : 0 },
   };
 }
 
-/** Dicas da barra de ajuda: teclado (desktop) e toque. A ação principal é o botão `primary`. */
+/** Dicas da linha de confirmação: teclado (desktop) e toque. A ação principal é o botão `primary`. */
 export function helpHints(content) {
   const primary = content.buttons?.find((b) => b.variant === 'primary');
   return {
-    keys: primary ? `Enter: ${primary.label} · Esc: Fechar` : 'Esc: Fechar',
-    touch: primary ? `Toque para ${primary.label.toLowerCase()}` : 'Toque fora para fechar',
+    keys: primary ? 'Enter : Confirmar' : 'Esc : Fechar',
+    touch: primary ? 'Toque para confirmar' : 'Toque fora para fechar',
   };
 }
 
 /* ---------- DOM ---------- */
-
-/** Desenha o ícone do brasão (sprite do jogo) num canvas 32x32, centralizado e sem suavização. */
-function drawEmblem(canvas, emblem) {
-  const ctx = canvas.getContext?.('2d');
-  const sprite = emblem?.sprite;
-  if (!ctx || !sprite) return;
-  ctx.imageSmoothingEnabled = false;
-  const box = 30;
-  let k = Math.min(box / sprite.width, box / sprite.height);
-  k = k >= 2 ? 2 : k >= 1 ? 1 : k;
-  const w = Math.round(sprite.width * k);
-  const h = Math.round(sprite.height * k);
-  const src = getSpriteCanvas(sprite, emblem.frame ?? 0, 1, false);
-  ctx.drawImage(src, 0, 0, sprite.width, sprite.height, Math.floor((32 - w) / 2), Math.floor((32 - h) / 2), w, h);
-}
 
 function actionLink(spec) {
   const a = el('a', `btn btn-${spec.variant}`);
@@ -201,8 +178,9 @@ function actionLink(spec) {
 }
 
 /**
- * Monta o DOM da janela (pedra gasta, brasão, tabela, botões com ponteiras de metal). É o mesmo código
- * usado pelo jogo e pela página de preview da arte. `content` vem dos construtores `*Content`.
+ * Monta o DOM da janela: caixa de mensagem em pedra gasta com três faixas (cabeçalho, mensagem, confirmação)
+ * separadas por réguas gravadas. É o mesmo código usado pelo jogo e pela página de preview da arte.
+ * `content` vem dos construtores `*Content`.
  * @returns {{dialog: HTMLElement, closeBtn: HTMLButtonElement}}
  */
 export function renderPanel(content, id = 'panel') {
@@ -212,78 +190,48 @@ export function renderPanel(content, id = 'panel') {
   dialog.setAttribute('aria-labelledby', `${id}-title`);
   dialog.tabIndex = -1;
 
-  for (const corner of ['tl', 'tr', 'bl', 'br']) {
-    const bracket = el('span', `panel-bracket panel-bracket-${corner}`);
-    bracket.setAttribute('aria-hidden', 'true');
-    dialog.append(bracket);
-  }
-
-  const emblem = el('div', 'panel-emblem');
-  emblem.setAttribute('aria-hidden', 'true');
-  const inner = el('div', 'panel-emblem-inner');
-  const canvas = el('canvas', 'panel-emblem-canvas');
-  canvas.width = 32;
-  canvas.height = 32;
-  inner.append(canvas);
-  emblem.append(inner);
-  dialog.append(emblem);
-  drawEmblem(canvas, content.emblem);
-
   const head = el('header', 'panel-head');
-  const h2 = el('h2', 'panel-title', content.title);
-  h2.id = `${id}-title`;
-  const rating = el('p', 'panel-rating', content.rating?.text ?? '');
-  if (content.rating?.label) rating.setAttribute('aria-label', content.rating.label);
+  head.append(el('p', 'panel-kicker', content.kicker ?? ''));
+  const pair = el('p', 'panel-pair');
+  if (content.header?.aria) pair.setAttribute('aria-label', content.header.aria);
+  pair.append(el('span', 'panel-pair-label', content.header?.label ?? ''));
+  if (content.header?.value) pair.append(el('span', 'panel-pair-value', content.header.value));
   const closeBtn = el('button', 'panel-close', '✕');
   closeBtn.type = 'button';
   closeBtn.setAttribute('aria-label', 'Fechar');
-  head.append(h2, rating, closeBtn);
-
-  const rule = el('div', 'panel-rule');
-  rule.setAttribute('aria-hidden', 'true');
+  head.append(pair, closeBtn);
 
   const body = el('div', 'panel-body');
-  if (content.rows?.length) {
-    const dl = el('dl', 'panel-stats');
-    for (const row of content.rows) {
-      const line = el('div', row.hot ? 'panel-row is-hot' : 'panel-row');
-      const dd = el('dd', 'panel-value');
-      if (row.tags) {
-        const ul = el('ul', 'panel-tags');
-        for (const tag of row.tags) ul.append(el('li', 'tag', tag));
-        dd.append(ul);
-      } else {
-        dd.textContent = row.value;
-      }
-      line.append(el('dt', 'panel-label', row.label), dd);
-      dl.append(line);
-    }
-    body.append(dl);
-  }
+  const h2 = el('h2', 'panel-title', content.title);
+  h2.id = `${id}-title`;
+  body.append(h2);
   if (content.description) body.append(el('p', 'panel-desc', content.description));
+  if (content.meta) body.append(el('p', 'panel-meta', content.meta));
+  if (content.tags?.length) {
+    const ul = el('ul', 'panel-tags');
+    for (const tag of content.tags) ul.append(el('li', 'panel-tag', tag));
+    body.append(ul);
+  }
 
-  dialog.append(head, rule, body);
-
-  if (content.prompt) dialog.append(el('p', 'panel-prompt', content.prompt));
-
-  const foot = el('footer', 'panel-actions');
+  const foot = el('footer', 'panel-foot');
+  const hints = helpHints(content);
+  const prompt = el('p', 'panel-prompt');
+  if (content.prompt) prompt.append(el('span', 'prompt-q', content.prompt));
+  prompt.append(el('span', 'prompt-keys', hints.keys), el('span', 'prompt-touch', hints.touch));
+  const actions = el('div', 'panel-actions');
   const buttons = content.buttons ?? [];
-  for (const spec of buttons) foot.append(actionLink(spec));
+  for (const spec of buttons) actions.append(actionLink(spec));
   if (buttons.length === 0) {
     const dismiss = el('button', 'btn btn-secondary');
     dismiss.type = 'button';
     dismiss.dataset.close = '';
     dismiss.append(el('span', 'btn-cap btn-cap-l'), el('span', 'btn-label', 'Fechar'), el('span', 'btn-cap btn-cap-r'));
-    foot.append(dismiss);
+    actions.append(dismiss);
   }
-  if (buttons.length === 1) foot.classList.add('is-single');
-  dialog.append(foot);
+  if (buttons.length <= 1) actions.classList.add('is-single');
+  foot.append(prompt, actions);
 
-  const hints = helpHints(content);
-  const help = el('div', 'panel-help');
-  help.append(el('span', 'help-keys', hints.keys), el('span', 'help-touch', hints.touch));
-  dialog.append(help);
-
+  dialog.append(head, body, foot);
   return { dialog, closeBtn };
 }
 

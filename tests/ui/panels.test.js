@@ -21,16 +21,16 @@ const repo = {
   homepage: 'https://example.com',
 };
 
-const labels = (c) => c.rows.map((r) => r.label);
 const buttonLabels = (c) => c.buttons.map((b) => b.label);
 
 describe('repoContent', () => {
-  it('monta cabeçalho, linhas e dois botões (Ver código + Acessar)', () => {
+  it('monta par do cabeçalho, mensagem e dois botões (Ver código + Acessar)', () => {
     const c = repoContent(repo);
     expect(c.title).toBe('BeShuffle');
-    expect(c.rating).toEqual({ text: '★ 3', label: '3 estrelas' });
-    expect(labels(c)).toEqual(['Linguagem', 'Estrelas', 'Atualizado', 'Tópicos']);
-    expect(c.rows.at(-1).tags).toEqual(['react', 'spotify']);
+    expect(c.header).toEqual({ label: 'Estrelas', value: '3', aria: '3 estrelas' });
+    expect(c.kicker).toBe('TypeScript');
+    expect(c.meta).toMatch(/^Atualizado em /);
+    expect(c.tags).toEqual(['react', 'spotify']);
     expect(buttonLabels(c)).toEqual(['Ver código', 'Acessar']);
     expect(c.buttons.map((b) => b.variant)).toEqual(['secondary', 'primary']);
     expect(c.prompt).toBe('Visitar projeto?');
@@ -45,7 +45,9 @@ describe('repoContent', () => {
 
   it('inclui Fork quando for fork e omite campos vazios', () => {
     const c = repoContent({ ...repo, fork: true, language: null, topics: [], pushedAt: null });
-    expect(labels(c)).toEqual(['Estrelas', 'Fork']);
+    expect(c.kicker).toBe('');
+    expect(c.tags).toEqual([]);
+    expect(c.meta).toBe('Fork');
   });
 
   it('descarta URLs inseguras', () => {
@@ -58,23 +60,23 @@ describe('repoContent', () => {
   });
 
   it('usa singular para 1 estrela', () => {
-    expect(repoContent({ ...repo, stars: 1 }).rating.label).toBe('1 estrela');
+    expect(repoContent({ ...repo, stars: 1 }).header.aria).toBe('1 estrela');
   });
 });
 
 describe('relicContent / aboutContent', () => {
-  it('relíquia: linhas próprias, sem botões e com emblema da relíquia', () => {
+  it('relíquia: cabeçalho Stack, nome como mensagem e sem botões', () => {
     const stack = profile.stacks.find((s) => s.id === 'aws');
     const c = relicContent(stack);
-    expect(c.rating.text).toBe('Stack');
-    expect(labels(c)).toEqual(['Tipo', 'Tecnologia']);
+    expect(c.header.label).toBe('Stack');
+    expect(c.title).toBe(stack.name);
     expect(c.buttons).toEqual([]);
-    expect(c.emblem.sprite).toBeTruthy();
   });
 
   it('sobre mim: ofício e descrição', () => {
     const c = aboutContent(profile);
-    expect(c.rows[0]).toEqual({ label: 'Ofício', value: profile.title });
+    expect(c.title).toBe(profile.name);
+    expect(c.meta).toBe(profile.title);
     expect(c.description).toBe(profile.summary);
   });
 });
@@ -83,7 +85,7 @@ describe('contactContent', () => {
   it('um único botão primário com o CTA do contato', () => {
     const email = profile.contacts.find((x) => x.id === 'email');
     const c = contactContent(email);
-    expect(c.rating.text).toBe('Contato');
+    expect(c.header.label).toBe('Contato');
     expect(buttonLabels(c)).toEqual(['Enviar email']);
     expect(c.buttons[0].external).toBe(false);
     expect(c.buttons[0].url.startsWith('mailto:')).toBe(true);
@@ -94,23 +96,18 @@ describe('contactContent', () => {
     expect(contactContent(li).buttons[0].external).toBe(true);
     expect(contactContent({ ...li, url: 'javascript:alert(1)' }).buttons).toEqual([]);
   });
-
-  it('todos os tipos de contato têm emblema', () => {
-    for (const contact of profile.contacts) expect(contactContent(contact).emblem.sprite).toBeTruthy();
-  });
 });
 
 describe('moreContent (grimório)', () => {
   it('mostra total de repositórios e o botão para o GitHub', () => {
     const c = moreContent({ status: 'ready', remaining: 17, total: 23 });
-    expect(c.rating.text).toBe('+17');
-    expect(labels(c)).toEqual(['Total de repositórios', 'No grimório']);
-    expect(c.rows[0].value).toBe('23');
+    expect(c.header).toMatchObject({ label: 'Repositórios', value: '23' });
+    expect(c.meta).toMatch(/17/);
     expect(buttonLabels(c)).toEqual(['Ver todos no GitHub']);
   });
 
   it('sem total mantém só a contagem restante', () => {
-    expect(labels(moreContent({ status: 'ready', remaining: 2 }))).toEqual(['No grimório']);
+    expect(moreContent({ status: 'ready', remaining: 2 }).header).toMatchObject({ label: 'Restantes', value: '+2' });
   });
 
   it('erro e carregamento não quebram e URL insegura some', () => {
@@ -121,15 +118,15 @@ describe('moreContent (grimório)', () => {
 });
 
 describe('helpHints', () => {
-  it('usa o rótulo da ação principal', () => {
+  it('indica confirmar quando há ação principal', () => {
     expect(helpHints(repoContent(repo))).toEqual({
-      keys: 'Enter: Acessar · Esc: Fechar',
-      touch: 'Toque para acessar',
+      keys: 'Enter : Confirmar',
+      touch: 'Toque para confirmar',
     });
   });
 
   it('sem ação principal só oferece fechar', () => {
     const h = helpHints(relicContent(profile.stacks[0]));
-    expect(h.keys).toBe('Esc: Fechar');
+    expect(h.keys).toBe('Esc : Fechar');
   });
 });
