@@ -183,7 +183,7 @@ const blit = (ctx, sprite, anim, t, x, y, scale, flip) =>
   const p = document.createElement('p');
   p.className = 'note';
   p.textContent =
-    'Painel de informações do jogo (repositório, relíquia e porta selada), gerado por renderPanel() e panel.css: moldura de pedra e ferro com rebites, placa gravada, runas e botão de brasa.';
+    'Painel de informações do jogo (repositório, relíquia, contato e grimório), gerado por renderPanel() e panel.css: pedra gasta, brasão redondo com o ícone do sprite, cabeçalho com valor à direita, tabela, faixa de descrição, botões de aço e de brasa com ponteiras de metal e barra de ajuda.';
   app.append(p);
   const row = document.createElement('div');
   row.className = 'row panel-demo';
@@ -201,7 +201,7 @@ const blit = (ctx, sprite, anim, t, x, y, scale, flip) =>
       homepage: 'https://example.com',
     }),
     relicContent(profile.stacks.find((s) => s.id === 'aws')),
-    moreContent({ status: 'ready', remaining: 17 }),
+    moreContent({ status: 'ready', remaining: 17, total: 23 }),
   ];
   samples.forEach((content, i) => {
     const wrap = document.createElement('div');

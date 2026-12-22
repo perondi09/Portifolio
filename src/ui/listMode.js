@@ -66,7 +66,7 @@ export function createListMode(root, profile, { onClose } = {}) {
           li.append(el('p', 'list-meta', `Tópicos: ${repo.topics.join(', ')}`));
         const row = el('p', 'list-links');
         const code = externalLink('Ver código', repo.url);
-        const demo = externalLink('Ver demo', repo.homepage);
+        const demo = externalLink('Acessar', repo.homepage);
         if (code) row.append(code);
         if (demo) row.append(demo);
         li.append(row);
