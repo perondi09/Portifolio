@@ -1,0 +1,340 @@
+import '../src/styles/palette.css';
+import '../src/styles/panel.css';
+import {
+  knight,
+  campfire,
+  torch,
+  runeGate,
+  pedestalSprite,
+  crow,
+  crowFlying,
+  scrollSprite,
+  gravestoneSprite,
+  bannerSprite,
+  skull,
+  relicList,
+  doorWall,
+  doorWallFrontLeft,
+  doorWallFrontRight,
+  heroTomb,
+  soulWisp,
+  grimoire,
+} from '../src/art/sprites/index.js';
+import { portrait, portraitSmall } from '../src/art/sprites/portrait.js';
+import { renderPanel, relicContent, repoContent, moreContent, contactContent } from '../src/ui/panels.js';
+import { profile } from '../src/data/profile.js';
+import { PALETTE, PALETTE_NAMES } from '../src/art/palette.js';
+import { panelSprites } from '../src/art/ui/panel.js';
+import { getSpriteCanvas, animFrame } from '../src/art/render.js';
+import {
+  createRuinasScene,
+  createCatacumbasScene,
+  createTorreScene,
+  SCENE_W,
+  SCENE_H,
+} from '../src/art/scenes/index.js';
+
+const app = document.getElementById('app');
+const animated = []; // { ctx, w, h, draw(ctx, t) }
+
+function section(title, note) {
+  const h = document.createElement('h2');
+  h.textContent = title;
+  app.append(h);
+  if (note) {
+    const p = document.createElement('p');
+    p.className = 'note';
+    p.textContent = note;
+    app.append(p);
+  }
+  const row = document.createElement('div');
+  row.className = 'row';
+  app.append(row);
+  return row;
+}
+
+function makeCanvas(w, h, scale) {
+  const canvas = document.createElement('canvas');
+  canvas.width = w * scale;
+  canvas.height = h * scale;
+  const ctx = canvas.getContext('2d');
+  ctx.imageSmoothingEnabled = false;
+  return { canvas, ctx };
+}
+
+function cell(row, label, w, h, scale, draw) {
+  const c = document.createElement('div');
+  c.className = 'cell';
+  const { canvas, ctx } = makeCanvas(w, h, scale);
+  const small = document.createElement('small');
+  small.textContent = label;
+  c.append(canvas, small);
+  row.append(c);
+  animated.push({ ctx, w: w * scale, h: h * scale, draw });
+}
+
+const blit = (ctx, sprite, anim, t, x, y, scale, flip) =>
+  ctx.drawImage(getSpriteCanvas(sprite, animFrame(sprite, anim, t), scale, flip), x, y);
+
+/* ---- Cavaleiro ---- */
+{
+  const row = section(
+    'Cavaleiro',
+    'Protagonista 32x40. Idle (4 frames), caminhada (6), interagir (2). Direita e esquerda (flip).',
+  );
+  for (const name of Object.keys(knight.animations)) {
+    const n = knight.animations[name].frames.length;
+    for (const flip of [false, true]) {
+      cell(row, `${name} - ${n} frames ${flip ? '(esq)' : '(dir)'}`, 32, 40, 4, (ctx, t) =>
+        blit(ctx, knight, name, t, 0, 0, 4, flip),
+      );
+    }
+  }
+}
+
+/* ---- Retrato ---- */
+{
+  const row = section(
+    'Retrato',
+    'Retrato frontal do cavaleiro: 32x32 e 16x16 (favicon), um frame cada.',
+  );
+  const S = 8;
+  cell(row, 'retrato 32x32', 32, 32, S, (ctx) =>
+    ctx.drawImage(getSpriteCanvas(portrait, 0, S, false), 0, 0),
+  );
+  cell(row, 'retrato pequeno 16x16', 16, 16, S, (ctx) =>
+    ctx.drawImage(getSpriteCanvas(portraitSmall, 0, S, false), 0, 0),
+  );
+}
+
+/* ---- Props ---- */
+{
+  const row = section(
+    'Props',
+    'Fogueira, tocha, portal rúnico (usado só no contato WhatsApp; dormente e ativo), corvo, carta, lápide, estandarte.',
+  );
+  const S = 4;
+  cell(row, 'ponto de descanso (4f)', 24, 28, S, (ctx, t) =>
+    blit(ctx, campfire, 'burn', t, 0, 0, S, false),
+  );
+  cell(row, 'tocha de parede (3f)', 16, 34, S, (ctx, t) =>
+    blit(ctx, torch, 'burn', t, 0, 0, S, false),
+  );
+  cell(row, 'portal rúnico: dormente', 30, 38, S, (ctx, t) =>
+    blit(ctx, runeGate, 'dormant', t, 0, 0, S, false),
+  );
+  cell(row, 'portal rúnico: ativo', 30, 38, S, (ctx, t) =>
+    blit(ctx, runeGate, 'active', t, 0, 0, S, false),
+  );
+  cell(row, 'corvo parado (2f)', 18, 15, S, (ctx, t) => blit(ctx, crow, 'idle', t, 0, 0, S, false));
+  cell(row, 'corvo em voo (2f)', 14, 10, S, (ctx, t) =>
+    blit(ctx, crowFlying, 'fly', t, 0, 0, S, false),
+  );
+  cell(row, 'carta (2f)', 16, 12, S, (ctx, t) =>
+    blit(ctx, scrollSprite, 'glow', t, 0, 0, S, false),
+  );
+  cell(row, 'lápide (nome)', 24, 30, S, (ctx, t) =>
+    blit(ctx, gravestoneSprite, 'still', t, 0, 0, S, false),
+  );
+  cell(row, 'estandarte (2f)', 22, 38, S, (ctx, t) =>
+    blit(ctx, bannerSprite, 'wave', t, 0, 0, S, false),
+  );
+  cell(row, 'caveira', 8, 8, S, (ctx, t) => blit(ctx, skull, 'still', t, 0, 0, S, false));
+  cell(row, 'pedestal', 36, 14, S, (ctx, t) =>
+    blit(ctx, pedestalSprite, 'still', t, 0, 0, S, false),
+  );
+}
+
+/* ---- Portas, túmulos e grimório ---- */
+{
+  const row = section(
+    'Portas',
+    'Uma única porta aberta por emenda, num muro do chão ao topo da tela que esconde a junção das zonas. O cavaleiro a atravessa andando: a frente do muro passa por cima dele, que só aparece pelo vão da porta.',
+  );
+  cell(row, 'porta na parede (aberta)', 72, 180, 3, (ctx) =>
+    ctx.drawImage(getSpriteCanvas(doorWall, 0, 3, false), 0, 0),
+  );
+  cell(row, 'frente do muro: viga esquerda', 72, 180, 3, (ctx) =>
+    ctx.drawImage(getSpriteCanvas(doorWallFrontLeft, 0, 3, false), 0, 0),
+  );
+  cell(row, 'frente do muro: viga direita', 72, 180, 3, (ctx) =>
+    ctx.drawImage(getSpriteCanvas(doorWallFrontRight, 0, 3, false), 0, 0),
+  );
+}
+
+{
+  const row = section(
+    'Túmulos de herói e grimório',
+    'Cada projeto em destaque é um túmulo num nicho; com demo publicada, velas acesas e um fogo-fátuo. O grimório ("Mais projetos") tem páginas que pulsam.',
+  );
+  const S = 4;
+  cell(row, 'túmulo: velas apagadas', 44, 52, S, (ctx) =>
+    ctx.drawImage(getSpriteCanvas(heroTomb, 0, S, false), 0, 0),
+  );
+  cell(row, 'túmulo: com demo (velas acesas)', 44, 52, S, (ctx, t) =>
+    ctx.drawImage(getSpriteCanvas(heroTomb, 1 + (Math.floor(t * 5) % 2), S, false), 0, 0),
+  );
+  cell(row, 'fogo-fátuo (2f)', 7, 12, S, (ctx, t) =>
+    blit(ctx, soulWisp, 'drift', t, 0, 0, S, false),
+  );
+  cell(row, 'grimório (2f)', 34, 44, S, (ctx, t) => blit(ctx, grimoire, 'glow', t, 0, 0, S, false));
+}
+
+/* ---- Janela (painel temático, o mesmo código do jogo) ---- */
+{
+  const h = document.createElement('h2');
+  h.textContent = 'Janela';
+  app.append(h);
+  const p = document.createElement('p');
+  p.className = 'note';
+  p.textContent =
+    'Janela do jogo (repositório, relíquia, contato e grimório), gerada por renderPanel() e panel.css. A moldura de pedra com musgo, rachadura e rebites, o tile escuro, as réguas gravadas, as placas dos botões (secundária e brasa) e a vela do canto são pixel art (src/art/ui/panel.js) aplicada por border-image em escala inteira, no mesmo tamanho de pixel do jogo.';
+  app.append(p);
+  const row = document.createElement('div');
+  row.className = 'row panel-demo';
+  app.append(row);
+  const samples = [
+    repoContent({
+      name: 'BeShuffle',
+      description: 'Embaralhe suas playlists com um clique.',
+      language: 'TypeScript',
+      stars: 3,
+      fork: false,
+      topics: ['react', 'spotify', 'playlist'],
+      pushedAt: '2026-01-30T12:00:00Z',
+      url: 'https://github.com/perondi09/BeShuffle',
+      homepage: 'https://example.com',
+    }),
+    relicContent(profile.stacks.find((s) => s.id === 'aws')),
+    contactContent(profile.contacts[0]),
+    moreContent({ status: 'ready', remaining: 17, total: 23 }),
+  ];
+  samples.forEach((content, i) => {
+    const wrap = document.createElement('div');
+    wrap.className = 'panel-stage';
+    const { dialog } = renderPanel(content, `demo-${i}`);
+    dialog.removeAttribute('aria-modal'); // exibição estática: não é um diálogo aberto
+    dialog.removeAttribute('role');
+    wrap.append(dialog);
+    row.append(wrap);
+  });
+}
+
+/* ---- Peças da janela (9-slice) ---- */
+{
+  const row = section(
+    'Peças da janela',
+    'Moldura 9-slice 44x44 (canto 10, borda repetida), tile de pedra 16x16, botões 24x16 (repouso e foco), fechar, réguas, vela (2 quadros) e gema dos tópicos.',
+  );
+  const S = 4;
+  for (const sprite of panelSprites) {
+    for (let f = 0; f < sprite.frames.length; f++) {
+      cell(row, `${sprite.label.replace('Janela: ', '')}${sprite.frames.length > 1 ? ` (${f + 1})` : ''}`, sprite.width, sprite.height, S, (ctx) =>
+        ctx.drawImage(getSpriteCanvas(sprite, f, S, false), 0, 0),
+      );
+    }
+  }
+}
+
+/* ---- Relíquias ---- */
+{
+  const row = section(
+    'Relíquias da stack',
+    'Seis relíquias 32x32 sobre pedestais, com frame de brilho.',
+  );
+  const S = 4;
+  for (const relic of relicList) {
+    cell(row, relic.label, 36, 48, S, (ctx, t) => {
+      blit(ctx, pedestalSprite, 'still', t, 0, 34 * S, S, false);
+      const bob = Math.round(Math.sin(t * 2.5) * 1) * S;
+      ctx.drawImage(getSpriteCanvas(relic, Math.floor(t * 2) % 2, S, false), 2 * S, 2 * S + bob);
+    });
+  }
+}
+
+/* ---- Cenas ---- */
+{
+  const avail = Math.max(320, app.clientWidth);
+  const SC = Math.max(1, Math.min(4, Math.floor(avail / SCENE_W))); // escala inteira
+  const scenes = [createRuinasScene(), createCatacumbasScene(), createTorreScene()];
+  const notes = {
+    ruinas:
+      'Arcos góticos em ruínas, castelo distante, lua, névoa e o ponto de descanso (fogueira).',
+    catacumbas: 'Cofres subterrâneos, pilares, nichos com caveiras e tochas com luz tremeluzente.',
+    torre: 'Torre alta num penhasco, corvos em voo, nuvens correndo, chuva e relâmpagos.',
+  };
+
+  const hd = document.createElement('h2');
+  hd.textContent = `Cavaleiro no Santuário das relíquias (escala ${SC}x)`;
+  app.append(hd);
+  const pn = document.createElement('p');
+  pn.className = 'note';
+  pn.textContent =
+    'Caminhada em loop sobre a cena (a): fundo, cavaleiro, depois névoa e vinheta em primeiro plano.';
+  app.append(pn);
+  {
+    const scene = scenes[0];
+    const { canvas, ctx } = makeCanvas(SCENE_W, SCENE_H, 1);
+    canvas.style.width = `${SCENE_W * SC}px`;
+    canvas.style.height = `${SCENE_H * SC}px`;
+    app.append(canvas);
+    animated.push({
+      ctx,
+      w: SCENE_W,
+      h: SCENE_H,
+      draw: (c, t) => {
+        scene.paintBackground(c, t);
+        const x = ((t * 34) % (SCENE_W + 64)) - 32;
+        const f = animFrame(knight, 'walk', t);
+        c.drawImage(getSpriteCanvas(knight, f, 1, false), Math.round(x), scene.groundY - 39);
+        scene.paintForeground(c, t);
+      },
+    });
+  }
+
+  for (const scene of scenes) {
+    const h2 = document.createElement('h2');
+    h2.textContent = `Cena: ${scene.name} (escala ${SC}x)`;
+    app.append(h2);
+    const p = document.createElement('p');
+    p.className = 'note';
+    p.textContent = notes[scene.id];
+    app.append(p);
+    const { canvas, ctx } = makeCanvas(SCENE_W, SCENE_H, 1);
+    canvas.style.width = `${SCENE_W * SC}px`;
+    canvas.style.height = `${SCENE_H * SC}px`;
+    app.append(canvas);
+    animated.push({
+      ctx,
+      w: SCENE_W,
+      h: SCENE_H,
+      draw: (c, t) => scene.paint(c, SCENE_W, SCENE_H, t),
+    });
+  }
+}
+
+/* ---- Paleta ---- */
+{
+  const h = document.createElement('h2');
+  h.textContent = `Paleta (${Object.keys(PALETTE).length} cores)`;
+  app.append(h);
+  const wrap = document.createElement('div');
+  wrap.className = 'swatches';
+  for (const [ch, hex] of Object.entries(PALETTE)) {
+    const d = document.createElement('div');
+    d.className = 'sw';
+    d.innerHTML = `<i style="background:${hex}"></i><b>${ch}</b> ${hex}<br>${PALETTE_NAMES[ch] ?? ''}`;
+    wrap.append(d);
+  }
+  app.append(wrap);
+}
+
+function loop(ms) {
+  const t = ms / 1000;
+  for (const a of animated) {
+    a.ctx.clearRect(0, 0, a.w, a.h);
+    a.draw(a.ctx, t);
+  }
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);

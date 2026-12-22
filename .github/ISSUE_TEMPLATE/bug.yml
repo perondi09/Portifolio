@@ -1,0 +1,31 @@
+name: Bug
+description: Algo não funciona como deveria
+title: 'fix: '
+labels: ['bug']
+body:
+  - type: textarea
+    id: descricao
+    attributes:
+      label: O que aconteceu?
+      description: Descreva o problema e o que você esperava ver.
+    validations:
+      required: true
+  - type: textarea
+    id: passos
+    attributes:
+      label: Como reproduzir
+      placeholder: |
+        1. Abra o jogo
+        2. Ande até ...
+        3. Pressione E
+    validations:
+      required: true
+  - type: input
+    id: ambiente
+    attributes:
+      label: Navegador e dispositivo
+      placeholder: Chrome 130, Android 14
+  - type: textarea
+    id: extras
+    attributes:
+      label: Capturas de tela ou logs do console

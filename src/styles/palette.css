@@ -1,0 +1,40 @@
+/* Paleta 8-bit: espelha src/art/palette.js (fonte única das cores do jogo, da interface e do preview) */
+:root {
+  /* contorno e noites */
+  --k: #0d0b12;
+  --d: #1b1826;
+  --n: #2c2745;
+  --s: #453e6b;
+
+  /* azuis-acinzentados frios */
+  --b: #3d4a6b;
+  --u: #6a7ba0;
+  --l: #9fb0cc;
+
+  /* pedra e ferro */
+  --a: #3b3b44;
+  --h: #6c6c76;
+  --g: #a6a6ae;
+
+  /* osso */
+  --w: #d8d0b8;
+  --x: #f2ecd6;
+
+  /* ferrugem e brasa */
+  --r: #7a3a22;
+  --t: #b0622f;
+  --o: #e0782a;
+  --y: #f7b83c;
+  --f: #ffe9a0;
+
+  /* musgo */
+  --m: #2d4a2b;
+  --e: #5c8a3a;
+
+  /* acentos das relíquias */
+  --v: #8bb04a;
+  --p: #5b3a8a;
+  --q: #9a6fd0;
+  --c: #35c4d8;
+  --i: #1f6fd1;
+}

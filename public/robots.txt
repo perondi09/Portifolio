@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://perondi09.github.io/Portifolio/sitemap.xml
