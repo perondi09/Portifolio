@@ -1,52 +1,38 @@
 import {
   knight,
   runeGate,
+  heroTomb,
+  soulWisp,
+  grimoire,
   pedestalSprite,
   crow,
   scrollSprite,
   gravestoneSprite,
   bannerSprite,
+  doorWall,
   relics,
 } from '../art/sprites/index.js';
 import { PALETTE } from '../art/palette.js';
-import { animFrame, createLayerCache, getSpriteCanvas } from '../art/render.js';
+import { animFrame, getSpriteCanvas } from '../art/render.js';
 import {
   createRuinasScene,
   createCatacumbasScene,
   createTorreScene,
+  createExitTransition,
   SCENE_H,
 } from '../art/scenes/index.js';
-import { bayer, screenVignette } from '../art/scenes/common.js';
+import { screenVignette } from '../art/scenes/common.js';
 import { computeViewport } from '../engine/viewport.js';
-import { GROUND_Y, SEAM_W, TILE_W } from '../engine/world.js';
+import { TILE_W } from '../engine/world.js';
 import { layerOrigin, parallaxFactors, stripTiles } from '../engine/parallax.js';
-import { labelSizes } from '../engine/labels.js';
-import { promptText, truncate } from '../engine/interactions.js';
+import { TEXT_MARGIN, labelSizes, textWidthNative, wrapText } from '../engine/labels.js';
+import { promptText } from '../engine/interactions.js';
 import { GRAVESTONE_X } from './interactables.js';
+import { statusMessage } from './repoStatus.js';
+import { FLOOR, PLATE_ALPHA, labelText, promptAlpha, topOf } from './spacing.js';
 
 const FONT = '"Press Start 2P", monospace';
-const FLOOR = GROUND_Y + 1; // linha logo abaixo dos pés
 const PEDESTAL_H = pedestalSprite.height;
-
-/** Altura (px nativos acima do chão) do topo visual de cada tipo de objeto, para posicionar rótulos. */
-function topOf(it) {
-  switch (it.kind) {
-    case 'gravestone':
-      return FLOOR - gravestoneSprite.height;
-    case 'relic':
-      return FLOOR - PEDESTAL_H - 32 - 2;
-    case 'gate':
-      return FLOOR - runeGate.height;
-    case 'banner':
-      return FLOOR - bannerSprite.height;
-    case 'scroll':
-      return FLOOR - PEDESTAL_H - scrollSprite.height;
-    case 'crow':
-      return FLOOR - PEDESTAL_H - crow.height;
-    default:
-      return FLOOR - 30;
-  }
-}
 
 function blit(ctx, sprite, frame, x, y, flip = false) {
   ctx.drawImage(getSpriteCanvas(sprite, frame, 1, flip), Math.round(x), Math.round(y));
@@ -70,6 +56,24 @@ function sparkles(ctx, cx, top, t) {
   }
 }
 
+/** Runa de bifurcação (fork): pequeno "Y" ciano com contorno, sobre o portal, na paleta da arte. */
+const FORK_RUNE = ['x.x', 'x.x', 'xxx', '.x.', '.x.'];
+function forkRune(ctx, cx, top) {
+  const x0 = Math.round(cx) - 1;
+  const y0 = Math.round(top) - FORK_RUNE.length - 2;
+  const each = (fn) => {
+    for (let j = 0; j < FORK_RUNE.length; j++)
+      for (let i = 0; i < 3; i++) if (FORK_RUNE[j][i] !== '.') fn(x0 + i, y0 + j);
+  };
+  ctx.fillStyle = PALETTE.k;
+  each((x, y) => {
+    ctx.fillRect(x - 1, y, 3, 1);
+    ctx.fillRect(x, y - 1, 1, 3);
+  });
+  ctx.fillStyle = PALETTE.c;
+  each((x, y) => ctx.fillRect(x, y, 1, 1));
+}
+
 function drawInteractable(ctx, it, near, t) {
   const x = it.x;
   const top = topOf(it);
@@ -87,6 +91,23 @@ function drawInteractable(ctx, it, near, t) {
       if (near) sparkles(ctx, x, top, t);
       break;
     }
+    case 'tomb': {
+      // túmulo: velas acesas e um fogo-fátuo quando o projeto tem demo publicada; senão, velas apagadas
+      const lit = Boolean(it.payload?.repo?.homepage);
+      const frame = lit ? 1 + (Math.floor(t * 5 + x) % 2) : 0;
+      blit(ctx, heroTomb, frame, x - heroTomb.width / 2, top);
+      if (lit) {
+        const bob = Math.round(Math.sin(t * 1.6 + x) * 2);
+        blit(ctx, soulWisp, Math.floor(t * 3 + x) % 2, x + 8, top - 14 + bob);
+      }
+      if (it.payload?.repo?.fork) forkRune(ctx, x - 9, top + 14);
+      if (near) sparkles(ctx, x, top, t);
+      break;
+    }
+    case 'grimoire':
+      blit(ctx, grimoire, Math.floor(t * 1.5) % 2, x - grimoire.width / 2, top);
+      if (near) sparkles(ctx, x, top, t);
+      break;
     case 'gate':
       blit(ctx, runeGate, near ? 1 : 0, x - runeGate.width / 2, top);
       break;
@@ -115,22 +136,6 @@ function drawInteractable(ctx, it, near, t) {
   }
 }
 
-/** Névoa de transição entre zonas (dithering, opaca no centro). */
-function makeSeamLayer() {
-  return createLayerCache(SEAM_W, SCENE_H, (ctx) => {
-    for (let x = 0; x < SEAM_W; x++) {
-      const tri = 1 - Math.abs(x + 0.5 - SEAM_W / 2) / (SEAM_W / 2);
-      const level = Math.min(1, tri * 1.3);
-      for (let y = 0; y < SCENE_H; y++) {
-        const b = bayer(x, y);
-        if (b >= level) continue;
-        ctx.fillStyle = level > 0.7 ? PALETTE.d : b < level * 0.55 ? PALETTE.d : PALETTE.n;
-        ctx.fillRect(x, y, 1, 1);
-      }
-    }
-  });
-}
-
 /**
  * Desenha o mundo num canvas único: mundo nativo (180px de altura) num backbuffer,
  * ampliado em escala inteira, e textos com a fonte pixel na resolução da tela.
@@ -145,7 +150,7 @@ export function createRenderer(canvas) {
     catacumbas: createCatacumbasScene(),
     torre: createTorreScene(),
   };
-  const seam = makeSeamLayer();
+  const exit = createExitTransition();
   let vp = computeViewport(canvas.clientWidth || 1, canvas.clientHeight || 1, 1);
   // vinheta única em espaço de tela (a camada 'front' repete em tiles no mundo e não a contém)
   let vignette = screenVignette(vp.viewW);
@@ -161,7 +166,7 @@ export function createRenderer(canvas) {
     return vp;
   }
 
-  function text(str, wx, wy, camX, size, color, align = 'center', alpha = 1) {
+  function text(str, wx, wy, camX, size, color, align = 'center', alpha = 1, plate = false) {
     const sx = Math.round((wx - camX) * vp.scale);
     const sy = Math.round(vp.offsetY + wy * vp.scale);
     ctx.save();
@@ -169,8 +174,17 @@ export function createRenderer(canvas) {
     ctx.font = `${size}px ${FONT}`;
     ctx.textAlign = align;
     ctx.textBaseline = 'alphabetic';
-    ctx.fillStyle = PALETTE.k;
     const o = Math.max(1, Math.round(size / 8));
+    if (plate) {
+      // placa escura atrás do texto: legível mesmo sobre nichos e caveiras
+      const w = ctx.measureText(str).width;
+      const left = align === 'center' ? sx - w / 2 : sx;
+      ctx.globalAlpha = PLATE_ALPHA;
+      ctx.fillStyle = PALETTE.k;
+      ctx.fillRect(Math.round(left - o), Math.round(sy - size - o), Math.round(w + o * 2), size + o * 2 + o);
+      ctx.globalAlpha = alpha;
+    }
+    ctx.fillStyle = PALETTE.k;
     ctx.fillText(str, sx + o, sy + o);
     ctx.fillStyle = color;
     ctx.fillText(str, sx, sy);
@@ -231,16 +245,26 @@ export function createRenderer(canvas) {
 
     for (const layer of ['far', 'mid', 'near']) paintLayer(bctx, s, layer, camX, factors[layer], tScene);
 
+    const exitSeam = s.layout.seams[1] - camX;
+    const exitVisible = exitSeam + exit.width > 0 && exitSeam - exit.seamX < vp.viewW;
+
     bctx.save();
     bctx.translate(-camX, 0);
+    // portas entre as zonas (quadro 0 fechada, 1 entreaberta, 2 aberta)
+    for (const d of s.doors) {
+      if (d.x + doorWall.width / 2 < camX || d.x - doorWall.width / 2 > camX + vp.viewW) continue;
+      blit(bctx, doorWall, 0, d.x - doorWall.width / 2, 0);
+    }
     for (const it of s.interactables) {
       if (it.x + 40 < camX || it.x - 40 > camX + vp.viewW) continue;
       drawInteractable(bctx, it, it === s.near, s.t);
     }
     bctx.restore();
 
-    // cavaleiro
+    // cavaleiro (some e reaparece nas portas)
     const k = s.knight;
+    bctx.save();
+    bctx.globalAlpha = s.knightAlpha ?? 1;
     const frame = animFrame(knight, k.anim, k.animTime);
     blit(
       bctx,
@@ -250,12 +274,18 @@ export function createRenderer(canvas) {
       FLOOR - knight.height,
       k.facing < 0,
     );
+    bctx.restore();
 
     paintLayer(bctx, s, 'front', camX, factors.front, tScene);
+    // pedras e capim do descampado, à frente do cavaleiro
+    if (exitVisible) exit.paintGround(bctx, exitSeam);
     vignette.blit(bctx, 0, 0);
-    for (const sx of s.layout.seams) {
-      const x = sx - SEAM_W / 2 - camX;
-      if (x + SEAM_W > 0 && x < vp.viewW) seam.blit(bctx, x, 0);
+    if (s.fade > 0) {
+      bctx.save();
+      bctx.globalAlpha = s.fade;
+      bctx.fillStyle = PALETTE.k;
+      bctx.fillRect(0, 0, back.width, back.height);
+      bctx.restore();
     }
 
     // ampliação em escala inteira + letterbox
@@ -291,22 +321,27 @@ export function createRenderer(canvas) {
       PALETTE.y,
     );
 
-    if (s.repoCount === 0) {
+    if (s.featuredCount === 0 && (s.reposStatus !== 'ready' || s.repoCount === 0)) {
       const cat = s.layout.zones[1];
-      const msg =
-        {
-          loading: 'Carregando projetos...',
-          error: 'Não foi possível carregar os projetos',
-        }[s.reposStatus] ?? 'Nenhum projeto encontrado';
-      text(msg, cat.x + cat.width / 2, 90, camX, small, PALETTE.l);
+      // mensagem em linhas que cabem na tela, centrada na zona sem sair da janela visível
+      const perChar = small / vp.scale;
+      const lines = wrapText(
+        statusMessage(s.reposStatus, s.reposMessage),
+        Math.floor((vp.viewW - TEXT_MARGIN * 2) / perChar),
+      );
+      const half = textWidthNative('x'.repeat(Math.max(...lines.map((l) => l.length))), small, vp.scale) / 2;
+      const cx = Math.min(
+        Math.max(cat.x + cat.width / 2, camX + TEXT_MARGIN + half),
+        camX + vp.viewW - TEXT_MARGIN - half,
+      );
+      lines.forEach((line, i) => text(line, cx, 90 + i * (small * 1.6) / vp.scale, camX, small, PALETTE.l));
     }
 
     if (s.near && !s.panelOpen) {
       const it = s.near;
       const top = topOf(it);
-      const blink = 0.65 + 0.35 * Math.sin(s.t * 6);
-      text(truncate(it.label, 26), it.x, top - 14, camX, small, PALETTE.x);
-      text(promptText(s.touch), it.x, top - 5, camX, small, PALETTE.y, 'center', blink);
+        text(labelText(it, small, vp.scale, s.layout.gateStep), it.x, top - 14, camX, small, PALETTE.x, 'center', 1, true);
+      text(promptText(s.touch), it.x, top - 5, camX, small, PALETTE.y, 'center', promptAlpha(s.t), true);
     }
   }
 

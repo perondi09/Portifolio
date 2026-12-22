@@ -33,7 +33,7 @@ describe('nearestInteractable', () => {
 
 describe('helpers de texto e URL', () => {
   it('promptText por dispositivo', () => {
-    expect(promptText(false)).toBe('E — interagir');
+    expect(promptText(false)).toBe('E: abrir');
     expect(promptText(true)).toBe('Toque ✋');
   });
   it('truncate', () => {
@@ -93,7 +93,7 @@ describe('buildInteractables / normalizeRepos', () => {
     const by = (kind) => list.filter((i) => i.kind === kind);
     expect(by('gravestone')).toHaveLength(1);
     expect(by('relic')).toHaveLength(6);
-    expect(list.filter((i) => i.zone === 'catacumbas')).toHaveLength(repos.length);
+    expect(list.filter((i) => i.zone === 'catacumbas')).toHaveLength(repos.length + 1); // + a porta selada
     expect(list.filter((i) => i.zone === 'torre')).toHaveLength(4);
     for (const it of list) {
       const z = layout.zones.find((zz) => zz.id === it.zone);

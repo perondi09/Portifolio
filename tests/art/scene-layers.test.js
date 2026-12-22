@@ -25,9 +25,10 @@ const GOLDEN = {
   'ruinas@0': 876660682,
   'ruinas@1.5': 2516617686,
   'ruinas@3.3': 1927241515,
-  'catacumbas@0': 1326816459,
-  'catacumbas@1.5': 4046597822,
-  'catacumbas@3.3': 126946034,
+  // catacumbas: névoa do chão mais rala (densidade 0.34 -> 0.2); antes: 1326816459 / 4046597822 / 126946034
+  'catacumbas@0': 1521845463,
+  'catacumbas@1.5': 147178430,
+  'catacumbas@3.3': 3996659649,
   'torre@0': 2365726447,
   'torre@1.5': 1568709517,
   'torre@3.3': 3375738332,

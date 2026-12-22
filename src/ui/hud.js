@@ -38,6 +38,10 @@ export function createHud(root, { input, onToggleList }) {
   banner.setAttribute('role', 'status');
   banner.setAttribute('aria-live', 'polite');
 
+  const notice = el('p', 'hud-notice');
+  notice.setAttribute('role', 'status');
+  notice.hidden = true;
+
   const hint = el('p', 'hint', '← → / A D para andar · E para interagir');
   const listBtn = el('button', 'btn-list', 'Modo lista');
   listBtn.type = 'button';
@@ -68,7 +72,7 @@ export function createHud(root, { input, onToggleList }) {
   pad.append(left, right);
   touch.append(pad, act);
 
-  root.append(banner, hint, listBtn, touch);
+  root.append(banner, notice, hint, listBtn, touch);
 
   let bannerTimer = 0;
   let hintTimer = 0;
@@ -85,6 +89,11 @@ export function createHud(root, { input, onToggleList }) {
       banner.classList.add('is-visible');
       clearTimeout(bannerTimer);
       bannerTimer = setTimeout(() => banner.classList.remove('is-visible'), 2800);
+    },
+    /** Aviso pequeno e não bloqueante (ex.: dados em cache). `null` limpa. */
+    setNotice(text) {
+      notice.textContent = text ?? '';
+      notice.hidden = !text;
     },
     /** Esmaece a dica depois do primeiro movimento. */
     dismissHint() {

@@ -87,6 +87,12 @@ export const profile = Object.freeze({
     },
   ]),
 
+  /**
+   * Projetos em destaque: viram portões no jogo, nesta ordem (nome igual ao do GitHub, sem diferenciar
+   * maiúsculas). Os demais ficam atrás da grimório "Mais projetos" e no modo lista.
+   */
+  featuredRepos: Object.freeze(['BeShuffle', 'Portifolio']),
+
   zones: Object.freeze({
     ruinas: 'Ruínas do Início',
     catacumbas: 'Catacumbas dos Projetos',
