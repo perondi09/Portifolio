@@ -1,4 +1,5 @@
 import { TILE_W, RELIC_X, CONTACT_X } from '../engine/world.js';
+import { safeWebUrl } from '../engine/interactions.js';
 import { Gravestone, Grimoire, Relic, Tomb, contactClass } from './entities/index.js';
 
 /**
@@ -89,6 +90,9 @@ export function normalizeRepos(list) {
         topics: Array.isArray(r.topics) ? r.topics.filter((t) => typeof t === 'string') : [],
       };
       for (const key of STRING_FIELDS) out[key] = typeof r[key] === 'string' ? r[key] : '';
+      // links de repositório só podem ser http(s): vale também para o modo lista
+      out.url = safeWebUrl(out.url) ?? '';
+      out.homepage = safeWebUrl(out.homepage) ?? '';
       return out;
     });
 }

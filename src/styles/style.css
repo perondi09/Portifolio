@@ -421,3 +421,19 @@ body {
     height: 56px;
   }
 }
+
+/* Conteúdo exibido pelo <noscript> (sem JavaScript); estilos aqui porque a CSP proíbe style inline. */
+.noscript-profile {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  padding: 24px;
+  overflow: auto;
+  font-family: sans-serif;
+  color: #d8d0b8;
+  background: #1b1826;
+}
+
+.noscript-profile a {
+  color: #35c4d8;
+}
