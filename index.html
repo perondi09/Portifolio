@@ -1,121 +1,75 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <!--CSP-->
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta
+      name="description"
+      content="Portfólio interativo de Guilherme Perondi, Engenheiro de Software: Node.js, TypeScript, React, C#, .NET e AWS."
+    />
+    <meta name="author" content="Guilherme Perondi" />
+    <meta name="theme-color" content="#0d0b12" />
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Portfólio interativo de Guilherme Perondi - Engenheiro de Software">
-    <meta name="author" content="Guilherme Perondi">
+    <link rel="canonical" href="https://perondi09.github.io/Portifolio/" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
 
-    <title>Perondi DEV - Portfólio Interativo</title>
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Guilherme Perondi — Portfólio" />
+    <meta property="og:title" content="Guilherme Perondi — Portfólio" />
+    <meta property="og:description" content="Portfólio interativo em pixel art: explore o mundo do Guilherme Perondi, Engenheiro de Software, e conheça seus projetos e tecnologias." />
+    <meta property="og:url" content="https://perondi09.github.io/Portifolio/" />
+    <meta property="og:image" content="https://perondi09.github.io/Portifolio/og-image.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Cavaleiro em pixel art ao lado de uma fogueira nas ruínas, com o nome Guilherme Perondi" />
+    <meta property="og:locale" content="pt_BR" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Guilherme Perondi — Portfólio" />
+    <meta name="twitter:description" content="Portfólio interativo em pixel art: explore o mundo do Guilherme Perondi, Engenheiro de Software, e conheça seus projetos e tecnologias." />
+    <meta name="twitter:image" content="https://perondi09.github.io/Portifolio/og-image.png" />
 
-    <!-- Fontes -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Person",
+      "name": "Guilherme Perondi",
+      "jobTitle": "Engenheiro de Software",
+      "url": "https://perondi09.github.io/Portifolio/",
+      "sameAs": [
+        "https://www.linkedin.com/in/guilherme-perondi/",
+        "https://github.com/perondi09"
+      ]
+    }
+    </script>
 
-    <!-- Estilos -->
-    <link rel="stylesheet" href="./src/css/style.css">
-</head>
+    <title>Guilherme Perondi — Portfólio</title>
+  </head>
 
-<body>
-    <!-- Mundo horizontal: contém personagem e cenários -->
-    <div id="game-world" class="game-world">
-
-        <!-- Personagem principal do portfólio -->
-        <div id="character" class="character">
-            <img src="./src/img/peronsagem.gif" alt="Personagem animado - navegue entre seções">
-        </div>
-
-        <!-- ========== CENÁRIO 1: APRESENTAÇÃO ========== -->
-        <section id="scene-1" class="scene scene-intro">
-            <div class="scene-content">
-                <h1 class="title-main">Guilherme Perondi</h1>
-                <h2 class="title-sub">Engenheiro de Software</h2>
-
-                <!-- Stack de tecnologias principais -->
-                <div class="tech-stack">                   
-                    <img src="./src/img/csharplogo.png" alt="C#" title="C#">
-                    <img src="./src/img/dotnetlogo.png" alt=".NET" title=".NET">
-                     <img src="./src/img/logoangular.png" alt="Angular" title="Angular">
-                    <img src="./src/img/sqllogo.png" alt="SQL Server" title="SQL Server">
-                    <img src="./src/img/mongodblogo.png" alt="MongoDB" title="MongoDB">
-                    <img src="./src/img/dockerlogo.png" alt="Docker" title="Docker">
-                </div>
-
-                <p class="hint-text">Use as setas ⬅️ e ➡️ para navegar</p>
-            </div>
-        </section>
-
-        <!-- ========== CENÁRIO 2: PROJETOS ========== -->
-        <section id="scene-2" class="scene scene-projects">
-            <div class="scene-content scene-content-projects">
-                <h2 class="title-section">Meus Projetos</h2>
-
-                <div class="carousel-wrapper">
-                    <button id="btn-prev" class="carousel-btn carousel-btn-prev" aria-label="Projeto anterior">
-                        &lt;
-                    </button>
-
-                    <div class="carousel-viewport">
-                        <div id="projects-strip" class="carousel-strip">
-                            <p class="loading-text">Carregando projetos...</p>
-                        </div>
-                    </div>
-
-                    <button id="btn-next" class="carousel-btn carousel-btn-next" aria-label="Próximo projeto">
-                        &gt;
-                    </button>
-                </div>
-            </div>
-        </section>
-
-        <!-- ========== CENÁRIO 3: CONTATOS ========== -->
-        <section id="scene-3" class="scene scene-contact">
-            <div class="scene-content">
-                <h2 class="title-section">Contato</h2>
-
-                <nav class="contact-links">
-                    <a href="mailto:guilhermeperondi09@gmail.com" class="contact-link" title="Enviar email">
-                        <img src="./src/img/logoemail.png" alt="">
-                        <span>Email</span>
-                    </a>
-
-                    <a href="https://www.linkedin.com/in/guilherme-perondi/"
-                       target="_blank"
-                       rel="noopener noreferrer"
-                       class="contact-link"
-                       title="Abrir LinkedIn">
-                        <img src="./src/img/logolinkedin.png" alt="">
-                        <span>LinkedIn</span>
-                    </a>
-
-                    <a href="https://github.com/perondi09"
-                       target="_blank"
-                       rel="noopener noreferrer"
-                       class="contact-link"
-                       title="Abrir GitHub">
-                        <img src="./src/img/github-pixel.svg" alt="">
-                        <span>GitHub</span>
-                    </a>
-
-                    <a href="https://wa.link/wxjgpk"
-                       target="_blank"
-                       rel="noopener noreferrer"
-                       class="contact-link"
-                       title="Abrir WhatsApp">
-                        <img src="./src/img/logowpp.png" alt="">
-                        <span>WhatsApp</span>
-                    </a>
-                </nav>
-            </div>
-        </section>
+  <body>
+    <div id="game" class="game">
+      <canvas
+        id="stage"
+        tabindex="0"
+        role="img"
+        aria-label="Mundo interativo em pixel art: ande com as setas ou A e D e interaja com E. Use o botão Modo lista para a versão em texto."
+      ></canvas>
+      <div id="hud" class="hud"></div>
     </div>
 
-    <!-- Scripts: carregados em ordem de dependência -->
-    <script src="./src/js/Character.js"></script>
-    <script src="./src/js/Carousel.js"></script>
-    <script src="./src/js/Game.js"></script>
-</body>
+    <main id="list-mode" aria-label="Conteúdo do portfólio em texto"></main>
+    <div id="panel-root"></div>
 
+    <noscript>
+      <!--STATIC_PROFILE-->
+    </noscript>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
 </html>

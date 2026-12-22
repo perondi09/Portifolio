@@ -1,0 +1,4 @@
+# Keep LF everywhere so generated assets (public/, docs/pixel-art) are
+# byte-identical on every OS and tests don't depend on core.autocrlf.
+* text=auto eol=lf
+*.png binary
