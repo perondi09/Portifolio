@@ -10,7 +10,6 @@ import {
   gravestoneSprite,
   bannerSprite,
   doorWall,
-  doorWallFrontLeft,
   doorWallFrontRight,
   relics,
 } from '../art/sprites/index.js';
@@ -26,7 +25,7 @@ import {
 import { screenVignette } from '../art/scenes/common.js';
 import { computeViewport } from '../engine/viewport.js';
 import { TILE_W } from '../engine/world.js';
-import { doorsOverKnight, knightHeading, nextFarSides } from './doorOcclusion.js';
+import { doorsOverKnight } from './doorOcclusion.js';
 import { layerOrigin, parallaxFactors, stripTiles } from '../engine/parallax.js';
 import { TEXT_MARGIN, labelSizes, textWidthNative, wrapText } from '../engine/labels.js';
 import { promptText } from '../engine/interactions.js';
@@ -144,7 +143,6 @@ function drawInteractable(ctx, it, near, t) {
  * ampliado em escala inteira, e textos com a fonte pixel na resolução da tela.
  */
 export function createRenderer(canvas) {
-  let doorFar = []; // lado distante de cada porta, travado pela entrada (ver doorOcclusion.js)
   const ctx = canvas.getContext('2d');
   const back = document.createElement('canvas');
   const bctx = back.getContext('2d');
@@ -185,7 +183,12 @@ export function createRenderer(canvas) {
       const left = align === 'center' ? sx - w / 2 : sx;
       ctx.globalAlpha = PLATE_ALPHA;
       ctx.fillStyle = PALETTE.k;
-      ctx.fillRect(Math.round(left - o), Math.round(sy - size - o), Math.round(w + o * 2), size + o * 2 + o);
+      ctx.fillRect(
+        Math.round(left - o),
+        Math.round(sy - size - o),
+        Math.round(w + o * 2),
+        size + o * 2 + o,
+      );
       ctx.globalAlpha = alpha;
     }
     ctx.fillStyle = PALETTE.k;
@@ -247,7 +250,8 @@ export function createRenderer(canvas) {
     bctx.fillStyle = PALETTE.d;
     bctx.fillRect(0, 0, back.width, back.height);
 
-    for (const layer of ['far', 'mid', 'near']) paintLayer(bctx, s, layer, camX, factors[layer], tScene);
+    for (const layer of ['far', 'mid', 'near'])
+      paintLayer(bctx, s, layer, camX, factors[layer], tScene);
 
     const exitSeam = s.layout.seams[1] - camX;
     const exitVisible = exitSeam + exit.width > 0 && exitSeam - exit.seamX < vp.viewW;
@@ -270,12 +274,17 @@ export function createRenderer(canvas) {
     const frame = animFrame(knight, k.anim, k.animTime);
     bctx.save();
     bctx.translate(-camX, 0);
-    blit(bctx, knight, frame, Math.round(k.x) - knight.width / 2, FLOOR - knight.height, k.facing < 0);
-    // só a metade distante do muro (2ª viga + alvenaria além dela) passa por cima dele; a 1ª viga fica atrás
-    doorFar = nextFarSides(doorFar, k.x, knightHeading(k), s.doors);
-    for (const { index, side } of doorsOverKnight(k.x, s.doors, doorFar)) {
-      const part = side > 0 ? doorWallFrontRight : doorWallFrontLeft;
-      blit(bctx, part, 0, s.doors[index].x - part.width / 2, 0);
+    blit(
+      bctx,
+      knight,
+      frame,
+      Math.round(k.x) - knight.width / 2,
+      FLOOR - knight.height,
+      k.facing < 0,
+    );
+    // só a metade direita do muro (2ª viga + alvenaria além dela) passa por cima dele; a esquerda fica atrás
+    for (const i of doorsOverKnight(k.x, s.doors)) {
+      blit(bctx, doorWallFrontRight, 0, s.doors[i].x - doorWallFrontRight.width / 2, 0);
     }
     bctx.restore();
 
@@ -324,19 +333,42 @@ export function createRenderer(canvas) {
         statusMessage(s.reposStatus, s.reposMessage),
         Math.floor((vp.viewW - TEXT_MARGIN * 2) / perChar),
       );
-      const half = textWidthNative('x'.repeat(Math.max(...lines.map((l) => l.length))), small, vp.scale) / 2;
+      const half =
+        textWidthNative('x'.repeat(Math.max(...lines.map((l) => l.length))), small, vp.scale) / 2;
       const cx = Math.min(
         Math.max(cat.x + cat.width / 2, camX + TEXT_MARGIN + half),
         camX + vp.viewW - TEXT_MARGIN - half,
       );
-      lines.forEach((line, i) => text(line, cx, 90 + i * (small * 1.6) / vp.scale, camX, small, PALETTE.l));
+      lines.forEach((line, i) =>
+        text(line, cx, 90 + (i * (small * 1.6)) / vp.scale, camX, small, PALETTE.l),
+      );
     }
 
     if (s.near && !s.panelOpen) {
       const it = s.near;
       const top = topOf(it);
-        text(labelText(it, small, vp.scale, s.layout.gateStep), it.x, top - 14, camX, small, PALETTE.x, 'center', 1, true);
-      text(promptText(s.touch), it.x, top - 5, camX, small, PALETTE.y, 'center', promptAlpha(s.t), true);
+      text(
+        labelText(it, small, vp.scale, s.layout.gateStep),
+        it.x,
+        top - 14,
+        camX,
+        small,
+        PALETTE.x,
+        'center',
+        1,
+        true,
+      );
+      text(
+        promptText(s.touch),
+        it.x,
+        top - 5,
+        camX,
+        small,
+        PALETTE.y,
+        'center',
+        promptAlpha(s.t),
+        true,
+      );
     }
   }
 
