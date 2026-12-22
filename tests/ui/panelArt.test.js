@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { PALETTE } from '../../src/art/palette.js';
+import { kebab } from '../../src/ui/panelArt.js';
 import {
   BTN_H,
   BTN_SLICE_X,
@@ -99,4 +100,11 @@ describe('contraste do texto da janela (WCAG AA, 4,5:1)', () => {
       for (const b of bgs(bg)) expect(contrast(PALETTE[fg], PALETTE[b])).toBeGreaterThanOrEqual(4.5);
     });
   }
+});
+
+describe('nomes das variaveis CSS da arte', () => {
+  it('sao kebab-case (stylelint custom-property-pattern)', () => {
+    expect(kebab('btnStoneHover')).toBe('btn-stone-hover');
+    for (const key of Object.keys(PANEL_ART)) expect(`--art-${kebab(key)}`).toMatch(/^--art-[a-z0-9]+(-[a-z0-9]+)*$/);
+  });
 });

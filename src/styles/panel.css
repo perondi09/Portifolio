@@ -2,7 +2,7 @@
  * Janela de informação (repositório, relíquia, contato e grimório) e botões simples.
  * A moldura, o tile de pedra, os botões, as réguas e a vela são PIXEL ART de src/art/ui/panel.js, aplicados por
  * border-image / background com image-rendering: pixelated e escala inteira (--px). Sem gradientes nem desfoque.
- * Textos em "Press Start 2P" em múltiplos de 8px, cores da paleta (palette.css).
+ * Textos: família e escala tipográfica globais (--font, --fs-*, --lh-* em style.css), cores da paleta (palette.css).
  */
 
 /* ---------- botões ---------- */
@@ -18,7 +18,7 @@
     inset -3px -3px 0 rgb(0 0 0 / 40%);
   color: var(--x);
   font: inherit;
-  font-size: 10px;
+  font-size: var(--fs-sm);
   text-align: center;
   text-decoration: none;
   cursor: pointer;
@@ -57,8 +57,8 @@
     inset 2px 2px 0 var(--s),
     inset -2px -2px 0 var(--d);
   color: var(--l);
-  font-size: 8px;
-  line-height: 1.6;
+  font-size: var(--fs-xs);
+  line-height: var(--lh-ui);
 }
 
 .badge::before,
@@ -110,9 +110,6 @@
  */
 .panel {
   --px: 3px;
-  --fs-title: 24px;
-  --fs-body: 16px;
-  --fs-small: 8px;
 
   position: relative;
   display: flex;
@@ -178,8 +175,7 @@
   min-width: 0;
   overflow: hidden;
   color: var(--g);
-  font-size: var(--fs-small);
-  letter-spacing: 1px;
+  font-size: var(--fs-xs);
   text-overflow: ellipsis;
   text-transform: uppercase;
   white-space: nowrap;
@@ -190,8 +186,7 @@
   flex: none;
   gap: calc(var(--px) * 6);
   color: var(--w);
-  font-size: var(--fs-small);
-  letter-spacing: 1px;
+  font-size: var(--fs-xs);
   white-space: nowrap;
 }
 
@@ -212,7 +207,7 @@
 
 .panel-close:hover,
 .panel-close:focus-visible {
-  background-image: var(--art-closeFocus);
+  background-image: var(--art-close-focus);
 }
 
 .panel-close:focus-visible {
@@ -233,7 +228,7 @@
   flex: none;
   width: calc(var(--px) * 11);
   height: 100%;
-  background: var(--art-ruleCap) 0 0 / 100% 100% no-repeat;
+  background: var(--art-rule-cap) 0 0 / 100% 100% no-repeat;
 }
 
 .rule-cap-r {
@@ -243,7 +238,7 @@
 .rule-line {
   flex: 1;
   height: 100%;
-  background: var(--art-ruleMid) 0 0 / calc(var(--px) * 8) 100% repeat-x;
+  background: var(--art-rule-mid) 0 0 / calc(var(--px) * 8) 100% repeat-x;
 }
 
 /* faixa da mensagem */
@@ -260,24 +255,24 @@
 
 .panel-title {
   color: var(--x);
-  font-size: var(--fs-title);
-  line-height: 1.4;
+  font-size: var(--fs-lg);
+  line-height: var(--lh-tight);
   overflow-wrap: anywhere;
   text-shadow: 1px 1px 0 var(--k);
 }
 
 .panel-desc {
+  max-width: var(--measure);
   color: var(--w);
-  font-size: var(--fs-body);
-  line-height: 1.5;
+  font-size: var(--fs-sm);
+  line-height: var(--lh-body);
   overflow-wrap: anywhere;
 }
 
 .panel-meta {
   color: var(--g);
-  font-size: var(--fs-small);
-  letter-spacing: 1px;
-  line-height: 2;
+  font-size: var(--fs-xs);
+  line-height: var(--lh-body);
   overflow-wrap: anywhere;
 }
 
@@ -292,9 +287,8 @@
   gap: calc(var(--px) * 2);
   align-items: center;
   color: var(--g);
-  font-size: var(--fs-small);
-  letter-spacing: 1px;
-  line-height: 2;
+  font-size: var(--fs-xs);
+  line-height: var(--lh-body);
 }
 
 .panel-tag::before {
@@ -320,14 +314,13 @@
   align-items: center;
   justify-content: center;
   color: var(--w);
-  font-size: var(--fs-small);
-  letter-spacing: 1px;
-  line-height: 2;
+  font-size: var(--fs-xs);
+  line-height: var(--lh-body);
   text-align: center;
 }
 
 .panel-prompt .prompt-q {
-  font-size: var(--fs-body);
+  font-size: var(--fs-sm);
 }
 
 .prompt-keys,
@@ -370,29 +363,28 @@
   padding: 0;
   border: solid transparent;
   border-width: calc(var(--px) * 5) calc(var(--px) * 8);
-  border-image: var(--art-btnStone) 5 8 fill / calc(var(--px) * 5) calc(var(--px) * 8) / 0 stretch;
+  border-image: var(--art-btn-stone) 5 8 fill / calc(var(--px) * 5) calc(var(--px) * 8) / 0 stretch;
   background: none;
   box-shadow: none;
   color: var(--x);
-  font-size: var(--fs-small);
-  letter-spacing: 1px;
-  line-height: 1.6;
+  font-size: var(--fs-sm);
+  line-height: var(--lh-ui);
   text-align: center;
 }
 
 .panel .btn-primary {
-  border-image-source: var(--art-btnEmber);
+  border-image-source: var(--art-btn-ember);
   color: var(--k);
 }
 
 .panel .btn-secondary:hover,
 .panel .btn-secondary:focus-visible {
-  border-image-source: var(--art-btnStoneHover);
+  border-image-source: var(--art-btn-stone-hover);
 }
 
 .panel .btn-primary:hover,
 .panel .btn-primary:focus-visible {
-  border-image-source: var(--art-btnEmberHover);
+  border-image-source: var(--art-btn-ember-hover);
 }
 
 .panel .btn:hover {
@@ -438,8 +430,6 @@
 
   .panel {
     --px: 2px;
-    --fs-title: 16px;
-    --fs-body: 12px;
 
     width: 100%;
     max-height: calc(100dvh - 44px);
