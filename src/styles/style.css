@@ -1,7 +1,7 @@
 /* Layout do jogo; as cores vêm de palette.css e a janela/botões de panel.css */
 :root {
   --pixel: 4px;
-  --font: "Press Start 2P", ui-monospace, monospace;
+  --font: 'Press Start 2P', ui-monospace, monospace;
 
   color-scheme: dark;
 }
@@ -268,4 +268,36 @@ body {
 
 .hud-notice[hidden] {
   display: none;
+}
+
+/* ---------- telas pequenas / celular ---------- */
+
+/* Dica no toque: acima dos botões, na faixa abaixo do mundo (nunca em cima do cavaleiro). */
+.is-touch .hint {
+  bottom: calc(max(14px, env(safe-area-inset-bottom)) + 68px + 14px);
+  font-size: clamp(9px, 2.6vw, 12px);
+}
+
+/* Celular deitado: pouca altura. Banner menor e dica no céu, ambos longe das placas e do cavaleiro. */
+@media (height <= 500px) {
+  .zone-banner {
+    top: 46px;
+    padding: 6px 12px;
+    border-width: 3px;
+    font-size: 10px;
+  }
+
+  .hint,
+  .is-touch .hint {
+    top: max(8px, env(safe-area-inset-top));
+    bottom: auto;
+    max-width: calc(100% - 240px);
+    padding: 6px 10px;
+    font-size: 9px;
+  }
+
+  .touch-btn {
+    width: 56px;
+    height: 56px;
+  }
 }

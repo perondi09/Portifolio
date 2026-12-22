@@ -14,12 +14,13 @@ import {
   skull,
   relicList,
   doorWall,
+  doorWallFront,
   heroTomb,
   soulWisp,
   grimoire,
 } from '../src/art/sprites/index.js';
 import { portrait, portraitSmall } from '../src/art/sprites/portrait.js';
-import { renderPanel, relicContent, repoContent, moreContent } from '../src/ui/panels.js';
+import { renderPanel, relicContent, repoContent, moreContent, contactContent } from '../src/ui/panels.js';
 import { profile } from '../src/data/profile.js';
 import { PALETTE, PALETTE_NAMES } from '../src/art/palette.js';
 import { getSpriteCanvas, animFrame } from '../src/art/render.js';
@@ -146,10 +147,13 @@ const blit = (ctx, sprite, anim, t, x, y, scale, flip) =>
 {
   const row = section(
     'Portas',
-    'Uma única porta aberta por emenda, num muro do chão ao topo da tela que esconde a junção das zonas: o cavaleiro entra na sala, escurece, e sai pela mesma porta do outro lado.',
+    'Uma única porta aberta por emenda, num muro do chão ao topo da tela que esconde a junção das zonas. O cavaleiro a atravessa andando: a frente do muro passa por cima dele, que só aparece pelo vão da porta.',
   );
   cell(row, 'porta na parede (aberta)', 72, 180, 3, (ctx) =>
     ctx.drawImage(getSpriteCanvas(doorWall, 0, 3, false), 0, 0),
+  );
+  cell(row, 'frente do muro (sobre o cavaleiro)', 72, 180, 3, (ctx) =>
+    ctx.drawImage(getSpriteCanvas(doorWallFront, 0, 3, false), 0, 0),
   );
 }
 
@@ -179,7 +183,7 @@ const blit = (ctx, sprite, anim, t, x, y, scale, flip) =>
   const p = document.createElement('p');
   p.className = 'note';
   p.textContent =
-    'Painel de informações do jogo (repositório, relíquia e porta selada), gerado por renderPanel() e panel.css: moldura de pedra e ferro com rebites, placa gravada, runas e botão de brasa.';
+    'Caixa de mensagem do jogo (repositório, relíquia, contato e grimório), gerada por renderPanel() e panel.css: pedra gasta de bordas irregulares, três faixas separadas por réguas gravadas (cabeçalho com par à direita, mensagem, confirmação) e botões chapados com ponteiras de metal.';
   app.append(p);
   const row = document.createElement('div');
   row.className = 'row panel-demo';
@@ -197,7 +201,8 @@ const blit = (ctx, sprite, anim, t, x, y, scale, flip) =>
       homepage: 'https://example.com',
     }),
     relicContent(profile.stacks.find((s) => s.id === 'aws')),
-    moreContent({ status: 'ready', remaining: 17 }),
+    contactContent(profile.contacts[0]),
+    moreContent({ status: 'ready', remaining: 17, total: 23 }),
   ];
   samples.forEach((content, i) => {
     const wrap = document.createElement('div');

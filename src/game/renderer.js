@@ -10,6 +10,8 @@ import {
   gravestoneSprite,
   bannerSprite,
   doorWall,
+  doorWallFrontLeft,
+  doorWallFrontRight,
   relics,
 } from '../art/sprites/index.js';
 import { PALETTE } from '../art/palette.js';
@@ -24,6 +26,7 @@ import {
 import { screenVignette } from '../art/scenes/common.js';
 import { computeViewport } from '../engine/viewport.js';
 import { TILE_W } from '../engine/world.js';
+import { doorsOverKnight, nextFarSides } from './doorOcclusion.js';
 import { layerOrigin, parallaxFactors, stripTiles } from '../engine/parallax.js';
 import { TEXT_MARGIN, labelSizes, textWidthNative, wrapText } from '../engine/labels.js';
 import { promptText } from '../engine/interactions.js';
@@ -141,6 +144,7 @@ function drawInteractable(ctx, it, near, t) {
  * ampliado em escala inteira, e textos com a fonte pixel na resolução da tela.
  */
 export function createRenderer(canvas) {
+  let doorFar = []; // lado distante de cada porta, travado pela entrada (ver doorOcclusion.js)
   const ctx = canvas.getContext('2d');
   const back = document.createElement('canvas');
   const bctx = back.getContext('2d');
@@ -250,7 +254,7 @@ export function createRenderer(canvas) {
 
     bctx.save();
     bctx.translate(-camX, 0);
-    // portas entre as zonas (quadro 0 fechada, 1 entreaberta, 2 aberta)
+    // muros com porta entre as zonas (atrás do cavaleiro; a frente do muro é desenhada depois dele)
     for (const d of s.doors) {
       if (d.x + doorWall.width / 2 < camX || d.x - doorWall.width / 2 > camX + vp.viewW) continue;
       blit(bctx, doorWall, 0, d.x - doorWall.width / 2, 0);
@@ -261,33 +265,24 @@ export function createRenderer(canvas) {
     }
     bctx.restore();
 
-    // cavaleiro (some e reaparece nas portas)
+    // cavaleiro
     const k = s.knight;
-    bctx.save();
-    bctx.globalAlpha = s.knightAlpha ?? 1;
     const frame = animFrame(knight, k.anim, k.animTime);
-    blit(
-      bctx,
-      knight,
-      frame,
-      Math.round(k.x) - camX - knight.width / 2,
-      FLOOR - knight.height,
-      k.facing < 0,
-    );
+    bctx.save();
+    bctx.translate(-camX, 0);
+    blit(bctx, knight, frame, Math.round(k.x) - knight.width / 2, FLOOR - knight.height, k.facing < 0);
+    // só a metade distante do muro (2ª viga + alvenaria além dela) passa por cima dele; a 1ª viga fica atrás
+    doorFar = nextFarSides(doorFar, k.x, k.facing, s.doors);
+    for (const { index, side } of doorsOverKnight(k.x, s.doors, doorFar)) {
+      const part = side > 0 ? doorWallFrontRight : doorWallFrontLeft;
+      blit(bctx, part, 0, s.doors[index].x - part.width / 2, 0);
+    }
     bctx.restore();
 
     paintLayer(bctx, s, 'front', camX, factors.front, tScene);
     // pedras e capim do descampado, à frente do cavaleiro
     if (exitVisible) exit.paintGround(bctx, exitSeam);
     vignette.blit(bctx, 0, 0);
-    if (s.fade > 0) {
-      bctx.save();
-      bctx.globalAlpha = s.fade;
-      bctx.fillStyle = PALETTE.k;
-      bctx.fillRect(0, 0, back.width, back.height);
-      bctx.restore();
-    }
-
     // ampliação em escala inteira + letterbox
     ctx.imageSmoothingEnabled = false;
     ctx.fillStyle = PALETTE.k;
@@ -308,7 +303,7 @@ export function createRenderer(canvas) {
   }
 
   function drawLabels(s, camX) {
-    const { big, small } = labelSizes(vp.scale);
+    const { big, small } = labelSizes(vp.scale, vp.dpr);
     const ruinas = s.layout.zones[0];
 
     text(s.profile.name, ruinas.x + GRAVESTONE_X, 60, camX, big, PALETTE.x);

@@ -11,149 +11,227 @@ function el(tag, className, text) {
   return node;
 }
 
-/** Botão-link externo. `url` já deve ter passado por safeUrl. */
-function linkButton(label, url, variant = 'primary') {
-  const a = el('a', `btn btn-${variant}`, label);
-  a.href = url;
-  if (!url.startsWith('mailto:')) {
-    a.target = '_blank';
-    a.rel = 'noopener noreferrer';
-  }
-  return a;
-}
-
 const dateFmt = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'medium' });
 
-/* ---------- construtores de conteúdo (DOM puro, sem innerHTML) ---------- */
+/* ---------- modelo do painel (dados puros, sem DOM: testável em Node) ----------
+ *
+ * Caixa de mensagem em três faixas (como a mensagem de pedra dos soulslikes):
+ * {
+ *   kind: 'repo' | 'relic' | 'contact' | 'more' | 'about',
+ *   kicker,                               // texto pequeno à esquerda da faixa superior (ex.: linguagem), ou ''
+ *   header: {label, value, aria},         // par à direita da faixa superior ("Estrelas  3")
+ *   title, description,                   // faixa da mensagem
+ *   meta,                                 // linha discreta sob a descrição, ou ''
+ *   tags: string[],                       // tópicos em texto simples
+ *   prompt,                               // pergunta da faixa inferior ("Visitar projeto?"), ou ''
+ *   buttons: [{label, url, variant: 'primary'|'secondary', external}],  // urls já passaram por safeUrl
+ * }
+ */
+
+function button(label, url, variant) {
+  return { label, url, variant, external: !url.startsWith('mailto:') };
+}
+
+function validDate(value) {
+  const d = value ? new Date(value) : null;
+  return d && !Number.isNaN(d.getTime()) ? d : null;
+}
 
 export function aboutContent(profile) {
   return {
+    kind: 'about',
+    kicker: '',
+    header: { label: 'Perfil', value: '', aria: 'Perfil' },
     title: profile.name,
-    subtitle: profile.title,
-    body: [el('p', 'panel-text', profile.summary)],
-    actions: [],
+    description: profile.summary,
+    meta: profile.title,
+    tags: [],
+    prompt: '',
+    buttons: [],
   };
 }
 
 export function relicContent(stack) {
   return {
+    kind: 'relic',
+    kicker: '',
+    header: { label: 'Stack', value: 'Relíquia', aria: 'Relíquia da stack' },
     title: stack.name,
-    subtitle: 'Relíquia da stack',
-    body: [el('p', 'panel-text', stack.description)],
-    actions: [],
+    description: stack.description,
+    meta: '',
+    tags: [],
+    prompt: '',
+    buttons: [],
   };
 }
 
 export function contactContent(contact) {
   const url = safeUrl(contact.url);
   return {
+    kind: 'contact',
+    kicker: '',
+    header: { label: 'Contato', value: '', aria: 'Contato' },
     title: contact.name,
-    subtitle: contact.handle,
-    body: [],
-    actions: url ? [linkButton(contact.cta, url)] : [],
+    description: `Fale comigo por ${contact.name}.`,
+    meta: contact.handle ?? '',
+    tags: [],
+    prompt: url ? 'Abrir contato?' : '',
+    buttons: url ? [button(contact.cta, url, 'primary')] : [],
   };
 }
 
 /**
- * Porta selada "Mais projetos": quantos projetos ficaram fora dos portões e a saída para o GitHub.
- * @param {{status:'loading'|'ready'|'error', message?:string, remaining:number, url?:string}} info
+ * Grimório "Mais projetos": quantos projetos ficaram fora dos túmulos e a saída para o GitHub.
+ * @param {{status:'loading'|'ready'|'error', message?:string, remaining:number, total?:number, url?:string}} info
  */
-export function moreContent({ status, message, remaining, url = REPOS_URL }) {
-  const body = [];
+export function moreContent({ status, message, remaining, total, url = REPOS_URL }) {
+  const totalHeader = { label: 'Repositórios', value: String(total), aria: `${total} repositórios` };
+  let description;
+  let meta = '';
+  let header = { label: 'Repositórios', value: '...', aria: 'Carregando' };
   if (status === 'ready' && remaining > 0) {
-    body.push(el('p', 'panel-text', 'Mais projetos repousam no GitHub.'));
-    const count = el('p', 'panel-count', remainingLabel(remaining));
-    body.push(count);
-    body.push(el('p', 'panel-note', 'Cada repositório público, com código e demos, na minha página.'));
+    description =
+      'Mais projetos repousam no GitHub. Cada repositório público, com código e demos, na minha página.';
+    header = Number.isFinite(total)
+      ? totalHeader
+      : { label: 'Restantes', value: `+${remaining}`, aria: remainingLabel(remaining) };
+    meta = remainingLabel(remaining);
   } else if (status === 'ready') {
-    body.push(el('p', 'panel-text', 'Todos os meus projetos públicos já estão à mostra. O resto da história está no GitHub.'));
+    description =
+      'Todos os meus projetos públicos já estão à mostra. O resto da história está no GitHub.';
+    header = Number.isFinite(total)
+      ? totalHeader
+      : { label: 'Restantes', value: '0', aria: 'Nenhum projeto restante' };
   } else if (status === 'loading') {
-    body.push(el('p', 'panel-text', 'Carregando projetos...'));
+    description = 'Carregando projetos...';
   } else {
-    body.push(el('p', 'panel-text', message || GENERIC_ERROR));
-    body.push(el('p', 'panel-note', 'O GitHub continua a um clique de distância.'));
+    description = `${message || GENERIC_ERROR} O GitHub continua a um clique de distância.`;
+    header = { label: 'Repositórios', value: '!', aria: 'Erro ao carregar' };
   }
   const href = safeUrl(url);
   return {
+    kind: 'more',
+    kicker: '',
+    header,
     title: 'Mais projetos',
-    subtitle: 'Cripta selada',
-    body,
-    actions: href ? [linkButton('Ver todos no GitHub', href)] : [],
+    description,
+    meta,
+    tags: [],
+    prompt: href ? 'Ver todos os projetos?' : '',
+    buttons: href ? [button('Ver todos no GitHub', href, 'primary')] : [],
   };
 }
 
 export function repoContent(repo) {
-  const body = [];
-  const meta = el('ul', 'panel-meta');
-  if (repo.fork) meta.append(el('li', 'badge badge-fork', 'Fork'));
-  if (repo.language) meta.append(el('li', 'badge', repo.language));
-  const stars = el('li', 'badge badge-stars', `★ ${repo.stars ?? 0}`);
-  stars.setAttribute('aria-label', `${repo.stars ?? 0} estrelas`);
-  meta.append(stars);
-  body.push(meta);
+  const stars = repo.stars ?? 0;
+  const pushed = validDate(repo.pushedAt);
+  const meta = [repo.fork ? 'Fork' : '', pushed ? `Atualizado em ${dateFmt.format(pushed)}` : '']
+    .filter(Boolean)
+    .join(' · ');
 
-  body.push(el('p', 'panel-text', repo.description || 'Sem descrição'));
-
-  if (repo.topics?.length) {
-    const tags = el('ul', 'panel-tags');
-    tags.setAttribute('aria-label', 'Tópicos');
-    for (const topic of repo.topics) tags.append(el('li', 'tag', topic));
-    body.push(tags);
-  }
-  const pushed = repo.pushedAt ? new Date(repo.pushedAt) : null;
-  if (pushed && !Number.isNaN(pushed.getTime())) {
-    body.push(el('p', 'panel-note', `Atualizado em ${dateFmt.format(pushed)}`));
-  }
-
-  const actions = [];
   const code = safeUrl(repo.url);
   const demo = safeUrl(repo.homepage);
-  if (code) actions.push(linkButton('Ver código', code));
-  if (demo) actions.push(linkButton('Ver demo', demo, 'secondary'));
-  return { title: repo.name, subtitle: 'Portal do projeto', body, actions };
+  const buttons = [];
+  if (demo) {
+    if (code) buttons.push(button('Ver código', code, 'secondary'));
+    buttons.push(button('Acessar', demo, 'primary'));
+  } else if (code) {
+    buttons.push(button('Ver código', code, 'primary'));
+  }
+  return {
+    kind: 'repo',
+    kicker: repo.language || '',
+    header: {
+      label: 'Estrelas',
+      value: String(stars),
+      aria: `${stars} ${stars === 1 ? 'estrela' : 'estrelas'}`,
+    },
+    title: repo.name,
+    description: repo.description || 'Sem descrição',
+    meta,
+    tags: repo.topics?.length ? [...repo.topics] : [],
+    prompt: demo ? 'Visitar projeto?' : code ? 'Ver o código?' : '',
+    buttons,
+  };
+}
+
+/** Dicas da linha de confirmação: teclado (desktop) e toque. A ação principal é o botão `primary`. */
+export function helpHints(content) {
+  const primary = content.buttons?.find((b) => b.variant === 'primary');
+  return {
+    keys: primary ? 'Enter : Confirmar' : 'Esc : Fechar',
+    touch: primary ? 'Toque para confirmar' : 'Toque fora para fechar',
+  };
+}
+
+/* ---------- DOM ---------- */
+
+function actionLink(spec) {
+  const a = el('a', `btn btn-${spec.variant}`);
+  a.append(el('span', 'btn-cap btn-cap-l'), el('span', 'btn-label', spec.label), el('span', 'btn-cap btn-cap-r'));
+  a.href = spec.url;
+  if (spec.external) {
+    a.target = '_blank';
+    a.rel = 'noopener noreferrer';
+  }
+  return a;
 }
 
 /**
- * Monta o DOM do painel temático (moldura de pedra e ferro, placa do título, runas). É o mesmo código
- * usado pelo jogo e pela página de preview da arte. `content` vem dos construtores `*Content`.
+ * Monta o DOM da janela: caixa de mensagem em pedra gasta com três faixas (cabeçalho, mensagem, confirmação)
+ * separadas por réguas gravadas. É o mesmo código usado pelo jogo e pela página de preview da arte.
+ * `content` vem dos construtores `*Content`.
  * @returns {{dialog: HTMLElement, closeBtn: HTMLButtonElement}}
  */
 export function renderPanel(content, id = 'panel') {
-  const dialog = el('div', 'panel');
+  const dialog = el('div', `panel panel-${content.kind ?? 'info'}`);
   dialog.setAttribute('role', 'dialog');
   dialog.setAttribute('aria-modal', 'true');
   dialog.setAttribute('aria-labelledby', `${id}-title`);
   dialog.tabIndex = -1;
 
-  for (const corner of ['tl', 'tr', 'bl', 'br']) {
-    const rivet = el('span', `panel-rivet panel-rivet-${corner}`);
-    rivet.setAttribute('aria-hidden', 'true');
-    dialog.append(rivet);
-  }
-
   const head = el('header', 'panel-head');
-  const plate = el('div', 'panel-plate');
-  const h2 = el('h2', 'panel-title', content.title);
-  h2.id = `${id}-title`;
-  plate.append(h2);
-  if (content.subtitle) plate.append(el('p', 'panel-subtitle', content.subtitle));
+  head.append(el('p', 'panel-kicker', content.kicker ?? ''));
+  const pair = el('p', 'panel-pair');
+  if (content.header?.aria) pair.setAttribute('aria-label', content.header.aria);
+  pair.append(el('span', 'panel-pair-label', content.header?.label ?? ''));
+  if (content.header?.value) pair.append(el('span', 'panel-pair-value', content.header.value));
   const closeBtn = el('button', 'panel-close', '✕');
   closeBtn.type = 'button';
   closeBtn.setAttribute('aria-label', 'Fechar');
-  head.append(plate, closeBtn);
-
-  const divider = el('div', 'panel-divider');
-  divider.setAttribute('aria-hidden', 'true');
-  divider.append(el('span', 'panel-rune'), el('span', 'panel-gem'), el('span', 'panel-rune'));
+  head.append(pair, closeBtn);
 
   const body = el('div', 'panel-body');
-  body.append(...content.body);
-  dialog.append(head, divider, body);
-  if (content.actions.length) {
-    const foot = el('footer', 'panel-actions');
-    foot.append(...content.actions);
-    dialog.append(foot);
+  const h2 = el('h2', 'panel-title', content.title);
+  h2.id = `${id}-title`;
+  body.append(h2);
+  if (content.description) body.append(el('p', 'panel-desc', content.description));
+  if (content.meta) body.append(el('p', 'panel-meta', content.meta));
+  if (content.tags?.length) {
+    const ul = el('ul', 'panel-tags');
+    for (const tag of content.tags) ul.append(el('li', 'panel-tag', tag));
+    body.append(ul);
   }
+
+  const foot = el('footer', 'panel-foot');
+  const hints = helpHints(content);
+  const prompt = el('p', 'panel-prompt');
+  if (content.prompt) prompt.append(el('span', 'prompt-q', content.prompt));
+  prompt.append(el('span', 'prompt-keys', hints.keys), el('span', 'prompt-touch', hints.touch));
+  const actions = el('div', 'panel-actions');
+  const buttons = content.buttons ?? [];
+  for (const spec of buttons) actions.append(actionLink(spec));
+  if (buttons.length === 0) {
+    const dismiss = el('button', 'btn btn-secondary');
+    dismiss.type = 'button';
+    dismiss.dataset.close = '';
+    dismiss.append(el('span', 'btn-cap btn-cap-l'), el('span', 'btn-label', 'Fechar'), el('span', 'btn-cap btn-cap-r'));
+    actions.append(dismiss);
+  }
+  if (buttons.length <= 1) actions.classList.add('is-single');
+  foot.append(prompt, actions);
+
+  dialog.append(head, body, foot);
   return { dialog, closeBtn };
 }
 
@@ -177,6 +255,14 @@ export function createPanels(root, opts = {}) {
     if (e.key === 'Escape') {
       e.preventDefault();
       close();
+      return;
+    }
+    if (e.key === 'Enter' && document.activeElement === backdrop.firstElementChild) {
+      const primary = backdrop.querySelector('.btn-primary');
+      if (primary) {
+        e.preventDefault();
+        primary.click();
+      }
       return;
     }
     if (e.key !== 'Tab') return;
@@ -203,6 +289,7 @@ export function createPanels(root, opts = {}) {
     backdrop = el('div', 'panel-backdrop');
     const { dialog, closeBtn } = renderPanel(content, `panel-${++uid}`);
     closeBtn.addEventListener('click', () => close());
+    dialog.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', () => close()));
     backdrop.append(dialog);
     backdrop.addEventListener('pointerdown', (e) => {
       if (e.target === backdrop) close();

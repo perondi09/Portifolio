@@ -4,11 +4,21 @@
  */
 export const TEXT_MARGIN = 8; // px nativos mínimos entre o texto e a borda da tela
 
-/** Tamanhos de fonte (px de tela) para a escala inteira atual. */
-export function labelSizes(scale) {
+/** Tamanho mínimo legível dos textos do mundo, em px CSS (nome/título e rótulos/avisos). */
+export const MIN_BIG_CSS = 12;
+export const MIN_SMALL_CSS = 10;
+
+/**
+ * Tamanhos de fonte (px de tela) para a escala inteira atual. Em telas pequenas a escala dá
+ * fontes minúsculas em px CSS; `dpr` garante o mínimo legível. Em desktop os mínimos não agem.
+ */
+export function labelSizes(scale, dpr = 1) {
+  // o piso nunca passa de 6 (nome) / 4 (rótulos) px nativos por caractere, para o texto caber na tela
+  const bigFloor = Math.min(Math.ceil(MIN_BIG_CSS * dpr), 6 * scale);
+  const smallFloor = Math.min(Math.ceil(MIN_SMALL_CSS * dpr), 4 * scale);
   return {
-    big: 8 * Math.max(1, Math.round(scale / 1.5)),
-    small: 8 * Math.max(1, Math.round(scale / 2.5)),
+    big: Math.max(8 * Math.max(1, Math.round(scale / 1.5)), bigFloor),
+    small: Math.max(8 * Math.max(1, Math.round(scale / 2.5)), smallFloor),
   };
 }
 
@@ -41,8 +51,8 @@ export function wrapText(str, max) {
 }
 
 /**
- * Quantos caracteres de um rótulo cabem no espaço entre dois portões vizinhos (`step`, px nativos),
- * para que os rótulos de portões adjacentes nunca se sobreponham. Mínimo de 6, máximo de 26.
+ * Quantos caracteres de um rótulo cabem no espaço entre dois túmulos vizinhos (`step`, px nativos),
+ * para que os rótulos de túmulos adjacentes nunca se sobreponham. Mínimo de 6, máximo de 26.
  */
 export function maxLabelChars(step, size, scale, { min = 6, max = 26 } = {}) {
   const perChar = size / scale;
