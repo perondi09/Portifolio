@@ -447,3 +447,36 @@
     order: -1;
   }
 }
+
+/* celular deitado / janela baixa (largura > 640px): arte em 2px, margens mínimas e corpo com altura garantida */
+@media (height <= 500px) and (width > 640px) {
+  .panel-backdrop {
+    padding: 8px 16px;
+  }
+
+  .panel {
+    --px: 2px;
+
+    max-height: calc(100dvh - 16px);
+    overflow-y: auto;
+  }
+
+  .panel-rule {
+    margin: 0;
+  }
+
+  .panel-prompt {
+    display: none;
+  }
+
+  .panel-foot {
+    gap: 0;
+  }
+
+  .panel-body {
+    flex: 1 0 auto;
+    min-height: calc(var(--px) * 48);
+    gap: calc(var(--px) * 3);
+    overflow: visible;
+  }
+}
