@@ -17,6 +17,32 @@ Arte 8-bit original, em estilo dark fantasy, feita com código para o portfólio
 
 ![Cavaleiro - interact](knight/interact/sheet@4x.png)
 
+## Retrato
+
+Retrato frontal do cavaleiro (elmo com penacho), em 32×32 e em 16×16 (versão pequena, usada no favicon).
+
+### Retrato do cavaleiro
+
+- Tamanho: 32×32 px por frame
+- Frames: 1
+- Animações: `estatico` (1 frame)
+- Frames individuais (1x e @4x): [`portrait/portrait/`](portrait/portrait/)
+
+![Retrato do cavaleiro - estatico](portrait/portrait/estatico/sheet@4x.png)
+
+<sub>Spritesheet: `portrait/portrait/estatico/sheet@4x.png`</sub>
+
+### Retrato do cavaleiro (favicon)
+
+- Tamanho: 16×16 px por frame
+- Frames: 1
+- Animações: `estatico` (1 frame)
+- Frames individuais (1x e @4x): [`portrait/portrait_small/`](portrait/portrait_small/)
+
+![Retrato do cavaleiro (favicon) - estatico](portrait/portrait_small/estatico/sheet@4x.png)
+
+<sub>Spritesheet: `portrait/portrait_small/estatico/sheet@4x.png`</sub>
+
 ## Props
 
 ### Ponto de descanso

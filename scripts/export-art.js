@@ -9,12 +9,29 @@ import { PALETTE, PALETTE_NAMES } from '../src/art/palette.js';
 import { paintRows } from '../src/art/render.js';
 import { knight } from '../src/art/sprites/knight.js';
 import {
-  campfire, torch, runeGate, pedestalSprite, crow, crowFlying,
-  scrollSprite, gravestoneSprite, bannerSprite, skull, doorWall, heroTomb, soulWisp, grimoire,
+  campfire,
+  torch,
+  runeGate,
+  pedestalSprite,
+  crow,
+  crowFlying,
+  scrollSprite,
+  gravestoneSprite,
+  bannerSprite,
+  skull,
+  doorWall,
+  heroTomb,
+  soulWisp,
+  grimoire,
 } from '../src/art/sprites/props.js';
+import { portrait, portraitSmall } from '../src/art/sprites/portrait.js';
 import { relicList } from '../src/art/sprites/relics.js';
 import {
-  SCENE_W, SCENE_H, createRuinasScene, createCatacumbasScene, createTorreScene,
+  SCENE_W,
+  SCENE_H,
+  createRuinasScene,
+  createCatacumbasScene,
+  createTorreScene,
 } from '../src/art/scenes/index.js';
 import { lightningAt } from '../src/art/scenes/torre.js';
 import { encodePNG, upscale, hexToRgb } from './png.js';
@@ -25,7 +42,7 @@ const OUT = join(ROOT, 'docs', 'pixel-art');
 const SCALE = 4;
 
 let pngCount = 0;
-const manifest = { knight: null, props: [], relics: [], scenes: [] };
+const manifest = { knight: null, portraits: [], props: [], relics: [], scenes: [] };
 
 function writePng(file, width, height, rgba) {
   mkdirSync(dirname(file), { recursive: true });
@@ -60,12 +77,18 @@ function exportSprite(sprite, dir, rel) {
   const used = new Set(anims.flatMap(([, a]) => a.frames));
   const groups = anims.map(([name, a]) => ({ name, indices: a.frames, fps: a.fps }));
   const rest = sprite.frames.map((_, i) => i).filter((i) => !used.has(i));
-  if (rest.length) groups.push({ name: groups.length ? 'outros' : 'estatico', indices: rest, fps: null });
+  if (rest.length)
+    groups.push({ name: groups.length ? 'outros' : 'estatico', indices: rest, fps: null });
 
   for (const g of groups) {
     const gdir = join(dir, g.name);
     g.indices.forEach((idx, n) => {
-      writeBoth(join(gdir, `frame-${n}`), sprite.width, sprite.height, frameRgba(sprite, sprite.frames[idx]));
+      writeBoth(
+        join(gdir, `frame-${n}`),
+        sprite.width,
+        sprite.height,
+        frameRgba(sprite, sprite.frames[idx]),
+      );
     });
     const s = sheetRgba(sprite, g.indices);
     writeBoth(join(gdir, 'sheet'), s.width, s.height, s.rgba);
@@ -83,12 +106,33 @@ function exportSprite(sprite, dir, rel) {
 
 // ---------- sprites ----------
 mkdirSync(OUT, { recursive: true });
-for (const d of ['knight', 'props', 'relics', 'scenes', 'palette']) rmSync(join(OUT, d), { recursive: true, force: true });
+for (const d of ['knight', 'portrait', 'props', 'relics', 'scenes', 'palette'])
+  rmSync(join(OUT, d), { recursive: true, force: true });
 
 manifest.knight = exportSprite(knight, join(OUT, 'knight'), 'knight');
 
-const props = [campfire, torch, runeGate, pedestalSprite, crow, crowFlying, scrollSprite, gravestoneSprite, bannerSprite, skull, doorWall, heroTomb, soulWisp, grimoire];
-for (const p of props) manifest.props.push(exportSprite(p, join(OUT, 'props', p.name), `props/${p.name}`));
+for (const p of [portrait, portraitSmall]) {
+  manifest.portraits.push(exportSprite(p, join(OUT, 'portrait', p.name), `portrait/${p.name}`));
+}
+
+const props = [
+  campfire,
+  torch,
+  runeGate,
+  pedestalSprite,
+  crow,
+  crowFlying,
+  scrollSprite,
+  gravestoneSprite,
+  bannerSprite,
+  skull,
+  doorWall,
+  heroTomb,
+  soulWisp,
+  grimoire,
+];
+for (const p of props)
+  manifest.props.push(exportSprite(p, join(OUT, 'props', p.name), `props/${p.name}`));
 
 for (const r of relicList) {
   const id = r.name.replace(/^relic_/, '');
@@ -139,7 +183,11 @@ keys.forEach((k, i) => {
 writeBoth(join(OUT, 'palette'), COLS * CELL, rowsN * CELL, pctx.data);
 writeFileSync(
   join(OUT, 'palette.json'),
-  `${JSON.stringify(keys.map((k) => ({ key: k, name: PALETTE_NAMES[k] ?? k, hex: PALETTE[k] })), null, 2)}\n`,
+  `${JSON.stringify(
+    keys.map((k) => ({ key: k, name: PALETTE_NAMES[k] ?? k, hex: PALETTE[k] })),
+    null,
+    2,
+  )}\n`,
 );
 writeFileSync(
   join(OUT, 'palette.gpl'),
@@ -153,7 +201,12 @@ writeFileSync(
 
 // ---------- README ----------
 function animLine(a) {
-  return a.groups.map((g) => `\`${g.name}\` (${g.count} frame${g.count > 1 ? 's' : ''}${g.fps ? `, ${g.fps} fps` : ''})`).join(', ');
+  return a.groups
+    .map(
+      (g) =>
+        `\`${g.name}\` (${g.count} frame${g.count > 1 ? 's' : ''}${g.fps ? `, ${g.fps} fps` : ''})`,
+    )
+    .join(', ');
 }
 function spriteBlock(a, level = '###') {
   const main = a.groups[0].name;
@@ -169,7 +222,8 @@ function spriteBlock(a, level = '###') {
   for (const g of a.groups) {
     lines.push(`![${a.label} - ${g.name}](${a.rel}/${g.name}/sheet@${SCALE}x.png)`, '');
   }
-  if (a.groups.length === 1) lines.push(`<sub>Spritesheet: \`${a.rel}/${main}/sheet@${SCALE}x.png\`</sub>`, '');
+  if (a.groups.length === 1)
+    lines.push(`<sub>Spritesheet: \`${a.rel}/${main}/sheet@${SCALE}x.png\`</sub>`, '');
   return lines.join('\n');
 }
 
@@ -181,6 +235,11 @@ const readme = [
   '## Cavaleiro',
   '',
   spriteBlock(manifest.knight, '###'),
+  '## Retrato',
+  '',
+  'Retrato frontal do cavaleiro (elmo com penacho), em 32×32 e em 16×16 (versão pequena, usada no favicon).',
+  '',
+  ...manifest.portraits.map((p) => spriteBlock(p)),
   '## Props',
   '',
   ...manifest.props.map((p) => spriteBlock(p)),
