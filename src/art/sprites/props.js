@@ -560,20 +560,34 @@ export const doorWall = defineSprite({
   animations: { open: { frames: [0], fps: 1 } },
 });
 
-// Frente do muro: o mesmo muro com o vão da porta transparente. Desenhada DEPOIS do cavaleiro, esconde-o
-// atrás da alvenaria e dos batentes; pelo vão ele continua visível, sobre a sala escura.
+// Frente do muro, em duas metades (vigas): o mesmo muro com o vão da porta transparente, dividido ao meio.
+// `doorWallFrontLeft` = alvenaria + viga esquerda; `doorWallFrontRight` = viga direita + alvenaria. Só a metade
+// DISTANTE (na direção em que o cavaleiro anda) é desenhada depois dele; a outra fica atrás, e ele a atravessa.
+// As duas metades têm o tamanho do muro (a outra metade é transparente), então o blit usa a mesma posição.
 const wallRows = doorWallFrame().rows();
 const { x: OX, y: OY, w: OW, h: OH } = DOOR_OPENING;
-export const doorWallFront = defineSprite({
-  name: 'door_wall_front',
-  label: 'Porta na parede (frente)',
+const HALF_X = WALL_W / 2;
+const withOpening = wallRows.map((row, y) =>
+  y >= OY && y < OY + OH ? row.slice(0, OX) + '.'.repeat(OW) + row.slice(OX + OW) : row,
+);
+const halfFrame = (left) =>
+  withOpening.map((row) =>
+    left ? row.slice(0, HALF_X) + '.'.repeat(WALL_W - HALF_X) : '.'.repeat(HALF_X) + row.slice(HALF_X),
+  );
+export const doorWallFrontLeft = defineSprite({
+  name: 'door_wall_front_left',
+  label: 'Porta na parede (frente, metade esquerda)',
   width: WALL_W,
   height: WALL_H,
-  frames: [
-    wallRows.map((row, y) =>
-      y >= OY && y < OY + OH ? row.slice(0, OX) + '.'.repeat(OW) + row.slice(OX + OW) : row,
-    ),
-  ],
+  frames: [halfFrame(true)],
+  animations: { open: { frames: [0], fps: 1 } },
+});
+export const doorWallFrontRight = defineSprite({
+  name: 'door_wall_front_right',
+  label: 'Porta na parede (frente, metade direita)',
+  width: WALL_W,
+  height: WALL_H,
+  frames: [halfFrame(false)],
   animations: { open: { frames: [0], fps: 1 } },
 });
 

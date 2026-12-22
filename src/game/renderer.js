@@ -10,7 +10,8 @@ import {
   gravestoneSprite,
   bannerSprite,
   doorWall,
-  doorWallFront,
+  doorWallFrontLeft,
+  doorWallFrontRight,
   relics,
 } from '../art/sprites/index.js';
 import { PALETTE } from '../art/palette.js';
@@ -25,7 +26,7 @@ import {
 import { screenVignette } from '../art/scenes/common.js';
 import { computeViewport } from '../engine/viewport.js';
 import { TILE_W } from '../engine/world.js';
-import { doorsOverKnight } from './doorOcclusion.js';
+import { doorsOverKnight, nextFarSides } from './doorOcclusion.js';
 import { layerOrigin, parallaxFactors, stripTiles } from '../engine/parallax.js';
 import { TEXT_MARGIN, labelSizes, textWidthNative, wrapText } from '../engine/labels.js';
 import { promptText } from '../engine/interactions.js';
@@ -143,6 +144,7 @@ function drawInteractable(ctx, it, near, t) {
  * ampliado em escala inteira, e textos com a fonte pixel na resolução da tela.
  */
 export function createRenderer(canvas) {
+  let doorFar = []; // lado distante de cada porta, travado pela entrada (ver doorOcclusion.js)
   const ctx = canvas.getContext('2d');
   const back = document.createElement('canvas');
   const bctx = back.getContext('2d');
@@ -269,9 +271,11 @@ export function createRenderer(canvas) {
     bctx.save();
     bctx.translate(-camX, 0);
     blit(bctx, knight, frame, Math.round(k.x) - knight.width / 2, FLOOR - knight.height, k.facing < 0);
-    // ao cruzar um muro, alvenaria e batentes passam por cima dele (só o vão deixa vê-lo)
-    for (const i of doorsOverKnight(k.x, s.doors)) {
-      blit(bctx, doorWallFront, 0, s.doors[i].x - doorWallFront.width / 2, 0);
+    // só a metade distante do muro (2ª viga + alvenaria além dela) passa por cima dele; a 1ª viga fica atrás
+    doorFar = nextFarSides(doorFar, k.x, k.facing, s.doors);
+    for (const { index, side } of doorsOverKnight(k.x, s.doors, doorFar)) {
+      const part = side > 0 ? doorWallFrontRight : doorWallFrontLeft;
+      blit(bctx, part, 0, s.doors[index].x - part.width / 2, 0);
     }
     bctx.restore();
 
