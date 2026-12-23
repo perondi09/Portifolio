@@ -5,62 +5,47 @@ on:
     branches:
       - main
   workflow_dispatch:
-  schedule:
-    # Segunda-feira, 06:00 UTC: reconstrói o site para atualizar os dados dos repositórios.
-    - cron: '0 6 * * 1'
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
   group: pages
   cancel-in-progress: false
 
 jobs:
-  build:
-    name: Build
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Configurar Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version-file: .nvmrc
-          cache: npm
-
-      - name: Instalar dependências
-        run: npm ci
-
-      - name: Lint
-        run: npm run lint
-
-      - name: Testes
-        run: npm test
-
-      - name: Build
-        run: npm run build
-
-      - name: Configurar Pages
-        uses: actions/configure-pages@v5
-
-      - name: Enviar artefato do Pages
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: dist
+  check:
+    name: Verificar
+    uses: ./.github/workflows/ci.yml
 
   deploy:
     name: Deploy no GitHub Pages
-    needs: build
+    needs: check
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
+      # publica exatamente o que passou nos testes, sem gerar o site de novo
+      - name: Baixar o site verificado
+        uses: actions/download-artifact@v8
+        with:
+          name: dist
+          path: dist
+
+      - name: Configurar Pages
+        uses: actions/configure-pages@v6
+
+      - name: Enviar artefato do Pages
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+
       - name: Publicar no GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5

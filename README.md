@@ -4,7 +4,6 @@
 
 Um portfólio em forma de jogo 2D 8-bit de fantasia sombria: conduza um cavaleiro por três zonas e descubra tecnologias, projetos e contatos.
 
-[![CI](https://github.com/perondi09/Portifolio/actions/workflows/ci.yml/badge.svg)](https://github.com/perondi09/Portifolio/actions/workflows/ci.yml)
 [![Deploy](https://github.com/perondi09/Portifolio/actions/workflows/deploy.yml/badge.svg)](https://github.com/perondi09/Portifolio/actions/workflows/deploy.yml)
 [![Pixel art: CC BY 4.0](https://img.shields.io/badge/pixel%20art-CC%20BY%204.0-lightgrey.svg)](https://creativecommons.org/licenses/by/4.0/)
 
@@ -113,8 +112,8 @@ npm run dev
 
 ### CI/CD
 
-- **CI** (`ci.yml`, job "Lint, testes e build"): roda lint, testes e build em cada PR e em pushes para `main` e `release/**`.
-- **Deploy** (`deploy.yml`): publica no GitHub Pages via GitHub Actions a cada push em `main`, manualmente e toda segunda-feira (a reconstrução semanal atualiza os dados estáticos).
+- **CI** (`ci.yml`, job "Lint, testes e build"): roda lint, testes e build em cada PR. O Deploy usa o mesmo arquivo.
+- **Deploy** (`deploy.yml`): a cada push em `main` (ou manualmente), roda a verificação e publica no GitHub Pages o mesmo site que passou nos testes.
 
 ### Fluxo de branches
 
