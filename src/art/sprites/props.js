@@ -360,7 +360,18 @@ export const gravestoneSprite = defineSprite({
   animations: { still: { frames: [0], fps: 1 } },
 });
 
-// Estandarte esfarrapado em mastro, com campo em branco para o nome. 22x38, 2 frames.
+const LINKEDIN_MARK = [
+  'xx......',
+  'xx......',
+  '........',
+  'xx.xxxx.',
+  'xx.xxxxx',
+  'xx.xx.xx',
+  'xx.xx.xx',
+  'xx.xx.xx',
+];
+
+// Estandarte esfarrapado em mastro, com o brasão do LinkedIn. 22x38, 2 frames.
 function banner(i) {
   const g = new Grid(22, 38);
   g.rect(1, 0, 2, 37, 'a'); // mastro
@@ -385,11 +396,11 @@ function banner(i) {
     g.set(x0, y, 'n'); g.set(x1, y, 'n');
     if (y > 5 && y < hem) { g.set(x0 + 1, y, 't'); g.set(x1 - 1, y, 't'); }
   }
-  // campo do nome
+  // brasão azul com o "in" bordado em osso
   const o = i ? 1 : 0;
-  g.rect(8 + o, 10, 9, 8, 'n');
-  g.rect(8 + o, 10, 9, 1, 't');
-  g.rect(8 + o, 17, 9, 1, 't');
+  g.rect(6 + o, 9, 12, 12, 't');
+  g.rect(7 + o, 10, 10, 10, 'i');
+  g.stamp(LINKEDIN_MARK, 8 + o, 11);
   return g.outline('k');
 }
 

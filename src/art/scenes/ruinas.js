@@ -2,7 +2,7 @@ import { createLayerCache, mulberry32, renderSprite, animFrame } from '../render
 import { campfire } from '../sprites/props.js';
 import {
   Grid, SCENE_W as W, SCENE_H as H, ditherRect, skyBands, fillDisc, ditherDisc, ridge,
-  stoneShade, gothicArch, ruinWall, deadTree, fogLayer, blitScroll, glowLayer, vignetteLayer,
+  stoneShade, gothicArch, ruinWall, deadTree, mistLayer, blitScroll, glowLayer, vignetteLayer,
   fillStyle, defineScene,
 } from './common.js';
 
@@ -62,7 +62,6 @@ function buildFarB(seed) {
     }
   }
   ridge(g, 128, [[4, 0.05, 2.1], [2, 0.14, 0.2]], 'd');
-  ditherRect(g, 0, 120, W, 8, 'u', 0.1);
   return copyEdges(g, buildFar(seed));
 }
 
@@ -106,8 +105,6 @@ function buildFar(seed, variant = 'a') {
     }
   }
   ridge(g, 128, [[4, 0.05, 2.1], [2, 0.14, 0.2]], 'd');
-  // bruma no horizonte
-  ditherRect(g, 0, 120, W, 8, 'u', 0.1);
   return g;
 }
 
@@ -259,8 +256,8 @@ export function createRuinasScene(seed = 1101, { variant = 'a' } = {}) {
   const near = createLayerCache(W, H, (ctx) => buildNear(seed + 2, variant).paint(ctx));
   const fg = createLayerCache(W, H, (ctx) => buildFg(seed + 3).paint(ctx));
   const vig = vignetteLayer(W, H, 'k', 22, 8, 22, 0.3);
-  const fogBack = fogLayer(44, 'u', 0.24, seed * 0.01, true);
-  const fogFront = fogLayer(30, 'u', 0.18, seed * 0.013 + 2, true);
+  const fogBack = mistLayer(44, 'b', 'n', 0.5, seed * 0.01);
+  const fogFront = mistLayer(26, 'b', 'n', 0.26, seed * 0.013 + 2);
   const glows = [glowLayer(38), glowLayer(42), glowLayer(40)];
   const starRng = mulberry32(seed + 9 + (isB ? 10 : 0));
   const stars = Array.from({ length: isB ? 7 : 9 }, () => [Math.floor(starRng() * W), Math.floor(starRng() * 70), starRng() * 6]);
@@ -305,7 +302,7 @@ export function createRuinasScene(seed = 1101, { variant = 'a' } = {}) {
     id: isB ? 'ruinas-b' : 'ruinas',
     name: 'Santuário das relíquias',
     seed,
-    meta: { groundY: 168, campfire: isB ? null : RUINAS_FIRE, variant, anchor: 194 },
+    meta: { groundY: 168, campfire: isB ? null : RUINAS_FIRE, moonX: 252, variant, anchor: 194 },
     layers: { far: paintFar, mid: paintMid, near: paintNear, front: paintFront },
     vignette: (ctx) => vig.blit(ctx),
   });

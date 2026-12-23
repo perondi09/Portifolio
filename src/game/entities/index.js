@@ -10,6 +10,8 @@ import {
   scrollSprite,
   soulWisp,
 } from '../../art/sprites/index.js';
+import { PALETTE } from '../../art/palette.js';
+import { glowLayer } from '../../art/scenes/common.js';
 import { animFrame } from '../../art/render.js';
 import { maxLabelChars } from '../../engine/labels.js';
 import {
@@ -29,6 +31,27 @@ const PEDESTAL_OFFSET_X = 18; // x do pedestal em relação ao centro do objeto
 const RELIC_H = 32;
 const RELIC_GAP = 2; // folga entre o pedestal e a relíquia
 const CONTACT_RADIUS = 22;
+const GLOW_R = 25;
+/** Luz de cada relíquia, na cor dela: [perto do centro, borda]. */
+const RELIC_GLOW = {
+  node: ['e', 'm'],
+  typescript: ['i', 'b'],
+  react: ['c', 'b'],
+  csharp: ['q', 'p'],
+  dotnet: ['q', 'p'],
+  aws: ['o', 'r'],
+};
+const relicGlows = new Map();
+
+/** Halo da relíquia (gerado uma vez): fraco em repouso, forte quando o cavaleiro está perto. */
+function relicGlow(relic, near) {
+  const key = `${relic}:${near}`;
+  if (!relicGlows.has(key)) {
+    const [hi, lo] = RELIC_GLOW[relic] ?? ['u', 'b'];
+    relicGlows.set(key, glowLayer(GLOW_R, hi, lo, near ? 1.6 : 1));
+  }
+  return relicGlows.get(key);
+}
 const contactPanel = ({ contact }) => contactContent(contact);
 
 export class Gravestone extends Interactable {
@@ -71,6 +94,11 @@ export class Relic extends PedestalObject {
 
   paintOnPedestal(ctx, near, t) {
     const bob = Math.round(Math.sin(t * 2.5 + this.x));
+    const { relic } = this.payload.stack;
+    relicGlow(relic, near).blit(ctx, this.x - GLOW_R, this.top + RELIC_H / 2 - GLOW_R);
+    // a luz escorre pelo tampo do pedestal
+    ctx.fillStyle = PALETTE[(RELIC_GLOW[relic] ?? ['u'])[0]];
+    ctx.fillRect(this.x - 12, FLOOR - PEDESTAL_H + 1, 24, 1);
     const frame = near ? Math.floor(t * 4) % 2 : 0;
     blit(ctx, this.sprite, frame, this.x - 16, this.top + bob);
   }
@@ -81,6 +109,11 @@ export class Tomb extends Interactable {
   static sprite = heroTomb;
   static radius = 24;
   static panel = ({ repo }) => repoContent(repo);
+
+  /** O túmulo inteiro é alto demais para a laje: vai só a lápide. */
+  get emblem() {
+    return gravestoneSprite;
+  }
 
   /** Túmulos vizinhos dividem o espaço entre eles: o rótulo nunca invade o vizinho. */
   labelLimit(small, scale, gateStep) {

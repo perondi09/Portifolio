@@ -1,6 +1,7 @@
 import { safeUrl, safeWebUrl } from '../engine/interactions.js';
 import { remainingLabel } from '../game/featured.js';
 import { GENERIC_ERROR, REPOS_URL } from '../game/repoStatus.js';
+import { getSpriteCanvas } from '../art/render.js';
 import { installPanelArt } from './panelArt.js';
 
 const FOCUSABLE = 'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])';
@@ -25,6 +26,7 @@ const dateFmt = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'medium' });
  *   meta,                                 // linha discreta sob a descrição, ou ''
  *   tags: string[],                       // tópicos em texto simples
  *   prompt,                               // pergunta da faixa inferior ("Visitar projeto?"), ou ''
+ *   emblem,                               // sprite do objeto aberto, em pé sobre a laje (opcional)
  *   buttons: [{label, url, variant: 'primary'|'secondary', external}],  // urls já passaram por safeUrl
  * }
  */
@@ -178,17 +180,30 @@ function actionLink(spec) {
   return a;
 }
 
-/** Régua gravada em pixel art: ponta com losango, trecho repetido, ponta espelhada. Decorativa. */
+/** Régua gravada em pixel art: fio de bronze com um florão no meio. Decorativa. */
 function rule() {
   const r = el('div', 'panel-rule');
   r.setAttribute('aria-hidden', 'true');
-  r.append(el('span', 'rule-cap'), el('span', 'rule-line'), el('span', 'rule-cap rule-cap-r'));
+  r.append(el('span', 'rule-line'), el('span', 'rule-center'), el('span', 'rule-line'));
   return r;
+}
+
+/** Altar sobre a laje: o objeto que foi aberto, entre duas velas. Decorativo. */
+function altar(sprite) {
+  const node = el('div', 'panel-altar');
+  node.setAttribute('aria-hidden', 'true');
+  const emblem = el('canvas', 'panel-emblem');
+  emblem.width = sprite.width;
+  emblem.height = sprite.height;
+  emblem.style.setProperty('--emblem-w', sprite.width);
+  emblem.getContext('2d').drawImage(getSpriteCanvas(sprite, 0, 1, false), 0, 0);
+  node.append(el('span', 'panel-candle'), emblem, el('span', 'panel-candle panel-candle-r'));
+  return node;
 }
 
 /**
  * Monta o DOM da janela: laje de pedra em pixel art (a moldura e as texturas vêm de src/art/ui/panel.js)
- * com três faixas (cabeçalho, mensagem, confirmação) separadas por réguas gravadas. É o mesmo código usado pelo jogo e pela página de preview da arte.
+ * com o objeto aberto em pé sobre ela e três faixas (cabeçalho, mensagem, confirmação). É o mesmo código usado pelo jogo e pela página de preview da arte.
  * `content` vem dos construtores `*Content`.
  * @returns {{dialog: HTMLElement, closeBtn: HTMLButtonElement}}
  */
@@ -201,9 +216,7 @@ export function renderPanel(content, id = 'panel') {
   dialog.tabIndex = -1;
 
   const head = el('header', 'panel-head');
-  const candle = el('span', 'panel-candle');
-  candle.setAttribute('aria-hidden', 'true');
-  head.append(candle, el('p', 'panel-kicker', content.kicker ?? ''));
+  head.append(el('p', 'panel-kicker', content.kicker ?? ''));
   const pair = el('p', 'panel-pair');
   if (content.header?.aria) pair.setAttribute('aria-label', content.header.aria);
   pair.append(el('span', 'panel-pair-label', content.header?.label ?? ''));
@@ -216,7 +229,7 @@ export function renderPanel(content, id = 'panel') {
   const body = el('div', 'panel-body');
   const h2 = el('h2', 'panel-title', content.title);
   h2.id = `${id}-title`;
-  body.append(h2);
+  body.append(h2, rule());
   if (content.description) body.append(el('p', 'panel-desc', content.description));
   if (content.meta) body.append(el('p', 'panel-meta', content.meta));
   if (content.tags?.length) {
@@ -243,7 +256,11 @@ export function renderPanel(content, id = 'panel') {
   if (buttons.length <= 1) actions.classList.add('is-single');
   foot.append(prompt, actions);
 
-  dialog.append(head, rule(), body, rule(), foot);
+  if (content.emblem) {
+    dialog.style.setProperty('--altar', content.emblem.height);
+    dialog.append(altar(content.emblem));
+  }
+  dialog.append(head, body, foot);
   return { dialog, closeBtn };
 }
 

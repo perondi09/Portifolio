@@ -1,5 +1,6 @@
 import { knight, doorWall, doorWallFrontRight } from '../art/sprites/index.js';
 import { PALETTE } from '../art/palette.js';
+import { litSprite } from '../art/light.js';
 import { animFrame } from '../art/render.js';
 import {
   createRuinasScene,
@@ -10,15 +11,19 @@ import {
 } from '../art/scenes/index.js';
 import { screenVignette } from '../art/scenes/common.js';
 import { computeViewport } from '../engine/viewport.js';
+import { lightningAt } from '../art/scenes/torre.js';
 import { TILE_W } from '../engine/world.js';
 import { doorsOverKnight } from './doorOcclusion.js';
 import { layerOrigin, parallaxFactors, stripTiles } from '../engine/parallax.js';
-import { blit } from './drawing.js';
+import { blit, groundShadow } from './drawing.js';
+import { campfireX, lightOn } from './lighting.js';
 import { drawLabels } from './worldText.js';
 import { FLOOR } from './spacing.js';
 
 /** Margem (px nativos) além da tela em que um objeto ainda é desenhado. */
 const CULL_MARGIN = 40;
+const KNIGHT_SHADOW_W = 20;
+const TORCH_HALF = 8; // meia-largura do sprite da tocha
 
 /**
  * Desenha o mundo num canvas único: mundo nativo (180px de altura) num backbuffer,
@@ -34,6 +39,7 @@ export function createRenderer(canvas) {
     catacumbas: createCatacumbasScene(),
     torre: createTorreScene(),
   };
+  const TORCH_XS = scenes.catacumbas.torches.map(([x]) => x + TORCH_HALF);
   const exit = createExitTransition();
   let vp = computeViewport(canvas.clientWidth || 1, canvas.clientHeight || 1, 1);
   // vinheta única em espaço de tela (a camada 'front' repete em tiles no mundo e não a contém)
@@ -90,6 +96,40 @@ export function createRenderer(canvas) {
     }
   }
 
+  /** x de tela de um ponto `localX` de cada tile visível de uma zona, na camada de fator `factor`. */
+  function screenXs(zone, camX, factor, localXs) {
+    const origin = layerOrigin(camX, vp.viewW, zone.x, scenes[zone.id].anchor, factor);
+    return stripTiles(origin, TILE_W, 0, vp.viewW).flatMap((tile) =>
+      localXs.map((x) => tile.x + (tile.mirror ? TILE_W - x : x)),
+    );
+  }
+
+  /** Luz sobre o cavaleiro, a partir de onde as chamas, a lua e o raio estão desenhados agora. */
+  function knightLight(s, camX, factors, tScene) {
+    const [ruinas, catacumbas, torre] = s.layout.zones;
+    const farX = (zone, x) =>
+      layerOrigin(camX, vp.viewW, zone.x, scenes[zone.id].anchor, factors.far) + x;
+    const env = { zoneId: s.zoneId };
+    if (s.zoneId === 'catacumbas') {
+      env.fires = screenXs(catacumbas, camX, factors.mid, TORCH_XS);
+    } else if (s.zoneId === 'torre') {
+      const index = s.layout.tiles.findIndex((tile) => tile.zone === 'torre');
+      const bolt = lightningAt(tScene('torre', index), scenes.torre.seed);
+      env.boltX = bolt ? farX(torre, bolt.x) : null;
+    } else {
+      env.fires = [campfireX(s.layout) - camX];
+      env.moonX = farX(ruinas, scenes.ruinas.moonX);
+    }
+    return lightOn(s.knight.x - camX, env);
+  }
+
+  /** Poeira dos passos; na chuva da torre, respingos. */
+  function paintDust(s) {
+    bctx.fillStyle = s.zoneId === 'torre' ? PALETTE.l : PALETTE.h;
+    for (const { x, up, size } of s.dust)
+      bctx.fillRect(Math.round(x), Math.round(FLOOR - 1 - up), size, 1);
+  }
+
   /**
    * @param {object} s estado: camX, t, layout, interactables, near, knight, reposStatus, repoCount, touch, reducedMotion
    */
@@ -126,9 +166,13 @@ export function createRenderer(canvas) {
     const frame = animFrame(knight, k.anim, k.animTime);
     bctx.save();
     bctx.translate(-camX, 0);
+    groundShadow(bctx, k.x, FLOOR, KNIGHT_SHADOW_W);
+    paintDust(s);
+    // o sprite é espelhado ao virar: a borda iluminada precisa continuar voltada para a fonte
+    const { light, dir } = knightLight(s, camX, factors, tScene);
     blit(
       bctx,
-      knight,
+      litSprite(knight, light, dir * (k.facing < 0 ? -1 : 1)),
       frame,
       Math.round(k.x) - knight.width / 2,
       FLOOR - knight.height,

@@ -1,6 +1,6 @@
 import { GROUND_Y } from '../../engine/world.js';
 import { truncate } from '../../engine/interactions.js';
-import { blit, sparkles } from '../drawing.js';
+import { blit, groundShadow, sparkles } from '../drawing.js';
 
 /** Linha logo abaixo dos pés. */
 export const FLOOR = GROUND_Y + 1;
@@ -48,6 +48,11 @@ export class Interactable {
     return this.constructor.sprite;
   }
 
+  /** Sprite que aparece sobre a laje do painel. */
+  get emblem() {
+    return this.sprite;
+  }
+
   get width() {
     return this.sprite?.width ?? FALLBACK_SIZE;
   }
@@ -74,6 +79,7 @@ export class Interactable {
 
   /** Desenha o objeto e, se estiver perto, o brilho de destaque. */
   draw(ctx, near, t) {
+    groundShadow(ctx, this.x, FLOOR, Math.round(this.width));
     this.paint(ctx, near, t);
     if (near && this.constructor.sparkles) sparkles(ctx, this.x, this.top, t);
   }

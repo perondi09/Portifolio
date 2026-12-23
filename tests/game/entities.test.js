@@ -121,3 +121,13 @@ describe('tipos de interagível', () => {
     expect(() => it.draw(fakeCtx(), true, 0)).not.toThrow();
   });
 });
+
+describe('objeto sobre a laje do painel', () => {
+  it('é o sprite do próprio objeto; o túmulo usa a lápide, que cabe na tela', () => {
+    const init = { id: 'x', zone: 'z', x: 0, label: 'x' };
+    const Crow = contactClass('crow');
+    expect(new Crow(init).emblem).toBe(new Crow(init).sprite);
+    const tomb = new Tomb(init);
+    expect(tomb.emblem.height).toBeLessThan(tomb.sprite.height);
+  });
+});

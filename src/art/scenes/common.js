@@ -114,8 +114,9 @@ export function gothicArch(mask, o) {
   mask.rect(xl - t, o.lTop ?? spring, t, base - (o.lTop ?? spring), '#');
   mask.rect(xr, o.rTop ?? spring, t, base - (o.rTop ?? spring), '#');
   // capitel e plinto
-  mask.rect(xl - t - 1, spring - 1, t + 2, 3, '#');
-  mask.rect(xr - 1, spring - 1, t + 2, 3, '#');
+  // pilar quebrado abaixo da imposta não tem capitel (senão ele flutua no céu)
+  if ((o.lTop ?? spring) <= spring) mask.rect(xl - t - 1, spring - 1, t + 2, 3, '#');
+  if ((o.rTop ?? spring) <= spring) mask.rect(xr - 1, spring - 1, t + 2, 3, '#');
   mask.rect(xl - t - 1, base - 4, t + 2, 4, '#');
   mask.rect(xr - 1, base - 4, t + 2, 4, '#');
 }
@@ -177,6 +178,28 @@ export function fogLayer(h, color, density, phase = 0, soft = false) {
           0.3 * Math.sin((2 * Math.PI * 2 * x) / SCENE_W + y * 0.21 + phase) +
           (soft ? 0.08 : 0.2) * Math.sin((2 * Math.PI * 5 * x) / SCENE_W - y * 0.13 + phase * 2.3);
         if (v * prof * density > bayer(x, y) * 0.9) ctx.fillRect(x, y, 1, 1);
+      }
+    }
+  });
+}
+
+/**
+ * Névoa em véus: riscos horizontais longos que se desfazem nas pontas, em vez de uma grade de pontos.
+ * Tileável (período = SCENE_W). `core` = miolo do véu; `edge` = franja, mais escura.
+ */
+export function mistLayer(h, core, edge, density, phase = 0) {
+  const wave = (x, cycles, ph) => Math.sin((2 * Math.PI * cycles * x) / SCENE_W + ph);
+  return createLayerCache(SCENE_W, h, (ctx) => {
+    for (let y = 0; y < h; y++) {
+      const profile = Math.sin((Math.PI * (y + 0.5)) / h);
+      const row = y * 2.4 + phase; // fase própria por linha: os riscos não se alinham em coluna
+      for (let x = 0; x < SCENE_W; x++) {
+        const bank = 0.5 + 0.5 * wave(x, 2, y * 0.12 + phase);
+        const streak = 0.5 + 0.28 * wave(x, 5, row) + 0.22 * wave(x, 9, row * 1.7);
+        const v = profile * (0.45 * bank + 0.55 * streak) * (0.6 + density);
+        if (v < 0.6) continue;
+        fillStyle(ctx, v > 0.76 ? core : edge);
+        ctx.fillRect(x, y, 1, 1);
       }
     }
   });

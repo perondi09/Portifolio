@@ -8,6 +8,7 @@ import {
   BTN_W,
   FRAME_EDGE,
   FRAME_SIZE,
+  FRAME_SLICE,
   PANEL_ART,
   PANEL_TEXT_PAIRS,
   panelFill,
@@ -45,8 +46,11 @@ describe('arte da janela (9-slice)', () => {
   it('moldura: miolo transparente, borda opaca (exceto as quinas chanfradas)', () => {
     const rows = panelFrame.frames[0];
     expect(rows).toHaveLength(FRAME_SIZE);
-    const hole = rows.slice(FRAME_EDGE, FRAME_SIZE - FRAME_EDGE).map((r) => r.slice(FRAME_EDGE, FRAME_SIZE - FRAME_EDGE));
-    expect(hole.every((r) => /^\.+$/.test(r))).toBe(true);
+    // fora das cantoneiras, o miolo é transparente
+    const inner = rows.slice(FRAME_EDGE, FRAME_SIZE - FRAME_EDGE);
+    expect(inner.every((r) => /^\.+$/.test(r.slice(FRAME_SLICE, FRAME_SIZE - FRAME_SLICE)))).toBe(true);
+    const middle = rows.slice(FRAME_SLICE, FRAME_SIZE - FRAME_SLICE);
+    expect(middle.every((r) => /^\.+$/.test(r.slice(FRAME_EDGE, FRAME_SIZE - FRAME_EDGE)))).toBe(true);
     let transparentRing = 0;
     rows.forEach((row, y) => {
       for (let x = 0; x < FRAME_SIZE; x++) {
@@ -81,6 +85,12 @@ describe('arte da janela (9-slice)', () => {
     expect(PANEL_ART.btnStone[0].frames[0][0][BTN_W >> 1]).toBe('k');
     expect(PANEL_ART.btnStoneHover[0].frames[0][0][BTN_W >> 1]).toBe('y');
     expect(PANEL_ART.btnEmberHover[0].frames[0][0][BTN_W >> 1]).toBe('f');
+  });
+
+  it('face da laje: lisa, sem juntas nem linhas atrás do texto', () => {
+    const cells = panelFill.frames[0].join('');
+    const grain = [...cells].filter((ch) => ch !== 'd').length;
+    expect(grain / cells.length).toBeLessThan(0.03);
   });
 
   it('vela tem 2 quadros que só mudam na chama', () => {

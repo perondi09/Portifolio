@@ -79,10 +79,9 @@ body {
   left: 50%;
   width: max-content;
   max-width: 92%;
-  padding: 12px 20px;
-  border: var(--pixel) solid var(--y);
-  background: rgb(13 11 18 / 78%);
-  color: var(--x);
+  padding: 18px 36px;
+  background: rgb(13 11 18 / 82%);
+  color: var(--f);
   font-size: clamp(var(--fs-sm), 2.4vw, 20px);
   text-align: center;
   text-shadow: 2px 2px 0 var(--k);
@@ -91,6 +90,28 @@ body {
   transition:
     opacity 0.7s steps(7),
     transform 0.7s steps(7);
+}
+
+/* com a janela aberta (HUD inerte), só ela fala */
+.game[inert] :is(.zone-banner, .hint) {
+  visibility: hidden;
+}
+
+/* título de área: fio de bronze com florão em cima e embaixo (a mesma régua da janela) */
+.zone-banner::before,
+.zone-banner::after {
+  content: "";
+  position: absolute;
+  inset: -10px 0 auto;
+  height: 21px;
+  background:
+    var(--art-rule-center) 50% 0 / 81px 21px no-repeat,
+    var(--art-rule-mid) 50% 0 / 24px 21px repeat-x;
+  image-rendering: pixelated;
+}
+
+.zone-banner::after {
+  inset: auto 0 -10px;
 }
 
 .zone-banner.is-visible {
@@ -105,7 +126,9 @@ body {
   width: max-content;
   max-width: 94%;
   padding: 8px 14px;
-  background: rgb(13 11 18 / 70%);
+  border: 2px solid var(--t);
+  outline: 2px solid var(--k);
+  background: rgb(13 11 18 / 82%);
   color: var(--l);
   font-size: clamp(var(--fs-xs), 1.6vw, var(--fs-md));
   text-align: center;
@@ -122,9 +145,12 @@ body {
   top: max(10px, env(safe-area-inset-top));
   right: max(10px, env(safe-area-inset-right));
   min-height: 44px;
-  padding: 10px 12px;
-  border: 3px solid var(--u);
-  background: var(--d);
+  padding: 0 4px;
+  border: solid transparent;
+  border-width: 10px 16px;
+  border-image: var(--art-btn-stone) 5 8 fill / 10px 16px / 0 stretch;
+  background: none;
+  image-rendering: pixelated;
   color: var(--x);
   font: inherit;
   font-size: var(--fs-xs);
@@ -133,7 +159,7 @@ body {
 }
 
 .btn-list:hover {
-  border-color: var(--y);
+  border-image-source: var(--art-btn-stone-hover);
   color: var(--y);
 }
 
@@ -160,8 +186,12 @@ body {
 .touch-btn {
   width: 68px;
   height: 68px;
-  border: var(--pixel) solid var(--u);
-  background: rgb(27 24 38 / 82%);
+  padding: 0;
+  border: solid transparent;
+  border-width: 15px 24px;
+  border-image: var(--art-btn-stone) 5 8 fill / 15px 24px / 0 stretch;
+  background: none;
+  image-rendering: pixelated;
   color: var(--x);
   font: inherit;
   font-size: var(--fs-xl);
@@ -171,12 +201,12 @@ body {
 }
 
 .touch-action {
-  border-color: var(--y);
+  border-image-source: var(--art-btn-ember);
   color: var(--y);
 }
 
 .touch-btn.is-down {
-  background: var(--s);
+  border-image-source: var(--art-btn-stone-hover);
   transform: translateY(3px);
 }
 
@@ -379,8 +409,9 @@ body {
   max-width: min(70%, 420px);
   margin: 0;
   padding: 6px 10px;
-  border: 2px solid var(--u);
-  background: rgb(13 11 18 / 78%);
+  border: 2px solid var(--t);
+  outline: 2px solid var(--k);
+  background: rgb(13 11 18 / 82%);
   color: var(--l);
   font-size: clamp(var(--fs-xs), 1.5vw, var(--fs-sm));
   text-shadow: 1px 1px 0 var(--k);
@@ -402,8 +433,7 @@ body {
 @media (height <= 500px) {
   .zone-banner {
     top: 46px;
-    padding: 6px 12px;
-    border-width: 3px;
+    padding: 12px 24px;
     font-size: var(--fs-sm);
   }
 

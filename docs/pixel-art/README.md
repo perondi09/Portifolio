@@ -7,8 +7,8 @@ Arte 8-bit original, em estilo dark fantasy, feita com código para o portfólio
 ### Cavaleiro
 
 - Tamanho: 32×40 px por frame
-- Frames: 12
-- Animações: `idle` (4 frames, 3 fps), `walk` (6 frames, 9 fps), `interact` (2 frames, 3 fps)
+- Frames: 14
+- Animações: `idle` (6 frames, 5 fps), `walk` (6 frames, 9 fps), `interact` (2 frames, 3 fps)
 - Frames individuais (1x e @4x): [`knight/`](knight/)
 
 ![Cavaleiro - idle](knight/idle/sheet@4x.png)
@@ -273,7 +273,7 @@ Peças da janela de informação (túmulos, relíquias, contatos e grimório): m
 
 ### Janela: moldura de pedra (9-slice)
 
-- Tamanho: 44×44 px por frame
+- Tamanho: 60×60 px por frame
 - Frames: 1
 - Animações: `estatico` (1 frame)
 - Frames individuais (1x e @4x): [`ui/panel_frame/`](ui/panel_frame/)
@@ -284,7 +284,7 @@ Peças da janela de informação (túmulos, relíquias, contatos e grimório): m
 
 ### Janela: pedra escura (tile)
 
-- Tamanho: 16×16 px por frame
+- Tamanho: 32×32 px por frame
 - Frames: 1
 - Animações: `estatico` (1 frame)
 - Frames individuais (1x e @4x): [`ui/panel_fill/`](ui/panel_fill/)
@@ -293,14 +293,14 @@ Peças da janela de informação (túmulos, relíquias, contatos e grimório): m
 
 <sub>Spritesheet: `ui/panel_fill/estatico/sheet@4x.png`</sub>
 
-### Janela: botão secundário (pedra e ferro)
+### Janela: botão secundário (pedra)
 
 - Tamanho: 24×16 px por frame
 - Frames: 1
 - Animações: `estatico` (1 frame)
 - Frames individuais (1x e @4x): [`ui/panel_btn_stone/`](ui/panel_btn_stone/)
 
-![Janela: botão secundário (pedra e ferro) - estatico](ui/panel_btn_stone/estatico/sheet@4x.png)
+![Janela: botão secundário (pedra) - estatico](ui/panel_btn_stone/estatico/sheet@4x.png)
 
 <sub>Spritesheet: `ui/panel_btn_stone/estatico/sheet@4x.png`</sub>
 
@@ -348,16 +348,16 @@ Peças da janela de informação (túmulos, relíquias, contatos e grimório): m
 
 ![Janela: botão fechar (repouso e foco) - focus](ui/panel_close/focus/sheet@4x.png)
 
-### Janela: régua gravada, ponta com losango
+### Janela: régua gravada, florão central
 
-- Tamanho: 11×7 px por frame
+- Tamanho: 27×7 px por frame
 - Frames: 1
 - Animações: `estatico` (1 frame)
-- Frames individuais (1x e @4x): [`ui/panel_rule_cap/`](ui/panel_rule_cap/)
+- Frames individuais (1x e @4x): [`ui/panel_rule_center/`](ui/panel_rule_center/)
 
-![Janela: régua gravada, ponta com losango - estatico](ui/panel_rule_cap/estatico/sheet@4x.png)
+![Janela: régua gravada, florão central - estatico](ui/panel_rule_center/estatico/sheet@4x.png)
 
-<sub>Spritesheet: `ui/panel_rule_cap/estatico/sheet@4x.png`</sub>
+<sub>Spritesheet: `ui/panel_rule_center/estatico/sheet@4x.png`</sub>
 
 ### Janela: régua gravada, trecho repetido
 
@@ -370,14 +370,14 @@ Peças da janela de informação (túmulos, relíquias, contatos e grimório): m
 
 <sub>Spritesheet: `ui/panel_rule_mid/estatico/sheet@4x.png`</sub>
 
-### Janela: vela do canto (2 quadros)
+### Janela: vela do altar (2 quadros)
 
 - Tamanho: 7×14 px por frame
 - Frames: 2
 - Animações: `flicker` (2 frames, 3 fps)
 - Frames individuais (1x e @4x): [`ui/panel_candle/`](ui/panel_candle/)
 
-![Janela: vela do canto (2 quadros) - flicker](ui/panel_candle/flicker/sheet@4x.png)
+![Janela: vela do altar (2 quadros) - flicker](ui/panel_candle/flicker/sheet@4x.png)
 
 <sub>Spritesheet: `ui/panel_candle/flicker/sheet@4x.png`</sub>
 

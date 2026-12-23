@@ -1,3 +1,4 @@
+import '@fontsource/press-start-2p/latin-400.css';
 import '../src/styles/palette.css';
 import '../src/styles/panel.css';
 import {
@@ -13,6 +14,7 @@ import {
   bannerSprite,
   skull,
   relicList,
+  relics,
   doorWall,
   doorWallFrontLeft,
   doorWallFrontRight,
@@ -25,6 +27,8 @@ import { renderPanel, relicContent, repoContent, moreContent, contactContent } f
 import { profile } from '../src/data/profile.js';
 import { PALETTE, PALETTE_NAMES } from '../src/art/palette.js';
 import { panelSprites } from '../src/art/ui/panel.js';
+import { LIGHTS, litSprite } from '../src/art/light.js';
+import { groundShadow } from '../src/game/drawing.js';
 import { getSpriteCanvas, animFrame } from '../src/art/render.js';
 import {
   createRuinasScene,
@@ -80,7 +84,7 @@ const blit = (ctx, sprite, anim, t, x, y, scale, flip) =>
 {
   const row = section(
     'Cavaleiro',
-    'Protagonista 32x40. Idle (4 frames), caminhada (6), interagir (2). Direita e esquerda (flip).',
+    'Protagonista 32x40. Idle (6 frames), caminhada (6), interagir (2). Direita e esquerda (flip).',
   );
   for (const name of Object.keys(knight.animations)) {
     const n = knight.animations[name].frames.length;
@@ -90,6 +94,20 @@ const blit = (ctx, sprite, anim, t, x, y, scale, flip) =>
       );
     }
   }
+}
+
+/* ---- Luz sobre o cavaleiro ---- */
+{
+  const row = section(
+    'Luz sobre o cavaleiro',
+    'A borda da armadura recebe a luz de cada lugar: lua no santuário, chamas da fogueira e das tochas, céu de tempestade na torre e o clarão do relâmpago.',
+  );
+  const names = { moon: 'lua', fire: 'fogo', storm: 'tempestade', bolt: 'relâmpago' };
+  for (const light of Object.keys(LIGHTS))
+    for (const [dir, side] of [[-1, 'esq'], [1, 'dir']])
+      cell(row, `${names[light]} (${side})`, 32, 40, 4, (ctx, t) =>
+        blit(ctx, litSprite(knight, light, dir), 'idle', t, 0, 0, 4, false),
+      );
 }
 
 /* ---- Retrato ---- */
@@ -188,13 +206,13 @@ const blit = (ctx, sprite, anim, t, x, y, scale, flip) =>
   const p = document.createElement('p');
   p.className = 'note';
   p.textContent =
-    'Janela do jogo (repositório, relíquia, contato e grimório), gerada por renderPanel() e panel.css. A moldura de pedra com musgo, rachadura e rebites, o tile escuro, as réguas gravadas, as placas dos botões (secundária e brasa) e a vela do canto são pixel art (src/art/ui/panel.js) aplicada por border-image em escala inteira, no mesmo tamanho de pixel do jogo.';
+    'Janela do jogo (repositório, relíquia, contato e grimório), gerada por renderPanel() e panel.css. O objeto aberto fica em pé sobre a laje, entre duas velas. A moldura com filete de bronze e cantoneiras, a face lisa, a régua com florão e as placas gravadas dos botões são pixel art (src/art/ui/panel.js) aplicada por border-image em escala inteira, no mesmo tamanho de pixel do jogo.';
   app.append(p);
   const row = document.createElement('div');
   row.className = 'row panel-demo';
   app.append(row);
   const samples = [
-    repoContent({
+    { ...repoContent({
       name: 'BeShuffle',
       description: 'Embaralhe suas playlists com um clique.',
       language: 'TypeScript',
@@ -204,10 +222,10 @@ const blit = (ctx, sprite, anim, t, x, y, scale, flip) =>
       pushedAt: '2026-01-30T12:00:00Z',
       url: 'https://github.com/perondi09/BeShuffle',
       homepage: 'https://example.com',
-    }),
-    relicContent(profile.stacks.find((s) => s.id === 'aws')),
-    contactContent(profile.contacts[0]),
-    moreContent({ status: 'ready', remaining: 17, total: 23 }),
+    }), emblem: gravestoneSprite },
+    { ...relicContent(profile.stacks.find((s) => s.id === 'aws')), emblem: relics.aws },
+    { ...contactContent(profile.contacts[0]), emblem: scrollSprite },
+    { ...moreContent({ status: 'ready', remaining: 17, total: 23 }), emblem: grimoire },
   ];
   samples.forEach((content, i) => {
     const wrap = document.createElement('div');
@@ -224,7 +242,7 @@ const blit = (ctx, sprite, anim, t, x, y, scale, flip) =>
 {
   const row = section(
     'Peças da janela',
-    'Moldura 9-slice 44x44 (canto 10, borda repetida), tile de pedra 16x16, botões 24x16 (repouso e foco), fechar, réguas, vela (2 quadros) e gema dos tópicos.',
+    'Moldura 9-slice 60x60 (cantoneira 18, borda 10 repetida), face de pedra 32x32, botões 24x16 (repouso e foco), fechar, régua, vela (2 quadros) e gema dos tópicos.',
   );
   const S = 4;
   for (const sprite of panelSprites) {
@@ -260,23 +278,24 @@ const blit = (ctx, sprite, anim, t, x, y, scale, flip) =>
   const notes = {
     ruinas:
       'Arcos góticos em ruínas, castelo distante, lua, névoa e o ponto de descanso (fogueira).',
-    catacumbas: 'Cofres subterrâneos, pilares, nichos com caveiras e tochas com luz tremeluzente.',
-    torre: 'Torre alta num penhasco, corvos em voo, nuvens correndo, chuva e relâmpagos.',
+    catacumbas: 'Cofres subterrâneos, pilares, nichos com caveiras, urnas, teias e velas, lustre de ferro e tochas com luz tremeluzente.',
+    torre: 'Torre alta num penhasco, corvos em voo, nuvens correndo, chuva, poças e relâmpagos.',
   };
 
+  const lights = { ruinas: 'moon', catacumbas: 'fire', torre: 'storm' };
   const hd = document.createElement('h2');
-  hd.textContent = `Cavaleiro no Santuário das relíquias (escala ${SC}x)`;
+  hd.textContent = `Cavaleiro nas três zonas (escala ${SC}x)`;
   app.append(hd);
   const pn = document.createElement('p');
   pn.className = 'note';
   pn.textContent =
-    'Caminhada em loop sobre a cena (a): fundo, cavaleiro, depois névoa e vinheta em primeiro plano.';
+    'Caminhada em loop sobre cada cena, com a luz do lugar: fundo, cavaleiro, depois névoa, chuva e vinheta em primeiro plano.';
   app.append(pn);
-  {
-    const scene = scenes[0];
+  for (const scene of scenes) {
     const { canvas, ctx } = makeCanvas(SCENE_W, SCENE_H, 1);
     canvas.style.width = `${SCENE_W * SC}px`;
     canvas.style.height = `${SCENE_H * SC}px`;
+    canvas.className = 'scene';
     app.append(canvas);
     animated.push({
       ctx,
@@ -286,7 +305,8 @@ const blit = (ctx, sprite, anim, t, x, y, scale, flip) =>
         scene.paintBackground(c, t);
         const x = ((t * 34) % (SCENE_W + 64)) - 32;
         const f = animFrame(knight, 'walk', t);
-        c.drawImage(getSpriteCanvas(knight, f, 1, false), Math.round(x), scene.groundY - 39);
+        groundShadow(c, x, scene.groundY + 1, 20);
+        c.drawImage(getSpriteCanvas(litSprite(knight, lights[scene.id], 1), f, 1, false), Math.round(x) - 16, scene.groundY - 39);
         scene.paintForeground(c, t);
       },
     });

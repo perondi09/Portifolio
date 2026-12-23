@@ -125,7 +125,7 @@ function cape(g, dy, amp, phase) {
   for (let y = top; y <= bottom; y++) {
     const t = (y - top) / (bottom - top);
     const sway = Math.round(amp * t * 1.1 + Math.sin(phase + y * 0.45) * 0.9 * t);
-    const xl = 12 - Math.round(t * 4) - sway;
+    const xl = 12 - Math.round(t * 5) - sway; // abre em sino: capa cheia, silhueta legível
     const xr = 15;
     for (let x = xl; x <= xr; x++) {
       const hem = 34 + ((x * 7 + 3) % 4) - (x % 2);
@@ -133,7 +133,7 @@ function cape(g, dy, amp, phase) {
       let c = 'r';
       if ((x + (y >> 2)) % 4 === 0) c = 'd';
       else if (x >= xr - 1) c = 'd';
-      else if ((x * 3 + y) % 7 === 0) c = 't';
+      else if (x <= xl + 1 || (x * 3 + y) % 7 === 0) c = 't'; // barra clara na borda de fora
       g.set(x, y, c);
     }
   }
@@ -203,12 +203,17 @@ function drawKnight({
   return g;
 }
 
+// respiração em 6 quadros: a capa completa uma onda (fase 2π) e o penacho balança com atraso
 const idle = [
-  { dy: 0, capeAmp: 1, capePhase: 0, plumeSway: 0 },
-  { dy: 0, capeAmp: 2, capePhase: 1.3, plumeSway: 1 },
-  { dy: 1, capeAmp: 3, capePhase: 2.6, plumeSway: 1 },
-  { dy: 1, capeAmp: 2, capePhase: 3.9, plumeSway: 0 },
-].map((p) => drawKnight({ ...p, front: [2, 0], back: [-3, 0] }));
+  { dy: 0, capeAmp: 1, plumeSway: 0 },
+  { dy: 0, capeAmp: 2, plumeSway: 1 },
+  { dy: 1, capeAmp: 3, plumeSway: 2 },
+  { dy: 1, capeAmp: 3, plumeSway: 2 },
+  { dy: 1, capeAmp: 2, plumeSway: 1 },
+  { dy: 0, capeAmp: 1, plumeSway: 0 },
+].map((p, i, all) =>
+  drawKnight({ ...p, capePhase: (i / all.length) * Math.PI * 2, front: [2, 0], back: [-3, 0] }),
+);
 
 // ciclo de 6 frames: perna A (frente) / perna B (trás) defasadas em 3 frames.
 // Passada larga (+-5) e pé levantado alto no cruzamento; o corpo sobe 1px na passagem (dy 0)
@@ -258,6 +263,10 @@ const interact = [
   }),
 ];
 
+const WALK_AT = idle.length;
+const INTERACT_AT = WALK_AT + walk.length;
+const indexes = (list, from = 0) => list.map((_, i) => from + i);
+
 export const knight = defineSprite({
   name: 'knight',
   label: 'Cavaleiro',
@@ -265,8 +274,8 @@ export const knight = defineSprite({
   height: H,
   frames: [...idle, ...walk, ...interact],
   animations: {
-    idle: { frames: [0, 1, 2, 3], fps: 3 },
-    walk: { frames: [4, 5, 6, 7, 8, 9], fps: 9 },
-    interact: { frames: [10, 11], fps: 3 },
+    idle: { frames: indexes(idle), fps: 5 },
+    walk: { frames: indexes(walk, WALK_AT), fps: 9 },
+    interact: { frames: indexes(interact, INTERACT_AT), fps: 3 },
   },
 });

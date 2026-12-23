@@ -15,6 +15,10 @@ const WINDOWS = [
   [TOWER_CX - 12, 88, 3, 8], [TOWER_CX + 9, 88, 3, 8],
 ];
 
+// poças no chão da trilha [centro x, y, meia-largura]
+const PUDDLES = [[22, 172, 13], [76, 174, 17], [112, 171, 9], [148, 173, 14]];
+const SPLASHES = 16;
+
 const CLIFF_X0 = 160; // primeira coluna da encosta (começa escondida atrás do chão próximo)
 const TOWER_HALF = 21; // meia-largura da base da torre + folga
 
@@ -344,6 +348,13 @@ function buildNear(seed) {
       g.set(x, y, tree.get(x - 1, y) !== 'k' || tree.get(x, y - 1) !== 'k' ? 'a' : 'k');
     }
   }
+  // poças: fundo escuro, céu refletido e um fio de luz na borda de cima
+  for (const [x, y, half] of PUDDLES) {
+    g.ellipse(x, y, half, 3, 'k');
+    g.ellipse(x, y, half - 1, 2.2, 'n');
+    g.ellipse(x + 1, y, half - 4, 1.2, 's');
+    g.rect(x - half + 4, y - 3, half, 1, 'b');
+  }
   // marcos de pedra ao longo da trilha
   for (const x of [96, 130]) {
     g.rect(x, 146, 5, 14, 'a'); g.rect(x, 146, 5, 1, 'h'); g.rect(x + 4, 147, 1, 13, 'd');
@@ -371,6 +382,30 @@ const DROPS = (() => {
  * Retorna { x, age, k } do raio ativo em t (age em segundos desde a descarga) ou null.
  */
 const CYCLE = 7;
+
+/** Brilho que corre nas poças e respingos da chuva no chão da trilha (determinístico em t). */
+function paintWetGround(ctx, t) {
+  fillStyle(ctx, 'u');
+  for (const [x, y, half] of PUDDLES) {
+    const drift = Math.round(Math.sin(t * 1.4 + x) * 2);
+    ctx.fillRect(x - (half >> 1) + drift, y - 1, half >> 1, 1);
+    ctx.fillRect(x + 2 - drift, y + 1, half >> 2, 1);
+  }
+  fillStyle(ctx, 'l');
+  for (let i = 0; i < SPLASHES; i++) {
+    const beat = t * 2.6 + i * 0.37;
+    const age = beat - Math.floor(beat);
+    if (age > 0.45) continue;
+    const rng = mulberry32(Math.floor(beat) * 97 + i * 13);
+    const x = Math.floor(rng() * 180);
+    const y = 168 + Math.floor(rng() * 8);
+    const spread = age < 0.2 ? 1 : 2;
+    ctx.fillRect(x - spread, y - spread, 1, 1);
+    ctx.fillRect(x + spread, y - spread, 1, 1);
+    if (spread === 1) ctx.fillRect(x, y, 1, 1);
+  }
+}
+
 export function lightningAt(t, seed = 3303) {
   if (t < 0) return null;
   const k = Math.floor(t / CYCLE);
@@ -473,6 +508,7 @@ export function createTorreScene(seed = 3303) {
 
   function paintNear(ctx, t) {
     near.blit(ctx);
+    paintWetGround(ctx, t);
     // corvo na trilha
     renderSprite(ctx, crow, animFrame(crow, 'idle', t + 0.4), 96 - 6, 133, 1, false);
   }

@@ -9,6 +9,7 @@ import { layoutWorld, zoneAt } from '../engine/world.js';
 import { createPanels } from '../ui/panels.js';
 import { createHud } from '../ui/hud.js';
 import { createListMode } from '../ui/listMode.js';
+import { FootDust } from './FootDust.js';
 import { InteractionTimer } from './InteractionTimer.js';
 import { Knight } from './Knight.js';
 import { RepoCatalog } from './RepoCatalog.js';
@@ -39,6 +40,7 @@ export class Game {
     this.layout = layoutWorld(0);
     this.interactables = buildInteractables(this.layout, profile, []);
     this.knight = new Knight(this.layout.spawnX);
+    this.dust = new FootDust();
     this.camX = 0;
     this.near = null;
     this.zoneId = '';
@@ -166,6 +168,11 @@ export class Game {
     this.near = this.panels.isOpen() ? null : nearestInteractable(k.x, this.interactables);
     this.updateInteraction(dt, locked);
     k.tick(dt);
+    this.dust.tick(dt, {
+      x: k.x,
+      facing: k.facing,
+      walking: k.anim === 'walk' && !this.reducedMotion,
+    });
     this.updateCamera(dt);
   }
 
@@ -205,7 +212,7 @@ export class Game {
       profile,
       moreInfo: () => this.catalog.moreInfo(),
     });
-    if (content) this.panels.open(content);
+    if (content) this.panels.open({ ...content, emblem: interactable.emblem });
   }
 
   render() {
@@ -217,6 +224,8 @@ export class Game {
       interactables: this.interactables,
       near: this.near,
       knight: this.knight,
+      zoneId: this.zoneId,
+      dust: this.dust.points(),
       reposStatus: status,
       reposMessage: detail?.message,
       repoCount: repos.length,

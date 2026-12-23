@@ -19,6 +19,10 @@ export const promptAlpha = (t) => 0.875 + 0.125 * Math.sin(t * 6);
 export const LABEL_DY = 14;
 export const PROMPT_DY = 5;
 
+/** Folga (px nativos) entre o texto e a borda da placa; menor na horizontal, para não invadir as portas. */
+const PLATE_PAD_X = 2;
+const PLATE_PAD_Y = 3;
+
 /** Topo visual (y) do objeto. */
 export const topOf = (it) => it.top;
 
@@ -28,17 +32,17 @@ export const spriteBox = (it) => it.box;
 /** Texto do rótulo como desenhado (túmulos truncam ao espaço entre vizinhos). */
 export const labelText = (it, small, scale, gateStep) => it.labelText(small, scale, gateStep);
 
-/** Caixa do rótulo + aviso, incluindo a placa escura atrás do texto (1px). */
+/** Caixa do rótulo + aviso, incluindo a placa atrás do texto. */
 export function calloutBox(it, { scale, dpr = 1, touch = false, gateStep = 64 }) {
   const { small } = labelSizes(scale, dpr);
   const cw = small / scale;
   const chars = Math.max(labelText(it, small, scale, gateStep).length, promptText(touch).length);
-  const half = (chars * cw) / 2 + 1;
+  const half = (chars * cw) / 2 + PLATE_PAD_X;
   return {
     l: it.x - half,
     r: it.x + half,
-    t: it.top - LABEL_DY - cw - 1,
-    b: it.top - PROMPT_DY + 1,
+    t: it.top - LABEL_DY - cw - PLATE_PAD_Y,
+    b: it.top - PROMPT_DY + PLATE_PAD_Y,
   };
 }
 

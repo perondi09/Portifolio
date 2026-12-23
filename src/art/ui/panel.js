@@ -7,102 +7,98 @@
  * texturas têm o mesmo tamanho de pixel da arte do jogo. Sem gradientes, sem desfoque.
  *
  * Fatias (use as mesmas em `panel.css` via `--px`):
- *   moldura   44x44, canto 10, borda repetida de 24 px
- *   botão     24x16, laterais 8 (ponteiras de ferro), topo/base 5, miolo uniforme
+ *   moldura   60x60, fatia 18 (cantoneira), borda opaca de 10 px, trecho repetido de 24 px
+ *   botão     24x16, laterais 8 (quinas chanfradas), topo/base 5, miolo uniforme
  */
 import { Grid, defineSprite } from '../builder.js';
 import { mulberry32 } from '../render.js';
 
-export const FRAME_SIZE = 44;
-export const FRAME_EDGE = 10; // espessura da borda = tamanho do canto
-export const FILL_SIZE = 16;
+export const FRAME_SIZE = 60;
+export const FRAME_EDGE = 10; // espessura opaca da borda
+export const FRAME_SLICE = 18; // fatia do 9-slice: a cantoneira avança sobre o miolo
+export const FILL_SIZE = 32;
 export const BTN_W = 24;
 export const BTN_H = 16;
 export const BTN_SLICE_X = 8;
 export const BTN_SLICE_Y = 5;
 export const CLOSE_SIZE = 15;
 export const RULE_H = 7;
-export const RULE_CAP_W = 11;
+export const RULE_CENTER_W = 27;
 export const RULE_MID_W = 8;
 export const CANDLE_W = 7;
 export const CANDLE_H = 14;
 export const GEM_SIZE = 5;
 
 /* ------------------------------ moldura de pedra ------------------------------ */
-// Juntas dos blocos (posição ao longo da borda, período 24): duas fiadas deslocadas.
-const JOINTS_A = new Set([0, 9, 16]);
-const JOINTS_B = new Set([5, 13, 20]);
-
+/** Perfil da borda, de fora para dentro: laje lisa, sulco e filete de bronze. */
 function edgeCell(depth, t, side, rnd) {
-  const r = rnd();
-  if (depth === 0 || depth === FRAME_EDGE - 1) return 'k';
-  if (depth === 1) return side === 'top' || side === 'left' ? 'g' : 'h';
-  if (depth === 5) return r < 0.12 ? 'k' : 'd'; // junta horizontal entre as fiadas
-  const inA = depth <= 4;
-  const joints = inA ? JOINTS_A : JOINTS_B;
-  if (joints.has(t)) return 'd';
-  const first = depth === 2 || depth === 6;
-  const last = depth === 4 || depth === 8;
-  if (first) return r < 0.12 ? 'g' : 'h';
-  if (last) return r < 0.3 ? 'd' : 'a';
-  return r < 0.07 ? 'h' : r < 0.14 ? 'd' : 'a';
+  const lit = side === 'top' || side === 'left';
+  switch (depth) {
+    case 0:
+    case 6:
+    case 9:
+      return 'k';
+    case 1:
+      return lit ? 'g' : 'h';
+    case 5:
+      return 'd';
+    case 7:
+      return t % 8 === 3 ? 'o' : 't';
+    case 8:
+      return 'r';
+    default: {
+      const r = rnd();
+      if (depth === 2 && lit) return 'h';
+      return r < 0.05 ? 'h' : r < 0.12 ? 'd' : 'a';
+    }
+  }
 }
 
-function cornerCell(lx, ly, side, rnd) {
-  // lx, ly = distância local ao canto (0..9). Mesmo desenho nos quatro cantos.
-  const d = Math.min(lx, ly);
-  const r = rnd();
-  if (d === 0 || d === FRAME_EDGE - 1) return 'k';
-  if (d === 1) return side === 'top' || side === 'left' ? 'g' : 'h';
-  if (d === 2) return 'h';
-  if (d === FRAME_EDGE - 2) return 'd';
-  return r < 0.08 ? 'h' : r < 0.16 ? 'd' : 'a';
-}
+/** Cantoneira (canto superior esquerdo): bloco de pedra com gema de brasa e pontas de bronze. */
+const CORNER = [
+  '..kkkkkkkkkkkkkkkk',
+  '.kgggggggggggggkgg',
+  'kgghhhhhhhhhhhakhh',
+  'kghaaaaaaaaaaadkaa',
+  'kghaaaakkaaaaadkaa',
+  'kghaaakttkaaaadkdd',
+  'kghaaktootkaaadkkk',
+  'kghaktoyyotkaadktt',
+  'kghaktoyyotkaadkrr',
+  'kghaaktootkaaadkkk',
+  'kghaaakttkaaaadk..',
+  'kghaaaakkaaaaadktk',
+  'kghaaaaaaaaaaadkk.',
+  'kghaaaaaaaaaaadk..',
+  'kadddddddddddddk..',
+  'kkkkkkkkkkkkkkkttk',
+  'kghaadktrk.k..ktok',
+  'kghaadktrkktk..kk.',
+];
 
 function buildFrame() {
   const N = FRAME_SIZE;
-  const E = FRAME_EDGE;
+  const C = FRAME_SLICE;
   const g = new Grid(N, N);
   const rnd = mulberry32(0x7a11);
-  for (let y = 0; y < N; y++) {
-    for (let x = 0; x < N; x++) {
-      const nearX = x < E ? 'left' : x >= N - E ? 'right' : null;
-      const nearY = y < E ? 'top' : y >= N - E ? 'bottom' : null;
-      if (!nearX && !nearY) continue; // miolo transparente (vira o tile de pedra no CSS)
-      if (nearX && nearY) {
-        const lx = nearX === 'left' ? x : N - 1 - x;
-        const ly = nearY === 'top' ? y : N - 1 - y;
-        const side = ly <= lx ? nearY : nearX;
-        g.set(x, y, cornerCell(lx, ly, side, rnd));
-      } else if (nearY) {
-        const depth = nearY === 'top' ? y : N - 1 - y;
-        g.set(x, y, edgeCell(depth, (x - E) % 24, nearY, rnd));
-      } else {
-        const depth = nearX === 'left' ? x : N - 1 - x;
-        g.set(x, y, edgeCell(depth, (y - E) % 24, nearX, rnd));
-      }
+  for (let i = C; i < N - C; i++) {
+    for (let depth = 0; depth < FRAME_EDGE; depth++) {
+      const t = i - C;
+      g.set(i, depth, edgeCell(depth, t, 'top', rnd));
+      g.set(i, N - 1 - depth, edgeCell(depth, t, 'bottom', rnd));
+      g.set(depth, i, edgeCell(depth, t, 'left', rnd));
+      g.set(N - 1 - depth, i, edgeCell(depth, t, 'right', rnd));
     }
   }
-  // cantos: rebite de ferro, quina lascada e rachadura/musgo
-  const corners = [
-    [0, 0, 1, 1],
-    [N - 1, 0, -1, 1],
-    [0, N - 1, 1, -1],
-    [N - 1, N - 1, -1, -1],
-  ];
-  for (const [ox, oy, sx, sy] of corners) {
-    const at = (lx, ly, ch) => g.set(ox + sx * lx, oy + sy * ly, ch);
-    for (let i = 3; i <= 6; i++) for (let j = 3; j <= 6; j++) at(i, j, 'k'); // buraco do rebite
-    at(4, 4, 'g'); at(5, 4, 'g'); at(4, 5, 'g'); at(5, 5, 'h'); // cabeça do rebite
-    at(0, 0, '.'); at(1, 0, '.'); at(0, 1, '.'); // quina chanfrada
-    at(2, 0, 'k'); at(0, 2, 'k'); at(1, 1, 'k');
-  }
-  // canto superior direito: rachadura. canto inferior esquerdo: musgo pendurado.
-  [[N - 8, 2], [N - 9, 3], [N - 8, 4], [N - 7, 5], [N - 8, 7]].forEach(([x, y]) => g.set(x, y, 'k'));
-  [[2, N - 9, 'm'], [2, N - 8, 'e'], [3, N - 8, 'm'], [2, N - 7, 'e'], [8, N - 3, 'e'], [9, N - 3, 'm'], [10, N - 2, 'm'], [11, N - 3, 'e']]
-    .forEach(([x, y, ch]) => g.set(x, y, ch));
-  // musgo no alto da borda (uma tufa por ladrilho de 24)
-  [[17, 1, 'e'], [18, 1, 'e'], [19, 1, 'm'], [17, 2, 'm'], [18, 2, 'm']].forEach(([x, y, ch]) => g.set(x, y, ch));
+  CORNER.forEach((row, y) =>
+    [...row].forEach((ch, x) => {
+      for (const px of [x, N - 1 - x]) for (const py of [y, N - 1 - y]) g.set(px, py, ch);
+    }),
+  );
+  // desgaste: musgo no pé esquerdo e uma rachadura no alto direito
+  [[2, 6, 'm'], [2, 5, 'e'], [3, 4, 'e'], [2, 4, 'm'], [4, 3, 'm'], [3, 3, 'e'], [5, 3, 'e']]
+    .forEach(([x, up, ch]) => g.set(x, N - up, ch));
+  [[4, 3], [5, 4], [4, 5], [4, 6]].forEach(([x, y]) => g.set(N - x, y, 'k'));
   return g;
 }
 
@@ -116,20 +112,16 @@ export const panelFrame = defineSprite({
 });
 
 /* ------------------------------ tile de pedra escura ------------------------------ */
+// Face polida da laje: lisa de propósito (nada de juntas atrás do texto), só alguns grãos.
 function buildFill() {
   const g = new Grid(FILL_SIZE, FILL_SIZE, 'd');
   const rnd = mulberry32(0x51de);
-  for (let y = 0; y < FILL_SIZE; y++) {
-    for (let x = 0; x < FILL_SIZE; x++) {
-      const r = rnd();
-      if (r < 0.09) g.set(x, y, 'n');
-      else if (r < 0.115) g.set(x, y, 'k');
-    }
+  for (let i = 0; i < 9; i++) {
+    const x = Math.floor(rnd() * (FILL_SIZE - 2));
+    const y = Math.floor(rnd() * FILL_SIZE);
+    g.set(x, y, 'k');
+    if (i % 3 === 0) g.set(x + 1, y, 'n');
   }
-  // junta de bloco fina, sempre em 'n' (não atrapalha a leitura)
-  for (let x = 0; x < FILL_SIZE; x++) if (x % 5 !== 3) g.set(x, 0, 'n');
-  for (let y = 0; y < 8; y++) g.set(0, y, 'n');
-  for (let y = 8; y < FILL_SIZE; y++) g.set(8, y, 'n');
   return g;
 }
 
@@ -142,49 +134,38 @@ export const panelFill = defineSprite({
   animations: {},
 });
 
-/* ------------------------------ botões (placas de ferro) ------------------------------ */
+/* ------------------------------ botões (placas gravadas) ------------------------------ */
 const BTN_VARIANTS = {
-  // outline: contorno; hi/body/shade: face. Hover/foco = contorno de brasa.
-  stone: { outline: 'k', hi: 'u', body: 'b', shade: 'n' },
-  stoneHover: { outline: 'y', hi: 'u', body: 'b', shade: 'n' },
-  ember: { outline: 'k', hi: 'y', body: 'o', shade: 't' },
-  emberHover: { outline: 'f', hi: 'f', body: 'y', shade: 'o' },
+  // outline: contorno; hi/body/shade: face; inlay: filete gravado. Foco = contorno e filete em brasa.
+  stone: { outline: 'k', hi: 'h', body: 'a', shade: 'd', inlay: 'd' },
+  stoneHover: { outline: 'y', hi: 'h', body: 'a', shade: 'd', inlay: 'o' },
+  ember: { outline: 'k', hi: 't', body: 'r', shade: 'd', inlay: 'o' },
+  emberHover: { outline: 'f', hi: 'o', body: 'r', shade: 'd', inlay: 'y' },
 };
 
-function buildButton({ outline, hi, body, shade }) {
+function buildButton({ outline, hi, body, shade, inlay }) {
   const g = new Grid(BTN_W, BTN_H);
-  const capW = BTN_SLICE_X;
-  for (let y = 0; y < BTN_H; y++) {
-    for (let x = 0; x < BTN_W; x++) {
-      const lx = x < capW ? x : x >= BTN_W - capW ? BTN_W - 1 - x : -1; // coluna da ponteira (0 = borda)
-      const edge = y === 0 || y === BTN_H - 1;
-      let ch;
-      if (edge) ch = outline;
-      else if (lx === 0) ch = outline;
-      else if (lx >= 0) {
-        // ponteira de ferro: bisel claro, corpo, sombra junto ao rosto da placa e risco que separa
-        if (lx === 1) ch = 'g';
-        else if (lx === capW - 1) ch = 'k';
-        else if (lx === capW - 2) ch = 'a';
-        else ch = y === 1 || y === 2 ? 'g' : y >= BTN_H - 3 ? 'a' : 'h';
-      } else if (y === 1) ch = hi;
-      else if (y >= BTN_H - 3) ch = shade;
-      else ch = body;
-      g.set(x, y, ch);
-    }
-  }
-  // rebites (topo e base, dentro das fatias que não esticam): anel escuro + cabeça clara
-  for (const cx of [3, BTN_W - 5]) {
-    for (const cy of [2, BTN_H - 4]) {
-      for (let j = -1; j <= 2; j++) for (let i = -1; i <= 2; i++) g.set(cx + i, cy + j, 'k');
-      g.set(cx, cy, 'x');
-      g.set(cx + 1, cy, 'g');
-      g.set(cx, cy + 1, 'g');
-      g.set(cx + 1, cy + 1, 'h');
-    }
-  }
-  // quinas chanfradas
-  for (const [x, y] of [[0, 0], [BTN_W - 1, 0], [0, BTN_H - 1], [BTN_W - 1, BTN_H - 1]]) g.set(x, y, '.');
+  const R = BTN_W - 1;
+  const B = BTN_H - 1;
+  /** Mesmo pixel nas quatro quinas. */
+  const corners = (x, y, ch) => {
+    for (const px of [x, R - x]) for (const py of [y, B - y]) g.set(px, py, ch);
+  };
+  g.rect(0, 0, BTN_W, BTN_H, outline);
+  g.rect(1, 1, BTN_W - 2, BTN_H - 2, body);
+  g.rect(1, 1, BTN_W - 2, 1, hi);
+  g.rect(1, B - 1, BTN_W - 2, 1, shade);
+  // filete gravado, com as quinas recortadas para dentro
+  g.rect(5, 3, BTN_W - 10, 1, inlay);
+  g.rect(5, B - 3, BTN_W - 10, 1, inlay);
+  g.rect(3, 5, 1, BTN_H - 10, inlay);
+  g.rect(R - 3, 5, 1, BTN_H - 10, inlay);
+  corners(4, 4, inlay);
+  // quinas chanfradas em degrau
+  corners(0, 0, '.');
+  corners(1, 0, '.');
+  corners(0, 1, '.');
+  corners(1, 1, outline);
   return g;
 }
 
@@ -199,7 +180,7 @@ function makeButton(key, label) {
   });
 }
 
-export const panelButtonStone = makeButton('stone', 'Janela: botão secundário (pedra e ferro)');
+export const panelButtonStone = makeButton('stone', 'Janela: botão secundário (pedra)');
 export const panelButtonStoneHover = makeButton('stoneHover', 'Janela: botão secundário em foco');
 export const panelButtonEmber = makeButton('ember', 'Janela: botão principal (brasa)');
 export const panelButtonEmberHover = makeButton('emberHover', 'Janela: botão principal em foco');
@@ -210,18 +191,14 @@ function buildClose(active) {
   const g = new Grid(S, S);
   g.rect(0, 0, S, S, active ? 'y' : 'k');
   g.rect(1, 1, S - 2, S - 2, 'a');
-  g.rect(1, 1, S - 2, 1, 'g');
-  g.rect(1, 1, 1, S - 2, 'g');
+  g.rect(1, 1, S - 2, 1, 'h');
+  g.rect(1, 1, 1, S - 2, 'h');
   g.rect(S - 2, 2, 1, S - 3, 'd');
   g.rect(2, S - 2, S - 3, 1, 'd');
-  g.rect(2, 2, S - 4, S - 4, 'h');
-  g.rect(3, 3, S - 6, S - 6, 'a');
-  const ink = active ? 'f' : 'x';
+  const ink = active ? 'f' : 'w';
   for (let i = 0; i < 7; i++) {
     g.set(4 + i, 4 + i, ink);
-    g.set(5 + i, 4 + i, ink);
     g.set(10 - i, 4 + i, ink);
-    g.set(9 - i, 4 + i, ink);
   }
   for (const [x, y] of [[0, 0], [S - 1, 0], [0, S - 1], [S - 1, S - 1]]) g.set(x, y, '.');
   return g;
@@ -237,34 +214,41 @@ export const panelClose = defineSprite({
 });
 
 /* ------------------------------ réguas gravadas ------------------------------ */
-function buildRuleCap() {
-  const g = new Grid(RULE_CAP_W, RULE_H);
-  const rows = [
-    '...k.......',
-    '..kgk......',
-    '.kgoogk....',
-    'kgoyfogkkkk',
-    '.kgoogk.hhh',
-    '..kgk......',
-    '...k.......',
-  ];
-  g.stamp(rows, 0, 0);
+/** Florão central da régua: gema de brasa entre duas pontas de bronze (metade esquerda + eixo). */
+const RULE_CENTER_HALF = [
+  '.............k',
+  '............kt',
+  '....kkk....kto',
+  'ttttttttkkktoy',
+  'kkkkrrrkkkkkto',
+  '....kkk.....kt',
+  '.............k',
+];
+
+function buildRuleCenter() {
+  const g = new Grid(RULE_CENTER_W, RULE_H);
+  RULE_CENTER_HALF.forEach((row, y) =>
+    [...row].forEach((ch, x) => {
+      g.set(x, y, ch);
+      g.set(RULE_CENTER_W - 1 - x, y, ch);
+    }),
+  );
   return g;
 }
 
 function buildRuleMid() {
   const g = new Grid(RULE_MID_W, RULE_H);
-  g.rect(0, 3, RULE_MID_W, 1, 'k');
-  g.rect(0, 4, RULE_MID_W, 1, 'h');
+  g.rect(0, 3, RULE_MID_W, 1, 't');
+  g.rect(0, 4, RULE_MID_W, 1, 'k');
   return g;
 }
 
-export const panelRuleCap = defineSprite({
-  name: 'panel_rule_cap',
-  label: 'Janela: régua gravada, ponta com losango',
-  width: RULE_CAP_W,
+export const panelRuleCenter = defineSprite({
+  name: 'panel_rule_center',
+  label: 'Janela: régua gravada, florão central',
+  width: RULE_CENTER_W,
   height: RULE_H,
-  frames: [buildRuleCap()],
+  frames: [buildRuleCenter()],
   animations: {},
 });
 
@@ -296,7 +280,7 @@ function buildCandle(i) {
 
 export const panelCandle = defineSprite({
   name: 'panel_candle',
-  label: 'Janela: vela do canto (2 quadros)',
+  label: 'Janela: vela do altar (2 quadros)',
   width: CANDLE_W,
   height: CANDLE_H,
   frames: [buildCandle(0), buildCandle(1)],
@@ -322,7 +306,7 @@ export const PANEL_ART = Object.freeze({
   btnEmberHover: [panelButtonEmberHover, 0],
   close: [panelClose, 0],
   closeFocus: [panelClose, 1],
-  ruleCap: [panelRuleCap, 0],
+  ruleCenter: [panelRuleCenter, 0],
   ruleMid: [panelRuleMid, 0],
   candle0: [panelCandle, 0],
   candle1: [panelCandle, 1],
@@ -337,7 +321,7 @@ export const panelSprites = [
   panelButtonEmber,
   panelButtonEmberHover,
   panelClose,
-  panelRuleCap,
+  panelRuleCenter,
   panelRuleMid,
   panelCandle,
   panelGem,
@@ -348,13 +332,12 @@ export const panelSprites = [
  * o teste confirma contraste mínimo de 4,5:1 (WCAG AA) com os valores hex da paleta.
  */
 export const PANEL_TEXT_PAIRS = Object.freeze([
-  { role: 'título', fg: 'x', bg: 'tile' },
+  { role: 'título', fg: 'f', bg: 'tile' },
   { role: 'descrição', fg: 'w', bg: 'tile' },
   { role: 'meta, linguagem e tópicos', fg: 'g', bg: 'tile' },
   { role: 'par do cabeçalho', fg: 'w', bg: 'tile' },
   { role: 'valor do cabeçalho', fg: 'f', bg: 'tile' },
   { role: 'dica', fg: 'y', bg: 'tile' },
-  { role: 'botão secundário', fg: 'x', bg: 'b' },
-  { role: 'botão principal', fg: 'k', bg: 'o' },
-  { role: 'botão principal em foco', fg: 'k', bg: 'y' },
+  { role: 'botão secundário', fg: 'x', bg: 'a' },
+  { role: 'botão principal', fg: 'f', bg: 'r' },
 ]);

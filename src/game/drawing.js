@@ -6,6 +6,26 @@ export function blit(ctx, sprite, frame, x, y, flip = false) {
   ctx.drawImage(getSpriteCanvas(sprite, frame, 1, flip), Math.round(x), Math.round(y));
 }
 
+/**
+ * Sombra de contato: elipse achatada de borda pontilhada sob os pés/base, centrada em `cx`.
+ * `floor` = linha logo abaixo dos pés.
+ */
+export function groundShadow(ctx, cx, floor, width) {
+  ctx.fillStyle = PALETTE.k;
+  const left = Math.round(cx - width / 2);
+  [0, 2, 6].forEach((inset, row) => {
+    const y = floor - 1 + row;
+    const w = width - inset * 2;
+    if (w <= 0) return;
+    ctx.fillRect(left + inset, y, w, 1);
+    // borda pontilhada: a sombra se dissolve no chão
+    for (const d of [2, 4]) {
+      ctx.fillRect(left + inset - d + (row & 1), y, 1, 1);
+      ctx.fillRect(left + inset + w - 1 + d - (row & 1), y, 1, 1);
+    }
+  });
+}
+
 const SPARKLES = [
   [-12, 6, 0],
   [11, 14, 1.7],
