@@ -49,7 +49,7 @@ export const profileEn: Readonly<ProfileEn> = Object.freeze({
     beshuffle:
       "BeShuffle is for anyone who wants to hear something new and doesn't know where to start. It draws Spotify albums and has an album of the day that is the same for everyone. I built the whole project, from the Java and Spring Boot API and the React interface to the AWS infrastructure with Terraform.",
     portifolio:
-      'Portfolios are usually just a list, so I made mine a game: a knight walks through three zones and discovers my stacks, my projects and my contacts. I built it all in JavaScript, with 8-bit pixel art.',
+      'Portfolios are usually just a list, so I made mine a game: a knight walks through three zones and discovers my stacks, my projects and my contacts. I built it all in TypeScript, with 8-bit pixel art.',
   },
 
   /**

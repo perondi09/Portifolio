@@ -103,7 +103,7 @@ export const profile: Readonly<Profile> = Object.freeze({
     beshuffle:
       'O BeShuffle é para quem quer ouvir algo novo e não sabe por onde começar, ele sorteia álbuns do Spotify e traz um álbum do dia igual para todo mundo. Fiz o projeto inteiro, da API em Java com Spring Boot e da interface em React à infraestrutura na AWS com Terraform.',
     portifolio:
-      'Portfólio costuma ser só uma lista, então fiz o meu em forma de jogo, um cavaleiro anda por três zonas e descobre minhas stacks, meus projetos e meus contatos. Criei tudo em JavaScript, com a pixel art em 8 bits.',
+      'Portfólio costuma ser só uma lista, então fiz o meu em forma de jogo, um cavaleiro anda por três zonas e descobre minhas stacks, meus projetos e meus contatos. Criei tudo em TypeScript, com a pixel art em 8 bits.',
   }),
 
   zones: Object.freeze({
