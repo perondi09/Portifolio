@@ -1,6 +1,5 @@
-import { Grid, defineSprite } from '../builder.js';
-
-/** @import { RelicId, Sprite } from '../../types.ts' */
+import { Grid, defineSprite } from '../builder.ts';
+import type { RelicId, Sprite } from '../../types.ts';
 
 /**
  * Relíquias da stack: 32x32, 2 frames (0 = normal, 1 = brilho com faíscas).
@@ -11,8 +10,8 @@ const S = 32;
 const C = 16; // centro
 
 /* ----------------------------- glifos à mão ---------------------------- */
-/** @typedef {[glyph: keyof typeof GLYPHS, dy?: number]} Letter */
-/** @typedef {(glow: boolean) => Grid} DrawRelic */
+export type Letter = [glyph: keyof typeof GLYPHS, dy?: number];
+export type DrawRelic = (glow: boolean) => Grid;
 
 const GLYPHS = {
   a: ['.##.', '...#', '.###', '#..#', '.###'],
@@ -50,11 +49,8 @@ const GLYPHS = {
   dot: ['##', '##'],
 };
 
-/**
- * Estampa um glifo com sombra deslocada (1,1). Retorna a largura.
- * @type {(g: Grid, rows: string[], x: number, y: number, ch: string, shadow?: string) => number}
- */
-function glyph(g, rows, x, y, ch, shadow) {
+/** Estampa um glifo com sombra deslocada (1,1). Retorna a largura. */
+function glyph(g: Grid, rows: string[], x: number, y: number, ch: string, shadow?: string): number {
   if (shadow) {
     rows.forEach((row, j) => {
       for (let i = 0; i < row.length; i++) if (row[i] === '#') g.set(x + i + 1, y + j + 1, shadow);
@@ -66,11 +62,8 @@ function glyph(g, rows, x, y, ch, shadow) {
   return rows[0].length;
 }
 
-/**
- * Sequência de glifos com `gap` px entre eles, alinhados pela base (y = base).
- * @type {(g: Grid, items: Letter[], x: number, base: number, ch: string, shadow?: string, gap?: number) => number}
- */
-function word(g, items, x, base, ch, shadow, gap = 1) {
+/** Sequência de glifos com `gap` px entre eles, alinhados pela base (y = base). */
+function word(g: Grid, items: Letter[], x: number, base: number, ch: string, shadow?: string, gap = 1): number {
   let cx = x;
   for (const [key, dyOff = 0] of items) {
     const rows = GLYPHS[key];
@@ -79,18 +72,13 @@ function word(g, items, x, base, ch, shadow, gap = 1) {
   return cx - gap - x;
 }
 
-/** @type {(items: Letter[], gap?: number) => number} */
-function wordWidth(items, gap = 1) {
+function wordWidth(items: Letter[], gap = 1): number {
   return items.reduce((s, [k]) => s + GLYPHS[k][0].length + gap, -gap);
 }
 
-/**
- * "#" itálico: duas hastes inclinadas (2px) e duas barras horizontais (2px). 11x11.
- * @type {(g: Grid, x: number, y: number, ch: string, shadow?: string) => number}
- */
-function hash(g, x, y, ch, shadow) {
-  /** @type {(ox: number, oy: number, c: string) => void} */
-  const draw = (ox, oy, c) => {
+/** "#" itálico: duas hastes inclinadas (2px) e duas barras horizontais (2px). 11x11. */
+function hash(g: Grid, x: number, y: number, ch: string, shadow?: string): number {
+  const draw = (ox: number, oy: number, c: string): void => {
     for (let j = 0; j < 11; j++) {
       const off = Math.floor((10 - j) / 3);
       g.rect(ox + 2 + off, oy + j, 2, 1, c);
@@ -106,13 +94,9 @@ function hash(g, x, y, ch, shadow) {
   return 11;
 }
 
-/**
- * "C" grosso (7x11): anel elíptico com abertura à direita.
- * @type {(g: Grid, x: number, y: number, ch: string, shadow?: string) => number}
- */
-function bigC(g, x, y, ch, shadow) {
-  /** @type {(ox: number, oy: number, c: string) => void} */
-  const draw = (ox, oy, c) => {
+/** "C" grosso (7x11): anel elíptico com abertura à direita. */
+function bigC(g: Grid, x: number, y: number, ch: string, shadow?: string): number {
+  const draw = (ox: number, oy: number, c: string): void => {
     for (let j = 0; j < 11; j++) {
       for (let i = 0; i < 7; i++) {
         const nx = (i + 0.5 - 3.5) / 3.5;
@@ -133,15 +117,13 @@ function bigC(g, x, y, ch, shadow) {
 
 /* ------------------------------- formas -------------------------------- */
 // hexágono de ponta para cima
-/** @type {(x: number, y: number, cx: number, cy: number, R: number) => boolean} */
-function hexInside(x, y, cx, cy, R) {
+function hexInside(x: number, y: number, cx: number, cy: number, R: number): boolean {
   const dx = Math.abs(x + 0.5 - cx);
   const dy = Math.abs(y + 0.5 - cy);
   return dx <= R * 0.866 && dy <= R - dx * 0.5774;
 }
 
-/** @type {(g: Grid, cx: number, cy: number, R: number, rim: string, fill: string, hi: string) => void} */
-function hexagon(g, cx, cy, R, rim, fill, hi) {
+function hexagon(g: Grid, cx: number, cy: number, R: number, rim: string, fill: string, hi: string): void {
   for (let y = 0; y < g.h; y++) {
     for (let x = 0; x < g.w; x++) {
       if (!hexInside(x, y, cx, cy, R)) continue;
@@ -152,11 +134,8 @@ function hexagon(g, cx, cy, R, rim, fill, hi) {
   }
 }
 
-/**
- * Placa quadrada com bisel (claro em cima/esquerda, escuro embaixo/direita).
- * @type {(g: Grid, fill: string, light: string, dark: string) => void}
- */
-function plate(g, fill, light, dark) {
+/** Placa quadrada com bisel (claro em cima/esquerda, escuro embaixo/direita). */
+function plate(g: Grid, fill: string, light: string, dark: string): void {
   g.rect(2, 2, 28, 28, fill);
   g.rect(2, 2, 28, 1, light);
   g.rect(2, 2, 1, 28, light);
@@ -168,8 +147,7 @@ function plate(g, fill, light, dark) {
   g.rect(28, 3, 1, 26, dark);
 }
 
-/** @type {(g: Grid, x: number, y: number) => void} */
-function sparkle(g, x, y) {
+function sparkle(g: Grid, x: number, y: number): void {
   g.set(x, y, 'f');
   g.set(x - 1, y, 'y');
   g.set(x + 1, y, 'y');
@@ -177,8 +155,7 @@ function sparkle(g, x, y) {
   g.set(x, y + 1, 'y');
 }
 
-/** @type {(base: Grid, glow: boolean) => Grid} */
-function withGlow(base, glow) {
+function withGlow(base: Grid, glow: boolean): Grid {
   const out = new Grid(S, S);
   out.stamp(base.rows(), 0, 0);
   if (glow) {
@@ -191,8 +168,7 @@ function withGlow(base, glow) {
 }
 
 /* ------------------------------- relíquias ------------------------------ */
-/** @type {DrawRelic} */
-function node(glow) {
+function node(glow: boolean) {
   const g = new Grid(S, S);
   hexagon(g, C, C, 15, 'm', 'e', 'v');
   g.text('JS', 9, 12, 'm', 2, 1);
@@ -200,19 +176,16 @@ function node(glow) {
   return withGlow(g.outline('k'), glow);
 }
 
-/** @type {DrawRelic} */
-function typescript(glow) {
+function typescript(glow: boolean) {
   const g = new Grid(S, S);
   plate(g, 'i', 'l', 'b');
-  /** @type {Letter[]} */
-  const items = [['T'], ['S']];
+  const items: Letter[] = [['T'], ['S']];
   const w = wordWidth(items, 2);
   word(g, items, Math.round((S - w) / 2), 22, 'x', 'b', 2);
   return withGlow(g.outline('k'), glow);
 }
 
-/** @type {DrawRelic} */
-function react(glow) {
+function react(glow: boolean) {
   const g = new Grid(S, S);
   for (let y = 0; y < S; y++) {
     for (let x = 0; x < S; x++) {
@@ -233,8 +206,7 @@ function react(glow) {
   return withGlow(g.outline('k'), glow);
 }
 
-/** @type {DrawRelic} */
-function csharp(glow) {
+function csharp(glow: boolean) {
   const g = new Grid(S, S);
   hexagon(g, C, C, 15, 'q', 'p', 'p');
   // C grosso + "#" inclinado, centralizados no hexágono
@@ -245,12 +217,10 @@ function csharp(glow) {
   return withGlow(g.outline('k'), glow);
 }
 
-/** @type {DrawRelic} */
-function dotnet(glow) {
+function dotnet(glow: boolean) {
   const g = new Grid(S, S);
   plate(g, 'p', 'q', 'n');
-  /** @type {Letter[]} */
-  const items = [['dot'], ['N'], ['E'], ['Tn']];
+  const items: Letter[] = [['dot'], ['N'], ['E'], ['Tn']];
   const w = wordWidth(items, 1);
   word(g, items, Math.round((S - w) / 2), 20, 'x', 'n', 1);
   g.rect(6, 23, 20, 1, 'q');
@@ -258,15 +228,13 @@ function dotnet(glow) {
   return withGlow(g.outline('k'), glow);
 }
 
-/** @type {DrawRelic} */
-function aws(glow) {
+function aws(glow: boolean) {
   const g = new Grid(S, S);
   plate(g, 'd', 'h', 'a');
   g.rect(5, 5, 22, 1, 'a'); g.rect(5, 26, 22, 1, 'a');
   g.rect(5, 5, 1, 22, 'a'); g.rect(26, 5, 1, 22, 'a');
   // "aws" minúsculo, 5px de altura, claro sobre o escuro
-  /** @type {Letter[]} */
-  const items = [['a'], ['w'], ['s']];
+  const items: Letter[] = [['a'], ['w'], ['s']];
   const w = wordWidth(items, 1);
   word(g, items, Math.round((S - w) / 2), 14, 'x', 'k', 1);
   // sorriso-seta laranja
@@ -281,8 +249,7 @@ function aws(glow) {
   return withGlow(g.outline('k'), glow);
 }
 
-/** @type {[RelicId, label: string, DrawRelic][]} */
-const defs = [
+const defs: [RelicId, label: string, DrawRelic][] = [
   ['node', 'Node.js', node],
   ['typescript', 'TypeScript', typescript],
   ['react', 'React', react],
@@ -291,7 +258,7 @@ const defs = [
   ['aws', 'AWS', aws],
 ];
 
-export const relics = /** @type {Record<RelicId, Sprite<'glow'>>} */ (Object.fromEntries(
+export const relics = Object.fromEntries(
   defs.map(([id, label, draw]) => [
     id,
     defineSprite({
@@ -303,6 +270,6 @@ export const relics = /** @type {Record<RelicId, Sprite<'glow'>>} */ (Object.fro
       animations: { glow: { frames: [0, 1], fps: 2 } },
     }),
   ]),
-));
+) as Record<RelicId, Sprite<'glow'>>;
 
 export const relicList = defs.map(([id]) => relics[id]);

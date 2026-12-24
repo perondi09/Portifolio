@@ -6,8 +6,8 @@ import { labelSizes, TEXT_MARGIN } from '../../../src/engine/labels.ts';
 import { computeViewport, MIN_VIEW_W } from '../../../src/engine/viewport.ts';
 import { CAMPFIRE_X, SPAWN_OFFSET, layoutWorld } from '../../../src/engine/world.ts';
 import { GRAVESTONE_X } from '../../../src/game/world/interactables.js';
-import { RUINAS_FIRE } from '../../../src/art/scenes/index.js';
-import { campfire, knight } from '../../../src/art/sprites/index.js';
+import { RUINAS_FIRE } from '../../../src/art/scenes/index.ts';
+import { campfire, knight } from '../../../src/art/sprites/index.ts';
 import { centeredSpan } from '../../helpers/layout.js';
 
 /** Câmera na partida, como em Game.start(): foco centrado limitado ao mundo. */

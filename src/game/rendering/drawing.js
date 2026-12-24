@@ -1,5 +1,5 @@
-import { PALETTE } from '../../art/palette.js';
-import { getSpriteCanvas } from '../../art/render.js';
+import { PALETTE } from '../../art/palette.ts';
+import { getSpriteCanvas } from '../../art/render.ts';
 
 /** @import { Ctx2D, PixelCtx, Sprite } from '../../types.ts' */
 

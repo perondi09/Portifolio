@@ -1,8 +1,8 @@
 /**
  * Tipos compartilhados. Só somem no build: importe com `import type`.
  */
-import type { PALETTE } from './art/palette.js';
-import type { knight } from './art/sprites/knight.js';
+import type { PALETTE } from './art/palette.ts';
+import type { knight } from './art/sprites/knight.ts';
 import type { Knight } from './game/knight/Knight.js';
 import type { WorldReactions } from './game/world/WorldReactions.js';
 import type { Interactable } from './game/entities/Interactable.js';

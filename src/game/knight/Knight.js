@@ -1,4 +1,4 @@
-import { knight as sprite } from '../../art/sprites/knight.js';
+import { knight as sprite } from '../../art/sprites/knight.ts';
 import { clamp } from '../../engine/math.ts';
 import { KNIGHT_PHYSICS, stepBody } from '../../engine/physics.ts';
 

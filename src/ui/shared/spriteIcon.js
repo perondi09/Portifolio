@@ -1,4 +1,4 @@
-import { getSpriteCanvas } from '../../art/render.js';
+import { getSpriteCanvas } from '../../art/render.ts';
 import { el } from './dom.js';
 
 /** @import { Ctx2D, Sprite } from '../../types.ts' */

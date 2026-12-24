@@ -1,8 +1,7 @@
-import { Grid } from '../builder.js';
-import { createLayerCache, mulberry32 } from '../render.js';
-import { SCENE_H as H, stoneShade } from './common.js';
-
-/** @import { PixelCtx } from '../../types.ts' */
+import { Grid } from '../builder.ts';
+import { createLayerCache, mulberry32 } from '../render.ts';
+import { SCENE_H as H, stoneShade } from './common.ts';
+import type { PixelCtx } from '../../types.ts';
 
 /**
  * Passagem Catacumbas -> Torre: pedras e capim do descampado depois da porta de saída. É uma peça de mundo
@@ -15,8 +14,7 @@ export const TRANSITION_W = 160;
 export const TRANSITION_SEAM_X = 80;
 const GROUND = 168; // última linha de chão (GROUND_Y do mundo)
 
-/** @param {number} seed */
-function buildGround(seed) {
+function buildGround(seed: number) {
   const base = new Grid(TRANSITION_W, H);
   const rng = mulberry32(seed + 1);
   const mask = new Grid(TRANSITION_W, H);
@@ -63,8 +61,7 @@ export function createExitTransition(seed = 4404) {
   return {
     width: TRANSITION_W,
     seamX: TRANSITION_SEAM_X,
-    /** @type {(ctx: PixelCtx, seamX: number) => void} */
-    paintGround(ctx, seamX) {
+    paintGround(ctx: PixelCtx, seamX: number): void {
       ground.blit(ctx, seamX - TRANSITION_SEAM_X, 0);
     },
   };

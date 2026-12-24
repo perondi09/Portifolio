@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { PALETTE } from '../../../src/art/palette.js';
+import { PALETTE } from '../../../src/art/palette.ts';
 import {
   createCatacumbasScene,
   createRuinasScene,
@@ -7,9 +7,9 @@ import {
   RUINAS_FIRE,
   SCENE_H,
   SCENE_W,
-} from '../../../src/art/scenes/index.js';
-import { screenVignette } from '../../../src/art/scenes/common.js';
-import { campfire } from '../../../src/art/sprites/index.js';
+} from '../../../src/art/scenes/index.ts';
+import { screenVignette } from '../../../src/art/scenes/common.ts';
+import { campfire } from '../../../src/art/sprites/index.ts';
 import { fbHash, fbPixel, framebuffer } from '../../helpers/framebuffer.js';
 
 const rgb = (ch) => {

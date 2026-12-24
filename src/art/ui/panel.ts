@@ -10,10 +10,9 @@
  *   moldura   60x60, fatia 18 (cantoneira), borda opaca de 10 px, trecho repetido de 24 px
  *   botão     24x16, laterais 8 (quinas chanfradas), topo/base 5, miolo uniforme
  */
-import { Grid, defineSprite } from '../builder.js';
-import { mulberry32 } from '../render.js';
-
-/** @import { Rng } from '../../types.ts' */
+import { Grid, defineSprite } from '../builder.ts';
+import { mulberry32 } from '../render.ts';
+import type { Rng } from '../../types.ts';
 
 export const FRAME_SIZE = 60;
 export const FRAME_EDGE = 10; // espessura opaca da borda
@@ -32,11 +31,8 @@ const CANDLE_H = 14;
 const GEM_SIZE = 5;
 
 /* ------------------------------ moldura de pedra ------------------------------ */
-/**
- * Perfil da borda, de fora para dentro: laje lisa, sulco e filete de bronze.
- * @type {(depth: number, t: number, side: 'top' | 'bottom' | 'left' | 'right', rnd: Rng) => string}
- */
-function edgeCell(depth, t, side, rnd) {
+/** Perfil da borda, de fora para dentro: laje lisa, sulco e filete de bronze. */
+function edgeCell(depth: number, t: number, side: 'top' | 'bottom' | 'left' | 'right', rnd: Rng): string {
   const lit = side === 'top' || side === 'left';
   switch (depth) {
     case 0:
@@ -101,7 +97,7 @@ function buildFrame() {
     }),
   );
   // desgaste: musgo no pé esquerdo e uma rachadura no alto direito
-  /** @type {[number, number, string][]} */ ([[2, 6, 'm'], [2, 5, 'e'], [3, 4, 'e'], [2, 4, 'm'], [4, 3, 'm'], [3, 3, 'e'], [5, 3, 'e']])
+  ([[2, 6, 'm'], [2, 5, 'e'], [3, 4, 'e'], [2, 4, 'm'], [4, 3, 'm'], [3, 3, 'e'], [5, 3, 'e']] as [number, number, string][])
     .forEach(([x, up, ch]) => g.set(x, N - up, ch));
   [[4, 3], [5, 4], [4, 5], [4, 6]].forEach(([x, y]) => g.set(N - x, y, 'k'));
   return g;
@@ -148,16 +144,18 @@ const BTN_VARIANTS = {
   emberHover: { outline: 'f', hi: 'o', body: 'r', shade: 'd', inlay: 'y' },
 };
 
-/** @param {Record<'outline' | 'hi' | 'body' | 'shade' | 'inlay', string>} colors */
-function buildButton({ outline, hi, body, shade, inlay }) {
+function buildButton({
+  outline,
+  hi,
+  body,
+  shade,
+  inlay,
+}: Record<'outline' | 'hi' | 'body' | 'shade' | 'inlay', string>) {
   const g = new Grid(BTN_W, BTN_H);
   const R = BTN_W - 1;
   const B = BTN_H - 1;
-  /**
-   * Mesmo pixel nas quatro quinas.
-   * @type {(x: number, y: number, ch: string) => void}
-   */
-  const corners = (x, y, ch) => {
+  /** Mesmo pixel nas quatro quinas. */
+  const corners = (x: number, y: number, ch: string): void => {
     for (const px of [x, R - x]) for (const py of [y, B - y]) g.set(px, py, ch);
   };
   g.rect(0, 0, BTN_W, BTN_H, outline);
@@ -178,11 +176,7 @@ function buildButton({ outline, hi, body, shade, inlay }) {
   return g;
 }
 
-/**
- * @param {keyof typeof BTN_VARIANTS} key
- * @param {string} label
- */
-function makeButton(key, label) {
+function makeButton(key: keyof typeof BTN_VARIANTS, label: string) {
   return defineSprite({
     name: `panel_btn_${key}`,
     label,
@@ -199,8 +193,7 @@ const panelButtonEmber = makeButton('ember', 'Janela: botão principal (brasa)')
 const panelButtonEmberHover = makeButton('emberHover', 'Janela: botão principal em foco');
 
 /* ------------------------------ botão fechar (X) ------------------------------ */
-/** @param {boolean} active */
-function buildClose(active) {
+function buildClose(active: boolean) {
   const S = CLOSE_SIZE;
   const g = new Grid(S, S);
   g.rect(0, 0, S, S, active ? 'y' : 'k');
@@ -276,8 +269,7 @@ const panelRuleMid = defineSprite({
 });
 
 /* ------------------------------ vela e gema rúnica ------------------------------ */
-/** @param {number} i */
-function buildCandle(i) {
+function buildCandle(i: number) {
   const g = new Grid(CANDLE_W, CANDLE_H);
   g.stamp(
     i

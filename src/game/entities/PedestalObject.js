@@ -1,4 +1,4 @@
-import { pedestalSprite } from '../../art/sprites/index.js';
+import { pedestalSprite } from '../../art/sprites/index.ts';
 import { blit } from '../rendering/drawing.js';
 import { FLOOR, Interactable } from './Interactable.js';
 

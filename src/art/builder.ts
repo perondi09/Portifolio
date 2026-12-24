@@ -1,12 +1,8 @@
-import { paintRows } from './render.js';
+import { paintRows } from './render.ts';
+import type { Animation, PixelCtx, Sprite } from '../types.ts';
 
-/** @import { Animation, PixelCtx, Sprite } from '../types.ts' */
-
-/**
- * Fonte 3xN mínima para letras dos relicários. Base alinhada embaixo.
- * @type {Record<string, string[]>}
- */
-const FONT = {
+/** Fonte 3xN mínima para letras dos relicários. Base alinhada embaixo. */
+const FONT: Record<string, string[]> = {
   T: ['###', '.#.', '.#.', '.#.', '.#.'],
   S: ['.##', '#..', '.#.', '..#', '##.'],
   C: ['.##', '#..', '#..', '#..', '.##'],
@@ -22,44 +18,37 @@ const FONT = {
 
 /** Grade de pixels (um caractere por pixel). Ferramenta de autoria de sprites e cenas. */
 export class Grid {
-  /**
-   * @param {number} w
-   * @param {number} h
-   * @param {string} [fill]
-   */
-  constructor(w, h, fill = '.') {
+  w: number;
+  h: number;
+  cells: string[][];
+
+  constructor(w: number, h: number, fill = '.') {
     this.w = w;
     this.h = h;
-    /** @type {string[][]} */
     this.cells = Array.from({ length: h }, () => new Array(w).fill(fill));
   }
 
-  /** @type {(x: number, y: number) => boolean} */
-  inside(x, y) {
+  inside(x: number, y: number): boolean {
     return x >= 0 && y >= 0 && x < this.w && y < this.h;
   }
 
-  /** @type {(x: number, y: number, ch: string) => this} */
-  set(x, y, ch) {
+  set(x: number, y: number, ch: string): this {
     x = Math.round(x);
     y = Math.round(y);
     if (this.inside(x, y)) this.cells[y][x] = ch;
     return this;
   }
 
-  /** @type {(x: number, y: number) => string} */
-  get(x, y) {
+  get(x: number, y: number): string {
     return this.inside(x, y) ? this.cells[y][x] : '.';
   }
 
-  /** @type {(x: number, y: number, w: number, h: number, ch: string) => this} */
-  rect(x, y, w, h, ch) {
+  rect(x: number, y: number, w: number, h: number, ch: string): this {
     for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) this.set(x + i, y + j, ch);
     return this;
   }
 
-  /** @type {(x0: number, y0: number, x1: number, y1: number, ch: string) => this} */
-  line(x0, y0, x1, y1, ch) {
+  line(x0: number, y0: number, x1: number, y1: number, ch: string): this {
     x0 = Math.round(x0); y0 = Math.round(y0); x1 = Math.round(x1); y1 = Math.round(y1);
     const dx = Math.abs(x1 - x0);
     const dy = -Math.abs(y1 - y0);
@@ -76,11 +65,8 @@ export class Grid {
     return this;
   }
 
-  /**
-   * Linha grossa (quadrados de lado `wid` centrados na linha).
-   * @type {(x0: number, y0: number, x1: number, y1: number, wid: number, ch: string) => this}
-   */
-  thick(x0, y0, x1, y1, wid, ch) {
+  /** Linha grossa (quadrados de lado `wid` centrados na linha). */
+  thick(x0: number, y0: number, x1: number, y1: number, wid: number, ch: string): this {
     x0 = Math.round(x0); y0 = Math.round(y0); x1 = Math.round(x1); y1 = Math.round(y1);
     const off = wid >> 1;
     const dx = Math.abs(x1 - x0);
@@ -98,8 +84,7 @@ export class Grid {
     return this;
   }
 
-  /** @type {(cx: number, cy: number, rx: number, ry: number, ch: string) => this} */
-  ellipse(cx, cy, rx, ry, ch) {
+  ellipse(cx: number, cy: number, rx: number, ry: number, ch: string): this {
     for (let y = Math.floor(cy - ry); y <= Math.ceil(cy + ry); y++) {
       for (let x = Math.floor(cx - rx); x <= Math.ceil(cx + rx); x++) {
         const nx = (x + 0.5 - cx) / rx;
@@ -110,11 +95,8 @@ export class Grid {
     return this;
   }
 
-  /**
-   * Estampa linhas de caracteres; '.' e ' ' são transparentes.
-   * @type {(rows: string[], x: number, y: number, flip?: boolean) => this}
-   */
-  stamp(rows, x, y, flip = false) {
+  /** Estampa linhas de caracteres; '.' e ' ' são transparentes. */
+  stamp(rows: string[], x: number, y: number, flip = false): this {
     rows.forEach((row, j) => {
       for (let i = 0; i < row.length; i++) {
         const ch = flip ? row[row.length - 1 - i] : row[i];
@@ -124,11 +106,8 @@ export class Grid {
     return this;
   }
 
-  /**
-   * Texto com a mini fonte, alinhado pela base. Retorna a largura usada.
-   * @type {(str: string, x: number, y: number, ch: string, scale?: number, gap?: number) => number}
-   */
-  text(str, x, y, ch, scale = 1, gap = 1) {
+  /** Texto com a mini fonte, alinhado pela base. Retorna a largura usada. */
+  text(str: string, x: number, y: number, ch: string, scale = 1, gap = 1): number {
     let cx = x;
     for (const c of str) {
       const glyph = FONT[c];
@@ -145,10 +124,7 @@ export class Grid {
     return cx - x - gap * scale;
   }
 
-  /**
-   * Contorno de 1px (vizinhança 4) em volta de tudo que não é transparente.
-   * @param {string} [ch]
-   */
+  /** Contorno de 1px (vizinhança 4) em volta de tudo que não é transparente. */
   outline(ch = 'k') {
     const marks = [];
     for (let y = 0; y < this.h; y++) {
@@ -170,19 +146,27 @@ export class Grid {
     return this.cells.map((r) => r.join(''));
   }
 
-  /** @type {(ctx: PixelCtx, x?: number, y?: number, scale?: number, flip?: boolean) => void} */
-  paint(ctx, x = 0, y = 0, scale = 1, flip = false) {
+  paint(ctx: PixelCtx, x = 0, y = 0, scale = 1, flip = false): void {
     paintRows(ctx, this.rows(), x, y, scale, flip);
   }
 }
 
-/**
- * Monta um objeto de sprite (dados puros). `frames` = array de Grid ou de arrays de strings.
- * @template {string} [A=never]
- * @param {{ name: string, width: number, height: number, frames: (Grid | string[])[], animations?: Record<A, Animation>, label?: string }} drawing
- * @returns {Sprite<A>}
- */
-export function defineSprite({ name, width, height, frames, animations = /** @type {Record<A, Animation>} */ ({}), label = name }) {
+/** Monta um objeto de sprite (dados puros). `frames` = array de Grid ou de arrays de strings. */
+export function defineSprite<A extends string>({
+  name,
+  width,
+  height,
+  frames,
+  animations = {} as Record<A, Animation>,
+  label = name,
+}: {
+  name: string;
+  width: number;
+  height: number;
+  frames: (Grid | string[])[];
+  animations?: Record<A, Animation>;
+  label?: string;
+}): Sprite<A> {
   return {
     name,
     label,

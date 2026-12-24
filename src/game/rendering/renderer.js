@@ -1,16 +1,16 @@
-import { litSprite } from '../../art/light.js';
-import { PALETTE } from '../../art/palette.js';
-import { animFrame } from '../../art/render.js';
-import { screenVignette } from '../../art/scenes/common.js';
+import { litSprite } from '../../art/light.ts';
+import { PALETTE } from '../../art/palette.ts';
+import { animFrame } from '../../art/render.ts';
+import { screenVignette } from '../../art/scenes/common.ts';
 import {
   createRuinasScene,
   createCatacumbasScene,
   createTorreScene,
   createExitTransition,
   SCENE_H,
-} from '../../art/scenes/index.js';
-import { lightningAt } from '../../art/scenes/torre.js';
-import { knight, doorWall, doorWallFrontRight } from '../../art/sprites/index.js';
+} from '../../art/scenes/index.ts';
+import { lightningAt } from '../../art/scenes/torre.ts';
+import { knight, doorWall, doorWallFrontRight } from '../../art/sprites/index.ts';
 import { layerOrigin, parallaxFactors, stripTiles } from '../../engine/parallax.ts';
 import { computeViewport } from '../../engine/viewport.ts';
 import { TILE_W } from '../../engine/world.ts';

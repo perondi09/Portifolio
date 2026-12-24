@@ -2,7 +2,7 @@
  * Conteúdo de cada caixa de mensagem: dados puros, sem DOM, testáveis em Node.
  * O formato (três faixas, como a mensagem de pedra dos soulslikes) está em `PanelContent`, em `types.d.ts`.
  */
-import { captureFor } from '../../art/captures.js';
+import { captureFor } from '../../art/captures.ts';
 import { safeUrl, safeWebUrl } from '../../engine/interactions.ts';
 import { remainingLabel } from '../../game/projects/featured.js';
 import { REPOS_URL, genericError } from '../../game/projects/repoStatus.js';

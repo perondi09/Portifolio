@@ -1,12 +1,12 @@
 import { describe, it, expect } from 'vitest';
-import { PALETTE } from '../../../src/art/palette.js';
-import * as sprites from '../../../src/art/sprites/index.js';
-import { relicList, relics } from '../../../src/art/sprites/relics.js';
-import { mulberry32, renderSprite } from '../../../src/art/render.js';
+import { PALETTE } from '../../../src/art/palette.ts';
+import * as sprites from '../../../src/art/sprites/index.ts';
+import { relicList, relics } from '../../../src/art/sprites/relics.ts';
+import { mulberry32, renderSprite } from '../../../src/art/render.ts';
 import {
   createRuinasScene, createCatacumbasScene, createTorreScene, SCENE_W, SCENE_H,
-} from '../../../src/art/scenes/index.js';
-import { lightningAt, cliffProfile, buildCliff } from '../../../src/art/scenes/torre.js';
+} from '../../../src/art/scenes/index.ts';
+import { lightningAt, cliffProfile, buildCliff } from '../../../src/art/scenes/torre.ts';
 
 const allSprites = [...Object.values(sprites).filter((v) => v && Array.isArray(v.frames)), ...relicList];
 

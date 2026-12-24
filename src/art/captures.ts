@@ -1,23 +1,18 @@
-import { Grid, defineSprite } from './builder.js';
-import { ditherDisc, fillDisc, gothicArch, ridge, skyBands, stoneShade } from './scenes/common.js';
-import { mulberry32 } from './render.js';
-import { knight } from './sprites/knight.js';
-import { campfire, pedestalSprite } from './sprites/props.js';
-import { relics } from './sprites/relics.js';
-
-/** @import { Sprite } from '../types.ts' */
+import { Grid, defineSprite } from './builder.ts';
+import { ditherDisc, fillDisc, gothicArch, ridge, skyBands, stoneShade } from './scenes/common.ts';
+import { mulberry32 } from './render.ts';
+import { knight } from './sprites/knight.ts';
+import { campfire, pedestalSprite } from './sprites/props.ts';
+import { relics } from './sprites/relics.ts';
+import type { Sprite } from '../types.ts';
 
 /** Capturas de tela em pixel art dos projetos em destaque (página de detalhes do túmulo). */
 const W = 96;
 const H = 60;
 
-/**
- * Retângulo de cantos cortados com contorno escuro e sombra dura, como os cartões do BeShuffle.
- * @type {(g: Grid, x: number, y: number, w: number, h: number, fill: string, shadow?: number) => void}
- */
-function card(g, x, y, w, h, fill, shadow = 1) {
-  /** @type {(px: number, py: number, ch: string) => void} */
-  const plate = (px, py, ch) => {
+/** Retângulo de cantos cortados com contorno escuro e sombra dura, como os cartões do BeShuffle. */
+function card(g: Grid, x: number, y: number, w: number, h: number, fill: string, shadow = 1): void {
+  const plate = (px: number, py: number, ch: string): void => {
     g.rect(px + 1, py, w - 2, h, ch);
     g.rect(px, py + 1, w, h - 2, ch);
   };
@@ -26,11 +21,8 @@ function card(g, x, y, w, h, fill, shadow = 1) {
   g.rect(x + 1, y + 1, w - 2, h - 2, fill);
 }
 
-/**
- * Linha de "texto" ilegível: palavras como traços de 1 px de altura.
- * @type {(g: Grid, x: number, y: number, lengths: number[], ch: string) => void}
- */
-function words(g, x, y, lengths, ch) {
+/** Linha de "texto" ilegível: palavras como traços de 1 px de altura. */
+function words(g: Grid, x: number, y: number, lengths: number[], ch: string): void {
   let cx = x;
   for (const n of lengths) {
     g.rect(cx, y, n, 1, ch);
@@ -38,8 +30,7 @@ function words(g, x, y, lengths, ch) {
   }
 }
 
-/** @type {(g: Grid, cx: number, cy: number, r: number, label: string) => void} */
-function vinyl(g, cx, cy, r, label) {
+function vinyl(g: Grid, cx: number, cy: number, r: number, label: string): void {
   fillDisc(g, cx, cy, r, 'k');
   if (r > 5) {
     fillDisc(g, cx, cy, r - 2, 'a');
@@ -136,8 +127,7 @@ function portifolio() {
   return g;
 }
 
-/** @type {(name: string, label: string, grid: Grid) => Sprite} */
-const capture = (name, label, grid) =>
+const capture = (name: string, label: string, grid: Grid): Sprite =>
   defineSprite({ name: `capture_${name}`, label, width: W, height: H, frames: [grid] });
 
 /** Uma captura por repositório em destaque; a chave é o nome em minúsculas. */
@@ -146,11 +136,8 @@ export const captures = Object.freeze({
   portifolio: capture('portifolio', 'Captura: Portifolio', portifolio()),
 });
 
-/**
- * Captura do repositório `name`, ou `null` se não houver.
- * @param {string | undefined} name
- */
-export function captureFor(name) {
+/** Captura do repositório `name`, ou `null` se não houver. */
+export function captureFor(name: string | undefined) {
   const key = String(name ?? '').toLowerCase();
-  return Object.hasOwn(captures, key) ? captures[/** @type {keyof typeof captures} */ (key)] : null;
+  return Object.hasOwn(captures, key) ? captures[key as keyof typeof captures] : null;
 }

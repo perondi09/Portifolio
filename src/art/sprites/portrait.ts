@@ -1,4 +1,4 @@
-import { defineSprite } from '../builder.js';
+import { defineSprite } from '../builder.ts';
 
 /**
  * Retrato frontal do cavaleiro (avatar). Busto de frente: grande elmo com fenda de visor e olhos de
@@ -96,8 +96,7 @@ const PLUME_16 = [
   '......ry',
 ];
 
-/** @type {(half: string[], shade: number) => string[]} */
-function mirror(half, shade) {
+function mirror(half: string[], shade: number): string[] {
   const w = half[0].length * 2;
   return half.map((row) => {
     const r = [...row, ...[...row].reverse()];
@@ -113,16 +112,11 @@ function mirror(half, shade) {
   });
 }
 
-/**
- * @returns {string[][]}
- * @param {number} size
- */
-function grid(size) {
+function grid(size: number): string[][] {
   return Array.from({ length: size }, () => Array(size).fill('.'));
 }
 
-/** @type {(g: string[][], rows: string[], x0: number, y0: number, overwrite: boolean) => void} */
-function stamp(g, rows, x0, y0, overwrite) {
+function stamp(g: string[][], rows: string[], x0: number, y0: number, overwrite: boolean): void {
   rows.forEach((row, j) => {
     [...row].forEach((ch, i) => {
       if (ch === '.' || !g[y0 + j] || g[y0 + j][x0 + i] === undefined) return;
@@ -136,11 +130,15 @@ const BAYER = [
   [0.875, 0.375],
 ];
 
-/**
- * Fundo circular: degradê vertical por dithering (n -> d), anel de pedra com brilho no alto.
- * @type {(size: number, half: string[], plume: string[], plumeAt: number[], shade: number, extra?: (bust: string[][]) => void) => string[]}
- */
-function compose(size, half, plume, plumeAt, shade, extra = () => {}) {
+/** Fundo circular: degradê vertical por dithering (n -> d), anel de pedra com brilho no alto. */
+function compose(
+  size: number,
+  half: string[],
+  plume: string[],
+  plumeAt: number[],
+  shade: number,
+  extra: (bust: string[][]) => void = () => {},
+): string[] {
   const bust = grid(size);
   stamp(bust, mirror(half, shade), 0, 0, false);
   extra(bust);
@@ -165,11 +163,8 @@ function compose(size, half, plume, plumeAt, shade, extra = () => {}) {
   return out.map((row) => row.join(''));
 }
 
-/**
- * Respiradouros no lado sombreado da máscara (assimétricos de propósito).
- * @type {(bust: string[][]) => void}
- */
-function breathHoles(bust) {
+/** Respiradouros no lado sombreado da máscara (assimétricos de propósito). */
+function breathHoles(bust: string[][]): void {
   for (const [x, y] of [[20, 16], [22, 16], [21, 18], [23, 18], [22, 20]]) bust[y][x] = 'k';
 }
 

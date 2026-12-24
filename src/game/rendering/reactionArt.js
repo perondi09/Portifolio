@@ -1,6 +1,6 @@
-import { PALETTE } from '../../art/palette.js';
-import { animFrame } from '../../art/render.js';
-import { crow, crowTakeoff } from '../../art/sprites/index.js';
+import { PALETTE } from '../../art/palette.ts';
+import { animFrame } from '../../art/render.ts';
+import { crow, crowTakeoff } from '../../art/sprites/index.ts';
 import { blit } from './drawing.js';
 import { RIPPLE_LIFE } from '../world/WorldReactions.js';
 

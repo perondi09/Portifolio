@@ -1,6 +1,6 @@
 /* global document */
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { captureFor } from '../../../../src/art/captures.js';
+import { captureFor } from '../../../../src/art/captures.ts';
 import { profileFor } from '../../../../src/data/localize.ts';
 import { setLang } from '../../../../src/i18n/index.ts';
 import { installDialogDom } from '../../../helpers/dialogDom.js';

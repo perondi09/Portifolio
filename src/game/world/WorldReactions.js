@@ -1,4 +1,4 @@
-import { PUDDLES } from '../../art/scenes/torre.js';
+import { PUDDLES } from '../../art/scenes/torre.ts';
 import { GROUND_Y } from '../../engine/world.ts';
 
 /** @import { Layout, Side, ZoneId } from '../../types.ts' */

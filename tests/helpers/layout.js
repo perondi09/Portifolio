@@ -1,5 +1,5 @@
 /** Medidas usadas só para conferir que nada fica cortado nem se sobrepõe na tela. */
-import { doorWall } from '../../src/art/sprites/index.js';
+import { doorWall } from '../../src/art/sprites/index.ts';
 import { DOOR_KEEPOUT } from '../../src/engine/world.ts';
 import { FLOOR } from '../../src/game/entities/Interactable.js';
 

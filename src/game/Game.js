@@ -1,4 +1,4 @@
-import { relics } from '../art/sprites/index.js';
+import { relics } from '../art/sprites/index.ts';
 import { localizeRepo, profileFor } from '../data/localize.ts';
 import { cameraTarget, clampCamera, followCamera, startCamera } from '../engine/camera.ts';
 import { detectTouchDevice } from '../engine/environment.ts';

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { PALETTE } from '../../../../src/art/palette.js';
+import { PALETTE } from '../../../../src/art/palette.ts';
 import { computeViewport } from '../../../../src/engine/viewport.ts';
 import { TEXT_MARGIN } from '../../../../src/engine/labels.ts';
 import { DOOR_KEEPOUT, layoutWorld } from '../../../../src/engine/world.ts';

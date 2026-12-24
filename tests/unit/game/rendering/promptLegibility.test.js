@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, it, expect } from 'vitest';
-import { PALETTE } from '../../../../src/art/palette.js';
+import { PALETTE } from '../../../../src/art/palette.ts';
 import { PLATE_ALPHA, PROMPT_BLINK_MIN, promptAlpha } from '../../../../src/game/rendering/spacing.js';
 
 describe('legibilidade do aviso sobre o cenário', () => {

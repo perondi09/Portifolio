@@ -6,9 +6,9 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { PALETTE } from '../../src/art/palette.js';
-import { paintRows } from '../../src/art/render.js';
-import { portrait, portraitSmall } from '../../src/art/sprites/portrait.js';
+import { PALETTE } from '../../src/art/palette.ts';
+import { paintRows } from '../../src/art/render.ts';
+import { portrait, portraitSmall } from '../../src/art/sprites/portrait.ts';
 import { createCtx } from './canvas-shim.js';
 import { ogImage } from './og-image.js';
 import { encodePNG } from './png.js';

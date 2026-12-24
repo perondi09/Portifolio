@@ -1,11 +1,10 @@
-import { createLayerCache, mulberry32, renderSprite, animFrame } from '../render.js';
-import { torch, skull } from '../sprites/props.js';
+import { createLayerCache, mulberry32, renderSprite, animFrame } from '../render.ts';
+import { torch, skull } from '../sprites/props.ts';
 import {
   Grid, SCENE_W as W, SCENE_H as H, ditherRect, stoneShade, roundArch, mistLayer, blitScroll,
   glowLayer, vignetteLayer, fillStyle, defineScene,
-} from './common.js';
-
-/** @import { PaintLayer, PixelCtx } from '../../types.ts' */
+} from './common.ts';
+import type { PaintLayer, PixelCtx } from '../../types.ts';
 
 /** "Catacumbas dos projetos": cofres subterrâneos, pilares, nichos com caveiras e tochas. */
 const PILLARS = [24, 104, 184, 264];
@@ -15,14 +14,10 @@ const CHANDELIER = { x: 151, y: 60 };
 const CHANDELIER_CANDLES = [-10, -4, 3, 9];
 // velas acesas em alguns nichos: [coluna de baia, coluna do nicho, linha]
 const NICHE_CANDLES = [[0, 1, 0], [1, 2, 1], [2, 0, 1], [2, 2, 0]];
-/** @type {(bay: number, col: number, row: number) => [x: number, y: number]} */
-const nicheAt = (bay, col, row) => [PILLARS[bay] + 17 + col * 19, 72 + row * 30];
+const nicheAt = (bay: number, col: number, row: number): [x: number, y: number] => [PILLARS[bay] + 17 + col * 19, 72 + row * 30];
 
-/**
- * Chama pequena de vela (1x3) que tremula; `i` defasa uma da outra.
- * @type {(ctx: PixelCtx, x: number, y: number, t: number, i: number) => void}
- */
-function candleFlame(ctx, x, y, t, i) {
+/** Chama pequena de vela (1x3) que tremula; `i` defasa uma da outra. */
+function candleFlame(ctx: PixelCtx, x: number, y: number, t: number, i: number): void {
   const tall = Math.sin(t * 9 + i * 2.3) > -0.2;
   fillStyle(ctx, 'o');
   ctx.fillRect(x, y - 2, 1, 2);
@@ -37,8 +32,7 @@ function candleFlame(ctx, x, y, t, i) {
 /** Urna funerária de barro (8x10) apoiada no fundo do nicho. */
 const URN = ['..tttt..', '...rr...', '.trrrra.', 'trrrrrra', 'trtttrra', 'trrrrrra', '.rrrrra.', '..rrra..', '..aaaa..'];
 
-/** @param {number} seed */
-function buildFar(seed) {
+function buildFar(seed: number) {
   const rng = mulberry32(seed);
   const g = new Grid(W, H);
   g.rect(0, 0, W, H, 'd');
@@ -69,8 +63,7 @@ function buildFar(seed) {
   return g;
 }
 
-/** @param {number} seed */
-function buildMid(seed) {
+function buildMid(seed: number) {
   const rng = mulberry32(seed);
   const mask = new Grid(W, H);
   const g = new Grid(W, H);
@@ -158,8 +151,7 @@ function buildMid(seed) {
   return g;
 }
 
-/** @param {number} seed */
-function buildNear(seed) {
+function buildNear(seed: number) {
   const rng = mulberry32(seed);
   const g = new Grid(W, H);
   g.rect(0, 142, W, H - 142, 'd');
@@ -188,8 +180,7 @@ function buildNear(seed) {
   return g;
 }
 
-/** @param {number} seed */
-function buildFg(seed) {
+function buildFg(seed: number) {
   const g = new Grid(W, H);
   ditherRect(g, 0, H - 6, W, 6, 'k', 0.8);
   void seed;
@@ -208,11 +199,9 @@ export function createCatacumbasScene(seed = 2202) {
   const dustRng = mulberry32(seed + 8);
   const dust = Array.from({ length: 26 }, () => [dustRng() * W, 20 + dustRng() * 120, 0.4 + dustRng() * 0.8, dustRng() * 6]);
 
-  /** @type {PaintLayer} */
-  const paintFar = (ctx) => far.blit(ctx);
+  const paintFar: PaintLayer = (ctx) => far.blit(ctx);
 
-  /** @type {PaintLayer} */
-  function paintMid(ctx, t) {
+  function paintMid(ctx: PixelCtx, t: number) {
     mid.blit(ctx);
     // luz das tochas (atrás dos objetos, sobre as paredes)
     TORCHES.forEach(([x, y], i) => {
@@ -234,8 +223,7 @@ export function createCatacumbasScene(seed = 2202) {
     });
   }
 
-  /** @type {PaintLayer} */
-  function paintNear(ctx, t) {
+  function paintNear(ctx: PixelCtx, t: number) {
     near.blit(ctx);
     fillStyle(ctx, 'l');
     for (const [x, y, v, ph] of dust) {
@@ -245,8 +233,7 @@ export function createCatacumbasScene(seed = 2202) {
     }
   }
 
-  /** @type {PaintLayer} */
-  function paintFront(ctx, t) {
+  function paintFront(ctx: PixelCtx, t: number) {
     blitScroll(ctx, fog, 144, t, 7);
     fg.blit(ctx);
   }

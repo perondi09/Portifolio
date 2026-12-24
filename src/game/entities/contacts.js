@@ -1,5 +1,5 @@
-import { animFrame } from '../../art/render.js';
-import { bannerSprite, crow, runeGate, scrollSprite } from '../../art/sprites/index.js';
+import { animFrame } from '../../art/render.ts';
+import { bannerSprite, crow, runeGate, scrollSprite } from '../../art/sprites/index.ts';
 import { contactContent } from '../../ui/panel/panelContent.js';
 import { blit } from '../rendering/drawing.js';
 import { Interactable } from './Interactable.js';

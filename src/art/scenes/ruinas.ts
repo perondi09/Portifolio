@@ -1,12 +1,11 @@
-import { createLayerCache, mulberry32, renderSprite, animFrame } from '../render.js';
-import { campfire } from '../sprites/props.js';
+import { createLayerCache, mulberry32, renderSprite, animFrame } from '../render.ts';
+import { campfire } from '../sprites/props.ts';
 import {
   Grid, SCENE_W as W, SCENE_H as H, ditherRect, skyBands, fillDisc, ditherDisc, ridge,
   stoneShade, gothicArch, ruinWall, deadTree, mistLayer, blitScroll, glowLayer, vignetteLayer,
   fillStyle, defineScene,
-} from './common.js';
-
-/** @import { PaintLayer, Rng } from '../../types.ts' */
+} from './common.ts';
+import type { PixelCtx, Rng } from '../../types.ts';
 
 /**
  * "Santuário das relíquias": arcos góticos em ruínas, castelo distante, névoa, lua e uma fogueira de descanso.
@@ -21,13 +20,10 @@ const WINDOWS = [[167, 60], [167, 66], [156, 92], [176, 92], [133, 100], [201, 9
 const WINDOWS_B = [[88, 94], [88, 101], [96, 108]];
 const EDGE = 4;
 
-/** @typedef {'a' | 'b'} Variant */
+export type Variant = 'a' | 'b';
 
-/**
- * Copia as colunas das bordas esquerda/direita de `src` para `dst` (emendas espelhadas contínuas).
- * @type {(dst: Grid, src: Grid) => Grid}
- */
-function copyEdges(dst, src) {
+/** Copia as colunas das bordas esquerda/direita de `src` para `dst` (emendas espelhadas contínuas). */
+function copyEdges(dst: Grid, src: Grid): Grid {
   for (let y = 0; y < H; y++) {
     for (let x = 0; x < W; x++) {
       if (x < EDGE || x >= W - EDGE) dst.set(x, y, src.get(x, y));
@@ -36,16 +32,14 @@ function copyEdges(dst, src) {
   return dst;
 }
 
-/** @type {(m: Grid, cx: number, baseY: number, halfW: number, h: number) => void} */
-function cone(m, cx, baseY, halfW, h) {
+function cone(m: Grid, cx: number, baseY: number, halfW: number, h: number): void {
   for (let r = 0; r < h; r++) {
     const half = halfW * (1 - r / h);
     m.rect(Math.round(cx - half), baseY - 1 - r, Math.round(half * 2) + 1, 1, '#');
   }
 }
 
-/** @type {(seed: number) => Grid} */
-function buildFarB(seed) {
+function buildFarB(seed: number): Grid {
   const rng = mulberry32(seed + 31);
   const g = new Grid(W, H);
   skyBands(g, 0, 140, ['d', 'n', 's', 'b'], 12);
@@ -74,8 +68,7 @@ function buildFarB(seed) {
   return copyEdges(g, buildFar(seed));
 }
 
-/** @type {(seed: number, variant?: Variant) => Grid} */
-function buildFar(seed, variant = 'a') {
+function buildFar(seed: number, variant: Variant = 'a'): Grid {
   if (variant === 'b') return buildFarB(seed);
   const rng = mulberry32(seed);
   const g = new Grid(W, H);
@@ -118,8 +111,7 @@ function buildFar(seed, variant = 'a') {
   return g;
 }
 
-/** @type {(seed: number) => Grid} */
-function buildMidB(seed) {
+function buildMidB(seed: number): Grid {
   const mask = new Grid(W, H);
   const scratch = new Grid(W, H);
   // mesma sequência de rng de 'a' nos muros das bordas: o contorno na emenda coincide
@@ -154,8 +146,7 @@ function buildMidB(seed) {
   return copyEdges(g, buildMid(seed));
 }
 
-/** @type {(seed: number, variant?: Variant) => Grid} */
-function buildMid(seed, variant = 'a') {
+function buildMid(seed: number, variant: Variant = 'a'): Grid {
   if (variant === 'b') return buildMidB(seed);
   const rng = mulberry32(seed);
   const mask = new Grid(W, H);
@@ -189,11 +180,8 @@ function buildMid(seed, variant = 'a') {
   return g;
 }
 
-/**
- * Pedrinhas e tufos de musgo espalhados pelo chão.
- * @type {(g: Grid, rng: Rng) => void}
- */
-function scatterGround(g, rng) {
+/** Pedrinhas e tufos de musgo espalhados pelo chão. */
+function scatterGround(g: Grid, rng: Rng): void {
   for (let i = 0; i < 90; i++) {
     const x = Math.floor(rng() * W);
     const y = 144 + Math.floor(rng() * 34);
@@ -206,8 +194,7 @@ function scatterGround(g, rng) {
   }
 }
 
-/** @type {(seed: number, variant?: Variant) => Grid} */
-function buildNear(seed, variant = 'a') {
+function buildNear(seed: number, variant: Variant = 'a'): Grid {
   const isB = variant === 'b';
   const rng = mulberry32(seed);
   const g = new Grid(W, H);
@@ -249,8 +236,7 @@ function buildNear(seed, variant = 'a') {
   return isB ? copyEdges(g, buildNear(seed)) : g;
 }
 
-/** @param {number} seed */
-function buildFg(seed) {
+function buildFg(seed: number) {
   const rng = mulberry32(seed);
   const g = new Grid(W, H);
   for (let x = 0; x < W; x += 1 + Math.floor(rng() * 3)) {
@@ -262,11 +248,8 @@ function buildFg(seed) {
   return g;
 }
 
-/**
- * @param {number} seed
- * @param {{ variant?: Variant }} [opts] 'b' = metade sem lua nem fogueira (ver cabeçalho)
- */
-export function createRuinasScene(seed = 1101, { variant = 'a' } = {}) {
+/** @param opts 'b' = metade sem lua nem fogueira (ver cabeçalho) */
+export function createRuinasScene(seed = 1101, { variant = 'a' }: { variant?: Variant } = {}) {
   const isB = variant === 'b';
   const far = createLayerCache(W, H, (ctx) => buildFar(seed, variant).paint(ctx));
   const mid = createLayerCache(W, H, (ctx) => buildMid(seed + 1, variant).paint(ctx));
@@ -280,8 +263,7 @@ export function createRuinasScene(seed = 1101, { variant = 'a' } = {}) {
   const stars = Array.from({ length: isB ? 7 : 9 }, () => [Math.floor(starRng() * W), Math.floor(starRng() * 70), starRng() * 6]);
   const windows = isB ? WINDOWS_B : WINDOWS;
 
-  /** @type {PaintLayer} */
-  function paintFar(ctx, t) {
+  function paintFar(ctx: PixelCtx, t: number) {
     far.blit(ctx);
     for (const [x, y, ph] of stars) {
       if (Math.sin(t * 2.2 + ph) > 0.2) {
@@ -297,14 +279,12 @@ export function createRuinasScene(seed = 1101, { variant = 'a' } = {}) {
     });
   }
 
-  /** @type {PaintLayer} */
-  function paintMid(ctx, t) {
+  function paintMid(ctx: PixelCtx, t: number) {
     mid.blit(ctx);
     blitScroll(ctx, fogBack, 108, t, 5);
   }
 
-  /** @type {PaintLayer} */
-  function paintNear(ctx, t) {
+  function paintNear(ctx: PixelCtx, t: number) {
     near.blit(ctx);
     if (isB) return;
     // luz e fogo
@@ -313,8 +293,7 @@ export function createRuinasScene(seed = 1101, { variant = 'a' } = {}) {
     renderSprite(ctx, campfire, animFrame(campfire, 'burn', t), RUINAS_FIRE.x - 12, RUINAS_FIRE.y - 27, 1, false);
   }
 
-  /** @type {PaintLayer} */
-  function paintFront(ctx, t) {
+  function paintFront(ctx: PixelCtx, t: number) {
     blitScroll(ctx, fogFront, 150, t, 11);
     fg.blit(ctx);
   }

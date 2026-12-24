@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
-import { LIGHTS, litSprite, rimRows } from '../../../../src/art/light.js';
-import { PALETTE } from '../../../../src/art/palette.js';
-import { knight } from '../../../../src/art/sprites/index.js';
+import { LIGHTS, litSprite, rimRows } from '../../../../src/art/light.ts';
+import { PALETTE } from '../../../../src/art/palette.ts';
+import { knight } from '../../../../src/art/sprites/index.ts';
 import { FootDust } from '../../../../src/game/knight/FootDust.js';
 import { FIRE_REACH, lightOn } from '../../../../src/game/rendering/lighting.js';
 

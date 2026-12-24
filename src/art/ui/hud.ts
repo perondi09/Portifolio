@@ -1,12 +1,10 @@
 /** Arte dos botões do HUD: manopla do toque e ícones de movimento e som. Mesma paleta dos sprites. */
-import { defineSprite } from '../builder.js';
-
-/** @import { ArtMap, Sprite } from '../../types.ts' */
+import { defineSprite } from '../builder.ts';
+import type { Sprite } from '../../types.ts';
 
 const ICON = 11;
 
-/** @type {(name: string, label: string, rows: string[]) => Sprite} */
-const icon = (name, label, rows) =>
+const icon = (name: string, label: string, rows: string[]): Sprite =>
   defineSprite({ name, label, width: ICON, height: ICON, frames: [rows], animations: {} });
 
 /** Manopla de ferro aberta, com punho de couro. */
@@ -40,11 +38,8 @@ export const gauntlet = defineSprite({
 
 const HINT_ARROW = 7;
 
-/**
- * Setas que apontam para a direita; o CSS espelha a da esquerda.
- * @type {(name: string, label: string, rows: string[]) => Sprite}
- */
-const arrow = (name, label, rows) =>
+/** Setas que apontam para a direita; o CSS espelha a da esquerda. */
+const arrow = (name: string, label: string, rows: string[]): Sprite =>
   defineSprite({
     name,
     label,

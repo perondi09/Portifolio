@@ -1,5 +1,5 @@
-import { PALETTE, PALETTE_NAMES } from '../../src/art/palette.js';
-import { SCENE_W, SCENE_H } from '../../src/art/scenes/index.js';
+import { PALETTE, PALETTE_NAMES } from '../../src/art/palette.ts';
+import { SCENE_W, SCENE_H } from '../../src/art/scenes/index.ts';
 
 /** @import { Color } from '../../src/types.ts' */
 /** @typedef {{ name: string, file: string, count: number, fps: number | null }} FrameGroup */

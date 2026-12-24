@@ -3,8 +3,8 @@ import { readFileSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { inflateSync } from 'node:zlib';
 import { fileURLToPath } from 'node:url';
-import { PALETTE } from '../../../src/art/palette.js';
-import { portrait, portraitSmall } from '../../../src/art/sprites/portrait.js';
+import { PALETTE } from '../../../src/art/palette.ts';
+import { portrait, portraitSmall } from '../../../src/art/sprites/portrait.ts';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
 const pub = (f) => join(ROOT, 'public', f);

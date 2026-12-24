@@ -4,7 +4,7 @@ import {
   grimoire,
   heroTomb,
   soulWisp,
-} from '../../art/sprites/index.js';
+} from '../../art/sprites/index.ts';
 import { projectDetails } from '../../data/localize.ts';
 import { maxLabelChars } from '../../engine/labels.ts';
 import { aboutContent, moreContent, repoContent, restContent } from '../../ui/panel/panelContent.js';

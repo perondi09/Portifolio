@@ -1,6 +1,5 @@
-import { Grid, defineSprite } from '../builder.js';
-
-/** @import { Color } from '../../types.ts' */
+import { Grid, defineSprite } from '../builder.ts';
+import type { Color } from '../../types.ts';
 
 /**
  * Cavaleiro (protagonista). 32x40, olhando para a direita (use flip para a esquerda).
@@ -39,8 +38,7 @@ const PLUME = [
   '..r.....',
 ];
 
-/** @type {(g: Grid, ox: number, dy: number, sway: number) => void} */
-function plume(g, ox, dy, sway) {
+function plume(g: Grid, ox: number, dy: number, sway: number): void {
   PLUME.forEach((row, j) => {
     const off = -Math.round((sway * j) / PLUME.length);
     for (let i = 0; i < row.length; i++) {
@@ -49,8 +47,7 @@ function plume(g, ox, dy, sway) {
   });
 }
 
-/** @type {(g: Grid, ax: number, ay: number, back: boolean) => void} */
-function boot(g, ax, ay, back) {
+function boot(g: Grid, ax: number, ay: number, back: boolean): void {
   const main = back ? 'a' : 'h';
   const hi = back ? 'h' : 'g';
   g.rect(ax - 1, ay, 3, 1, 'a');
@@ -60,8 +57,7 @@ function boot(g, ax, ay, back) {
   g.rect(ax + 3, ay + 2, 2, 1, hi);
 }
 
-/** @type {(g: Grid, hipX: number, dx: number, lift: number, back: boolean) => void} */
-function leg(g, hipX, dx, lift, back) {
+function leg(g: Grid, hipX: number, dx: number, lift: number, back: boolean): void {
   const ax = hipX + dx;
   const ay = 35 - lift;
   const kx = hipX + Math.round(dx / 2) + (lift > 0 ? 2 : 0);
@@ -76,8 +72,7 @@ function leg(g, hipX, dx, lift, back) {
   boot(g, ax, ay + 1, back);
 }
 
-/** @type {(g: Grid, pose: string, dy: number) => void} */
-function arm(g, pose, dy) {
+function arm(g: Grid, pose: string, dy: number): void {
   const sx = 19;
   const sy = 16 + dy;
   let ex, ey, hx, hy;
@@ -125,8 +120,7 @@ function arm(g, pose, dy) {
   }
 }
 
-/** @type {(g: Grid, dy: number, amp: number, phase: number) => void} */
-function cape(g, dy, amp, phase) {
+function cape(g: Grid, dy: number, amp: number, phase: number): void {
   const top = 13 + dy;
   const bottom = 36;
   for (let y = top; y <= bottom; y++) {
@@ -146,7 +140,7 @@ function cape(g, dy, amp, phase) {
   }
 }
 
-/** @param {{ dy?: number, capeAmp?: number, capePhase?: number, plumeSway?: number, front?: number[], back?: number[], armPose?: string, reach?: boolean }} pose `front` e `back`: [avanço do pé, altura do pé] de cada perna */
+/** @param pose `front` e `back`: [avanço do pé, altura do pé] de cada perna */
 function drawKnight({
   dy = 0,
   capeAmp = 1,
@@ -156,7 +150,7 @@ function drawKnight({
   back = [0, 0],
   armPose = 'rest',
   reach = false,
-}) {
+}: { dy?: number; capeAmp?: number; capePhase?: number; plumeSway?: number; front?: number[]; back?: number[]; armPose?: string; reach?: boolean }) {
   const g = new Grid(W, H);
 
   cape(g, dy, capeAmp, capePhase);
@@ -252,10 +246,10 @@ const walk = A.map((_, i) =>
 
 // ---- corrida: ciclo próprio de 8 frames, com a perna de trás defasada em 4.
 // 0 contato, 1 apoio, 2 impulso, 3 voo, 4 calcanhar alto, 5 passagem, 6 joelho alto, 7 voo (alcança o chão)
-/** @typedef {{ knee: number[], ankle: number[], foot: keyof typeof RUN_BOOT }} RunStep articulações [x, y] a partir do quadril */
+/** articulações [x, y] a partir do quadril */
+export type RunStep = { knee: number[]; ankle: number[]; foot: keyof typeof RUN_BOOT };
 
-/** @type {RunStep[]} */
-const RUN_LEG = [
+const RUN_LEG: RunStep[] = [
   { knee: [4, 3], ankle: [6, 8], foot: 'heel' },
   { knee: [4, 4], ankle: [1, 8], foot: 'flat' },
   { knee: [1, 5], ankle: [-5, 7], foot: 'toe' },
@@ -278,37 +272,31 @@ const RUN_BOOT = {
 
 const ANKLE_FLOOR = 35; // tornozelo com a bota no chão
 
-/** @type {(g: Grid, hipX: number, hipY: number, step: RunStep, back: boolean) => void} */
-function runLeg(g, hipX, hipY, { knee, ankle, foot }, back) {
+function runLeg(g: Grid, hipX: number, hipY: number, { knee, ankle, foot }: RunStep, back: boolean): void {
   const kx = hipX + knee[0];
   const ky = hipY + knee[1];
   const ax = hipX + ankle[0];
   const ay = Math.min(ANKLE_FLOOR, hipY + ankle[1]);
   const light = back ? 'a' : 'h';
-  for (const [wid, ch] of /** @type {[number, Color][]} */ ([[3, 'a'], [2, light]])) {
+  for (const [wid, ch] of [[3, 'a'], [2, light]] as [number, Color][]) {
     g.thick(hipX, hipY, kx, ky, wid, ch);
     g.thick(kx, ky, ax, ay, wid, ch);
   }
   g.rect(kx, ky - 1, 2, 1, back ? 'h' : 'g'); // joelheira
-  /** @type {Record<string, Color>} */
-  const tones = back ? { 1: 'a', 2: 'h' } : { 1: 'h', 2: 'g' };
+  const tones: Record<string, Color> = back ? { 1: 'a', 2: 'h' } : { 1: 'h', 2: 'g' };
   const rows = RUN_BOOT[foot].map((r) => r.replace(/[12]/g, (c) => tones[c]));
   g.stamp(rows, foot === 'back' ? ax - 2 : ax - 1, ay + 1 - (foot === 'back' ? 1 : 0));
 }
 
-/**
- * Braço dobrado em ângulo reto, bombeando com a passada. `p`: -1 = cotovelo atrás, 1 = punho à frente.
- * @type {(g: Grid, sx: number, sy: number, p: number, back: boolean) => void}
- */
-function runArm(g, sx, sy, p, back) {
-  /** @type {(a: number, b: number, c: number) => number} */
-  const mix = (a, b, c) => Math.round(p < 0 ? b + (a - b) * -p : b + (c - b) * p);
+/** Braço dobrado em ângulo reto, bombeando com a passada. `p`: -1 = cotovelo atrás, 1 = punho à frente. */
+function runArm(g: Grid, sx: number, sy: number, p: number, back: boolean): void {
+  const mix = (a: number, b: number, c: number): number => Math.round(p < 0 ? b + (a - b) * -p : b + (c - b) * p);
   const ex = sx + mix(-6, -3, 1);
   const ey = sy + mix(3, 5, 5);
   const hx = sx + mix(-3, 3, 7);
   const hy = sy + mix(8, 7, 1);
   const light = back ? 'a' : 'h';
-  for (const [wid, ch] of /** @type {[number, Color][]} */ ([[3, 'a'], [2, light]])) {
+  for (const [wid, ch] of [[3, 'a'], [2, light]] as [number, Color][]) {
     g.thick(sx, sy, ex, ey, wid, ch);
     g.thick(ex, ey, hx, hy, wid, ch);
   }
@@ -319,11 +307,8 @@ function runArm(g, sx, sy, p, back) {
 
 const CAPE_TATTERS = [0, 1, 0, 3, 4, 2, 0, 1, 3, 5, 4, 2, 6]; // px que faltam em cada tira da barra
 
-/**
- * Capa esticada para trás pelo vento, em tiras rasgadas; `lift` = o quanto ela sai do chão (0 a 1).
- * @type {(g: Grid, x0: number, y0: number, phase: number, lift: number) => void}
- */
-function runCape(g, x0, y0, phase, lift) {
+/** Capa esticada para trás pelo vento, em tiras rasgadas; `lift` = o quanto ela sai do chão (0 a 1). */
+function runCape(g: Grid, x0: number, y0: number, phase: number, lift: number): void {
   const len = 14;
   for (let i = 0; i <= len; i++) {
     const t = i / len;
@@ -350,16 +335,15 @@ const RUN_PLUME = [
 ];
 
 /**
- * @param {number} i quadro do ciclo
- * @param {number} lean inclinação do tronco, de 0 a 1
+ * @param i quadro do ciclo
+ * @param lean inclinação do tronco, de 0 a 1
  */
-function drawRunning(i, lean) {
+function drawRunning(i: number, lean: number) {
   const upper = new Grid(W, H);
   const g = new Grid(W, H);
   const dy = Math.round(RUN_DY[i] * (lean < 1 ? 0.7 : 1));
   const phase = (i / 8) * Math.PI * 2;
-  /** @type {(y: number) => number} */
-  const shift = (y) => Math.round(((27 - y) / 25) * 5 * lean);
+  const shift = (y: number): number => Math.round(((27 - y) / 25) * 5 * lean);
   const hip = 26 + dy;
   const sy = 16 + dy;
 
@@ -435,11 +419,8 @@ const interact = [
   }),
 ];
 
-/**
- * Sentado diante do fogo: joelho dobrado, braço apoiado nele e a espada fincada ao lado.
- * @param {{ dy?: number, plumeSway?: number }} pose
- */
-function drawResting({ dy = 0, plumeSway = 0 }) {
+/** Sentado diante do fogo: joelho dobrado, braço apoiado nele e a espada fincada ao lado. */
+function drawResting({ dy = 0, plumeSway = 0 }: { dy?: number; plumeSway?: number }) {
   const g = new Grid(W, H);
   const D = 11 + dy; // o tronco desce até o chão
 
@@ -506,8 +487,7 @@ const INTERACT_AT = WALK_AT + walk.length;
 const REST_AT = INTERACT_AT + interact.length;
 const JOG_AT = REST_AT + rest.length;
 const RUN_AT = JOG_AT + jog.length;
-/** @type {(list: Grid[], from?: number) => number[]} */
-const indexes = (list, from = 0) => list.map((_, i) => from + i);
+const indexes = (list: Grid[], from = 0): number[] => list.map((_, i) => from + i);
 
 export const knight = defineSprite({
   name: 'knight',

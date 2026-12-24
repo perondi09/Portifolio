@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { PALETTE } from '../../../../src/art/palette.js';
+import { PALETTE } from '../../../../src/art/palette.ts';
 import { kebab } from '../../../../src/ui/shared/panelArt.js';
 import {
   BTN_H,
@@ -14,7 +14,7 @@ import {
   panelFill,
   panelFrame,
   panelSprites,
-} from '../../../../src/art/ui/panel.js';
+} from '../../../../src/art/ui/panel.ts';
 
 function luminance(hex) {
   const [r, g, b] = [1, 3, 5].map((i) => {

@@ -5,8 +5,8 @@ import {
   doorWall,
   doorWallFrontLeft,
   doorWallFrontRight,
-} from '../../../../src/art/sprites/index.js';
-import { DOOR_OPENING } from '../../../../src/art/sprites/props.js';
+} from '../../../../src/art/sprites/index.ts';
+import { DOOR_OPENING } from '../../../../src/art/sprites/props.ts';
 import { KNIGHT_PHYSICS, stepBody } from '../../../../src/engine/physics.ts';
 import { layoutWorld, zoneAt } from '../../../../src/engine/world.ts';
 import { WorldReactions } from '../../../../src/game/world/WorldReactions.js';

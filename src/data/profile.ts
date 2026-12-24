@@ -13,7 +13,7 @@ export const profile: Readonly<Profile> = Object.freeze({
   description:
     'Portfólio interativo de Guilherme Perondi, Engenheiro de Software: Node.js, TypeScript, React, C#, .NET e AWS.',
 
-  /** `relic` = id do sprite em src/art/sprites/relics.js. */
+  /** `relic` = id do sprite em src/art/sprites/relics.ts. */
   stacks: Object.freeze([
     {
       id: 'node',
@@ -97,7 +97,7 @@ export const profile: Readonly<Profile> = Object.freeze({
 
   /**
    * Página de detalhes dos destaques, pelo nome em minúsculas: um texto só, com o que é, para que serve e
-   * como foi feito. A captura fica em src/art/captures.js. Projeto que não está aqui abre sem o botão "Detalhes".
+   * como foi feito. A captura fica em src/art/captures.ts. Projeto que não está aqui abre sem o botão "Detalhes".
    */
   projects: Object.freeze({
     beshuffle:

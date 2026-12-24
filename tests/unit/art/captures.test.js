@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
-import { PALETTE } from '../../../src/art/palette.js';
-import { captureFor, captures } from '../../../src/art/captures.js';
+import { PALETTE } from '../../../src/art/palette.ts';
+import { captureFor, captures } from '../../../src/art/captures.ts';
 
 describe('capturas dos projetos em destaque', () => {
   it('há uma por destaque, achada pelo nome sem diferenciar maiúsculas', () => {
@@ -23,7 +23,7 @@ describe('capturas dos projetos em destaque', () => {
 
   it('é determinística', async () => {
     vi.resetModules();
-    const again = await import('../../../src/art/captures.js');
+    const again = await import('../../../src/art/captures.ts');
     expect(again.captures).not.toBe(captures);
     for (const key of Object.keys(captures))
       expect(again.captures[key].frames).toEqual(captures[key].frames);

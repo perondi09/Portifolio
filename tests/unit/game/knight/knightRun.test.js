@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, it, vi } from 'vitest';
-import { knight as sprite } from '../../../../src/art/sprites/knight.js';
+import { knight as sprite } from '../../../../src/art/sprites/knight.ts';
 import { cameraTarget, followCamera } from '../../../../src/engine/camera.ts';
 import { KNIGHT_PHYSICS } from '../../../../src/engine/physics.ts';
 import { layoutWorld } from '../../../../src/engine/world.ts';

@@ -1,6 +1,6 @@
 /*
  * Janela de informação (repositório, relíquia, contato e grimório) e botões simples.
- * A moldura, o tile de pedra, os botões, as réguas e a vela são PIXEL ART de src/art/ui/panel.js, aplicados por
+ * A moldura, o tile de pedra, os botões, as réguas e a vela são PIXEL ART de src/art/ui/panel.ts, aplicados por
  * border-image / background com image-rendering: pixelated e escala inteira (--px). Sem gradientes nem desfoque.
  * Textos: família e escala tipográfica globais (--font, --fs-*, --lh-* em style.css), cores da paleta (palette.css).
  */

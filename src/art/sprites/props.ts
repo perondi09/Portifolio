@@ -1,10 +1,7 @@
-import { Grid, defineSprite } from '../builder.js';
+import { Grid, defineSprite } from '../builder.ts';
 
-/**
- * Chama procedural: base larga que afina até a ponta, com miolo mais quente.
- * @type {(g: Grid, cx: number, baseY: number, hgt: number, wid: number, sway: number, ph: number) => void}
- */
-function flame(g, cx, baseY, hgt, wid, sway, ph) {
+/** Chama procedural: base larga que afina até a ponta, com miolo mais quente. */
+function flame(g: Grid, cx: number, baseY: number, hgt: number, wid: number, sway: number, ph: number): void {
   for (let r = 0; r < hgt; r++) {
     const t = r / hgt;
     const half = Math.max(0.5, wid * Math.pow(1 - t, 0.8));
@@ -23,16 +20,14 @@ function flame(g, cx, baseY, hgt, wid, sway, ph) {
 
 /* ------------------------------ fogueira ------------------------------ */
 // Ponto de descanso: anel de pedras + braseiro de ferro com toras. 24x28, 4 frames.
-/** @param {number} i */
-function campfireFrame(i) {
+function campfireFrame(i: number) {
   const g = new Grid(24, 28);
   const stones = [];
   for (let k = 0; k < 9; k++) {
     const a = (k / 9) * Math.PI * 2;
     stones.push({ x: 12 + Math.cos(a) * 9.5, y: 24 + Math.sin(a) * 2.6, back: Math.sin(a) < 0 });
   }
-  /** @type {(s: { x: number, y: number }) => void} */
-  const drawStone = (s) => {
+  const drawStone = (s: { x: number; y: number }): void => {
     const x = Math.round(s.x) - 1;
     const y = Math.round(s.y) - 1;
     g.rect(x, y, 4, 3, 'h');
@@ -80,8 +75,7 @@ export const campfire = defineSprite({
 /* ------------------------------- tocha -------------------------------- */
 // Tocha de parede: placa de ferro rebitada na parede + braço com escoras + copo que segura a tocha.
 // 16x34, 3 frames. A chama nasce em (7.5, 9).
-/** @param {number} i */
-function torchFrame(i) {
+function torchFrame(i: number) {
   const g = new Grid(16, 34);
   // placa de ferro fixada na parede (rebitada)
   g.rect(4, 22, 8, 12, 'a');
@@ -131,8 +125,7 @@ const RUNES = [
   ['.#.', '#.#', '.#.'],
 ];
 
-/** @param {boolean} active */
-function gateFrame(active) {
+function gateFrame(active: boolean) {
   const g = new Grid(28, 36);
   const rowsX = [
     [10, 17], [7, 20], [5, 22], [3, 24], [2, 25], [1, 26],
@@ -252,8 +245,7 @@ export const pedestalSprite = defineSprite({
 /** Poses do corvo pousado: parado, cabeça baixa, asa aberta e grasnando. */
 const CROW_POSES = [{}, { bow: 1 }, { wing: true }, { caw: true }];
 
-/** @param {{ bow?: number, wing?: boolean, caw?: boolean }} pose */
-function crowIdle({ bow = 0, wing = false, caw = false }) {
+function crowIdle({ bow = 0, wing = false, caw = false }: { bow?: number; wing?: boolean; caw?: boolean }) {
   const i = bow;
   const g = new Grid(16, 14);
   g.ellipse(7.5, 8, 6.5, 3.6, 'n');
@@ -299,8 +291,7 @@ export const crow = defineSprite({
 });
 
 // Corvo em voo (silhueta pequena para cenas). 14x10, 2 frames.
-/** @param {number} i */
-function crowFly(i) {
+function crowFly(i: number) {
   const g = new Grid(14, 10);
   g.ellipse(7, 5, 3, 1.6, 'n');
   g.set(10, 4, 'n'); g.rect(10, 4, 2, 1, 'n'); g.set(12, 5, 'w');
@@ -327,8 +318,7 @@ export const crowFlying = defineSprite({
 // Corvo do primeiro plano em voo, do tamanho do pousado. 22x18, 3 quadros (asa no alto, aberta, embaixo).
 const WING_TIPS = [[[4, 1], [7, 0], [10, 2]], [[1, 6], [3, 4], [6, 4]], [[5, 16], [8, 16], [11, 14]]];
 
-/** @param {number} i */
-function crowWings(i) {
+function crowWings(i: number) {
   const g = new Grid(22, 18);
   g.thick(5, 9, 1, 10, 2, 'n'); // rabo
   g.ellipse(10, 9, 5, 2.4, 'n');
@@ -355,8 +345,7 @@ export const crowTakeoff = defineSprite({
 
 /* -------------------------------- pergaminho --------------------------- */
 // Carta lacrada. 16x12, 2 frames (brilho do lacre).
-/** @param {number} i */
-function scroll(i) {
+function scroll(i: number) {
   const g = new Grid(16, 12);
   g.rect(2, 2, 12, 7, 'w');
   g.rect(2, 2, 12, 1, 'x');
@@ -429,8 +418,7 @@ const LINKEDIN_MARK = [
 ];
 
 // Estandarte esfarrapado em mastro, com o brasão do LinkedIn. 22x38, 2 frames.
-/** @param {number} i */
-function banner(i) {
+function banner(i: number) {
   const g = new Grid(22, 38);
   g.rect(1, 0, 2, 37, 'a'); // mastro
   g.rect(1, 0, 1, 37, 'h');
@@ -505,8 +493,7 @@ function doorFrame() {
   const g = new Grid(32, 54);
   DOOR_TOP.forEach(([a, b], y) => g.rect(a, y, b - a + 1, 1, 'h'));
   g.rect(0, 6, 32, 48, 'h');
-  /** @type {(x: number, y: number) => boolean} */
-  const inOpening = (x, y) => {
+  const inOpening = (x: number, y: number): boolean => {
     if (x < 6 || x > 25 || y < 8 || y > 51) return false;
     if (y > 11) return true;
     const [a, b] = DOOR_OPEN_TOP[y - 8];
@@ -640,8 +627,7 @@ const HALF_X = WALL_W / 2;
 const withOpening = wallRows.map((row, y) =>
   y >= OY && y < OY + OH ? row.slice(0, OX) + '.'.repeat(OW) + row.slice(OX + OW) : row,
 );
-/** @type {(left: boolean) => string[]} */
-const halfFrame = (left) =>
+const halfFrame = (left: boolean): string[] =>
   withOpening.map((row) =>
     left ? row.slice(0, HALF_X) + '.'.repeat(WALL_W - HALF_X) : '.'.repeat(HALF_X) + row.slice(HALF_X),
   );
@@ -665,8 +651,7 @@ export const doorWallFrontRight = defineSprite({
 /* ----------------------------- túmulo de herói ---------------------------- */
 // Cada projeto em destaque: sarcófago de pedra sobre um plinto num nicho em arco da parede (arcosolium), com
 // epitáfio gravado e um grupo de velas. 44x52, 3 quadros: 0 velas apagadas, 1 e 2 acesas (chama tremulando).
-/** @param {number} step */
-function tombFrame(step) {
+function tombFrame(step: number) {
   const g = new Grid(42, 50);
   [[12, 29], [8, 33], [5, 36], [3, 38], [2, 39], [1, 40]].forEach(([a, b], y) => g.rect(a, y, b - a + 1, 1, 'h'));
   g.rect(0, 6, 42, 44, 'h');
@@ -742,8 +727,7 @@ export const heroTomb = defineSprite({
 });
 
 // Fogo-fátuo que paira sobre túmulos com projeto no ar. 7x12, 2 quadros.
-/** @param {number} i */
-function wispFrame(i) {
+function wispFrame(i: number) {
   const g = new Grid(7, 12);
   g.ellipse(3.5, 4.5, 2.4, 3.2, 'l');
   g.ellipse(3.5, 4.5, 1.4, 2.2, i ? 'x' : 'f');
@@ -764,8 +748,7 @@ export const soulWisp = defineSprite({
 
 /* --------------------------------- grimório ------------------------------- */
 // "Mais projetos": livro aberto com runas que pulsam, num atril de pedra. 34x44, 2 quadros (brilho das páginas).
-/** @param {boolean} glow */
-function grimoireFrame(glow) {
+function grimoireFrame(glow: boolean) {
   const g = new Grid(34, 44);
   // atril
   g.rect(14, 31, 6, 7, 'h');
@@ -792,8 +775,7 @@ function grimoireFrame(glow) {
   // runas
   const rc = glow ? 'o' : 'h';
   const RS = [['.#.', '###', '#.#'], ['#.#', '.#.', '###'], ['##.', '.##', '#..'], ['###', '#.#', '.#.']];
-  /** @type {(rows: string[], x: number, y: number, ch: string) => void} */
-  const put = (rows, x, y, ch) => rows.forEach((r, j) => { for (let i = 0; i < 3; i++) if (r[i] === '#') g.set(x + i, y + j, ch); });
+  const put = (rows: string[], x: number, y: number, ch: string): void => rows.forEach((r, j) => { for (let i = 0; i < 3; i++) if (r[i] === '#') g.set(x + i, y + j, ch); });
   put(RS[0], 6, 17, rc);
   put(RS[1], 11, 20, rc);
   put(RS[2], 20, 17, rc);

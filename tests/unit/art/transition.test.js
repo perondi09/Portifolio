@@ -5,7 +5,7 @@ import {
   SCENE_H,
   TRANSITION_SEAM_X,
   TRANSITION_W,
-} from '../../../src/art/scenes/index.js';
+} from '../../../src/art/scenes/index.ts';
 import { DOOR_KEEPOUT } from '../../../src/engine/world.ts';
 import { fbPixel, framebuffer } from '../../helpers/framebuffer.js';
 

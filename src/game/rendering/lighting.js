@@ -1,4 +1,4 @@
-import { RUINAS_FIRE } from '../../art/scenes/index.js';
+import { RUINAS_FIRE } from '../../art/scenes/index.ts';
 
 /** @import { Layout, Light, Side, ZoneId } from '../../types.ts' */
 

@@ -147,7 +147,7 @@ function renderFoot(content) {
 }
 
 /**
- * Monta o DOM da janela: laje de pedra em pixel art (a moldura e as texturas vêm de src/art/ui/panel.js)
+ * Monta o DOM da janela: laje de pedra em pixel art (a moldura e as texturas vêm de src/art/ui/panel.ts)
  * com o objeto aberto em pé sobre ela e três faixas (cabeçalho, mensagem, confirmação). É o mesmo código
  * usado pelo jogo e pela página de preview da arte. `content` vem de `panelContent.js`.
  * @returns {{dialog: HTMLElement, closeBtn: HTMLButtonElement}}

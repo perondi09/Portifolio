@@ -5,7 +5,7 @@ import { Game } from '../../../../src/game/Game.js';
 import { WorldReactions } from '../../../../src/game/world/WorldReactions.js';
 import { buildInteractables } from '../../../../src/game/world/interactables.js';
 import { calloutBox } from '../../../../src/game/rendering/spacing.js';
-import { crow as crowSprite } from '../../../../src/art/sprites/index.js';
+import { crow as crowSprite } from '../../../../src/art/sprites/index.ts';
 import { fakeGame } from '../../../helpers/fakeGame.js';
 import { overlaps } from '../../../helpers/layout.js';
 

@@ -23,25 +23,25 @@ import {
   heroTomb,
   soulWisp,
   grimoire,
-} from '../../src/art/sprites/index.js';
-import { captures } from '../../src/art/captures.js';
-import { portrait, portraitSmall } from '../../src/art/sprites/portrait.js';
+} from '../../src/art/sprites/index.ts';
+import { captures } from '../../src/art/captures.ts';
+import { portrait, portraitSmall } from '../../src/art/sprites/portrait.ts';
 import { relicContent, repoContent, moreContent, contactContent } from '../../src/ui/panel/panelContent.js';
 import { renderPanel } from '../../src/ui/panel/panelView.js';
 import { profile } from '../../src/data/profile.ts';
-import { PALETTE, PALETTE_NAMES } from '../../src/art/palette.js';
-import { panelSprites } from '../../src/art/ui/panel.js';
-import { hudSprites } from '../../src/art/ui/hud.js';
-import { LIGHTS, litSprite } from '../../src/art/light.js';
+import { PALETTE, PALETTE_NAMES } from '../../src/art/palette.ts';
+import { panelSprites } from '../../src/art/ui/panel.ts';
+import { hudSprites } from '../../src/art/ui/hud.ts';
+import { LIGHTS, litSprite } from '../../src/art/light.ts';
 import { groundShadow } from '../../src/game/rendering/drawing.js';
-import { getSpriteCanvas, animFrame } from '../../src/art/render.js';
+import { getSpriteCanvas, animFrame } from '../../src/art/render.ts';
 import {
   createRuinasScene,
   createCatacumbasScene,
   createTorreScene,
   SCENE_W,
   SCENE_H,
-} from '../../src/art/scenes/index.js';
+} from '../../src/art/scenes/index.ts';
 
 const app = document.getElementById('app');
 const animated = []; // { ctx, w, h, draw(ctx, t) }
@@ -227,7 +227,7 @@ const blit = (ctx, sprite, anim, t, x, y, scale, flip) =>
   const p = document.createElement('p');
   p.className = 'note';
   p.textContent =
-    'Janela do jogo (repositório, relíquia, contato e grimório), gerada por renderPanel() e panel.css. O objeto aberto fica em pé sobre a laje, entre duas velas. A moldura com filete de bronze e cantoneiras, a face lisa, a régua com florão e as placas gravadas dos botões são pixel art (src/art/ui/panel.js) aplicada por border-image em escala inteira, no mesmo tamanho de pixel do jogo.';
+    'Janela do jogo (repositório, relíquia, contato e grimório), gerada por renderPanel() e panel.css. O objeto aberto fica em pé sobre a laje, entre duas velas. A moldura com filete de bronze e cantoneiras, a face lisa, a régua com florão e as placas gravadas dos botões são pixel art (src/art/ui/panel.ts) aplicada por border-image em escala inteira, no mesmo tamanho de pixel do jogo.';
   app.append(p);
   const row = document.createElement('div');
   row.className = 'row panel-demo';

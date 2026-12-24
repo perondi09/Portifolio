@@ -1,4 +1,4 @@
-import { PALETTE } from '../../src/art/palette.js';
+import { PALETTE } from '../../src/art/palette.ts';
 
 /** @import { Color, PixelCtx } from '../../src/types.ts' */
 

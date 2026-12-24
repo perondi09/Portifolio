@@ -1,4 +1,4 @@
-import { PALETTE } from '../../art/palette.js';
+import { PALETTE } from '../../art/palette.ts';
 import { TEXT_MARGIN, labelSizes, wrapText } from '../../engine/labels.ts';
 import { promptText } from '../../engine/interactions.ts';
 import { clamp } from '../../engine/math.ts';

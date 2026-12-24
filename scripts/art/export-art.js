@@ -5,10 +5,10 @@
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { PALETTE, PALETTE_NAMES } from '../../src/art/palette.js';
-import { paintRows } from '../../src/art/render.js';
-import { captures } from '../../src/art/captures.js';
-import { knight } from '../../src/art/sprites/knight.js';
+import { PALETTE, PALETTE_NAMES } from '../../src/art/palette.ts';
+import { paintRows } from '../../src/art/render.ts';
+import { captures } from '../../src/art/captures.ts';
+import { knight } from '../../src/art/sprites/knight.ts';
 import {
   campfire,
   torch,
@@ -25,19 +25,19 @@ import {
   heroTomb,
   soulWisp,
   grimoire,
-} from '../../src/art/sprites/props.js';
-import { portrait, portraitSmall } from '../../src/art/sprites/portrait.js';
-import { relicList } from '../../src/art/sprites/relics.js';
-import { panelSprites } from '../../src/art/ui/panel.js';
-import { hudSprites } from '../../src/art/ui/hud.js';
+} from '../../src/art/sprites/props.ts';
+import { portrait, portraitSmall } from '../../src/art/sprites/portrait.ts';
+import { relicList } from '../../src/art/sprites/relics.ts';
+import { panelSprites } from '../../src/art/ui/panel.ts';
+import { hudSprites } from '../../src/art/ui/hud.ts';
 import {
   SCENE_W,
   SCENE_H,
   createRuinasScene,
   createCatacumbasScene,
   createTorreScene,
-} from '../../src/art/scenes/index.js';
-import { lightningAt } from '../../src/art/scenes/torre.js';
+} from '../../src/art/scenes/index.ts';
+import { lightningAt } from '../../src/art/scenes/torre.ts';
 import { encodePNG, upscale, hexToRgb } from './png.js';
 import { createCtx } from './canvas-shim.js';
 import { pixelArtReadme } from './pixel-art-readme.js';

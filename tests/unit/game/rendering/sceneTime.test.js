@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { createTorreScene } from '../../../../src/art/scenes/index.js';
-import { lightningAt } from '../../../../src/art/scenes/torre.js';
+import { createTorreScene } from '../../../../src/art/scenes/index.ts';
+import { lightningAt } from '../../../../src/art/scenes/torre.ts';
 import { layerTime, worldDt } from '../../../../src/game/rendering/sceneTime.js';
 import { fbHash, framebuffer } from '../../../helpers/framebuffer.js';
 

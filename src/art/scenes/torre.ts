@@ -1,11 +1,10 @@
-import { createLayerCache, mulberry32, renderSprite, animFrame } from '../render.js';
-import { crow, crowFlying } from '../sprites/props.js';
+import { createLayerCache, mulberry32, renderSprite, animFrame } from '../render.ts';
+import { crow, crowFlying } from '../sprites/props.ts';
 import {
   Grid, SCENE_W as W, SCENE_H as H, bayer, ditherRect, skyBands, ridge, stoneShade, deadTree,
   fogLayer, blitScroll, vignetteLayer, fillStyle, defineScene,
-} from './common.js';
-
-/** @import { Bolt, Color, PaintLayer, PixelCtx, Rng } from '../../types.ts' */
+} from './common.ts';
+import type { Bolt, Color, PixelCtx, Rng } from '../../types.ts';
 
 /** "Torre do mensageiro": torre alta numa encosta rochosa com estrada de pedras irregulares, corvos e céu de tempestade. */
 const TOWER_CX = 252;
@@ -24,18 +23,14 @@ const SPLASHES = 16;
 const CLIFF_X0 = 160; // primeira coluna da encosta (começa escondida atrás do chão próximo)
 const TOWER_HALF = 21; // meia-largura da base da torre + folga
 
-/** @type {(ix: number, iy: number, s: number) => number} */
-function hash2(ix, iy, s) {
+function hash2(ix: number, iy: number, s: number): number {
   let h = Math.imul(ix, 374761393) ^ Math.imul(iy, 668265263) ^ Math.imul(s, 1274126177);
   h = Math.imul(h ^ (h >>> 13), 1274126177);
   return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
 }
 
-/**
- * Ruído de valor 2D suave (determinístico, sem estado).
- * @type {(x: number, y: number, s: number) => number}
- */
-function vnoise(x, y, s) {
+/** Ruído de valor 2D suave (determinístico, sem estado). */
+function vnoise(x: number, y: number, s: number): number {
   const x0 = Math.floor(x);
   const y0 = Math.floor(y);
   const fx = x - x0;
@@ -47,8 +42,7 @@ function vnoise(x, y, s) {
   return a * (1 - v) + b * v;
 }
 
-/** @type {(x: number, y: number, s: number) => number} */
-const fbm = (x, y, s) => 0.6 * vnoise(x, y, s) + 0.3 * vnoise(x * 2, y * 2, s + 1) + 0.1 * vnoise(x * 4, y * 4, s + 2);
+const fbm = (x: number, y: number, s: number): number => 0.6 * vnoise(x, y, s) + 0.3 * vnoise(x * 2, y * 2, s + 1) + 0.1 * vnoise(x * 4, y * 4, s + 2);
 
 /**
  * Silhueta orgânica da encosta: y do topo de cada coluna (H onde não há encosta).
@@ -79,8 +73,7 @@ function roadCurve() {
   for (let i = 1; i < P.length - 2; i++) {
     for (let k = 0; k < 30; k++) {
       const t = k / 30;
-      /** @type {(a: number, b: number, c: number, d: number) => number} */
-      const f = (a, b, c, d) => 0.5 * (2 * b + (-a + c) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (-a + 3 * b - 3 * c + d) * t * t * t);
+      const f = (a: number, b: number, c: number, d: number): number => 0.5 * (2 * b + (-a + c) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (-a + 3 * b - 3 * c + d) * t * t * t);
       out.push([f(P[i - 1][0], P[i][0], P[i + 1][0], P[i + 2][0]), f(P[i - 1][1], P[i][1], P[i + 1][1], P[i + 2][1]), 0]);
     }
   }
@@ -88,11 +81,8 @@ function roadCurve() {
   return out;
 }
 
-/**
- * Máscara da estrada: faixa de largura variável com bordas gastas.
- * @type {(top: number[], rng: Rng) => Grid}
- */
-function roadMask(top, rng) {
+/** Máscara da estrada: faixa de largura variável com bordas gastas. */
+function roadMask(top: number[], rng: Rng): Grid {
   const curve = roadCurve();
   const mask = new Grid(W, H);
   for (let y = 100; y < H; y++) {
@@ -121,12 +111,10 @@ function roadMask(top, rng) {
   return mask;
 }
 
-/** @type {(g: Grid, cx: number, cy: number, r: number, rng: Rng, mossy: boolean) => void} */
-function paintBoulder(g, cx, cy, r, rng, mossy) {
+function paintBoulder(g: Grid, cx: number, cy: number, r: number, rng: Rng, mossy: boolean): void {
   const p1 = rng() * 6.28;
   const p2 = rng() * 6.28;
-  /** @type {(x: number, y: number) => boolean} */
-  const inside = (x, y) => {
+  const inside = (x: number, y: number): boolean => {
     const dx = x + 0.5 - cx;
     const dy = (y + 0.5 - cy) / 0.8;
     const th = Math.atan2(dy, dx);
@@ -154,10 +142,8 @@ function paintBoulder(g, cx, cy, r, rng, mossy) {
 /**
  * Encosta rochosa orgânica com uma estrada de pedras irregulares que serpenteia até a porta.
  * Retorna { grid, top, road } (road = máscara '#').
- * @param {number} sceneSeed
- * @param {Rng} rng
  */
-export function buildCliff(sceneSeed, rng) {
+export function buildCliff(sceneSeed: number, rng: Rng) {
   const top = cliffProfile(sceneSeed);
   const g = new Grid(W, H);
   const hs = (sceneSeed + 1) | 0;
@@ -193,8 +179,7 @@ export function buildCliff(sceneSeed, rng) {
   }
   // 3) estrada (máscara primeiro, para os blocos soltos evitarem a trilha)
   const road = roadMask(top, rng);
-  /** @type {(cx: number, cy: number, r: number) => boolean} */
-  const nearRoad = (cx, cy, r) => {
+  const nearRoad = (cx: number, cy: number, r: number): boolean => {
     for (let y = Math.floor(cy - r - 3); y <= cy + r + 3; y++) for (let x = Math.floor(cx - r - 3); x <= cx + r + 3; x++) if (road.get(x, y) === '#') return true;
     return false;
   };
@@ -215,8 +200,7 @@ export function buildCliff(sceneSeed, rng) {
     }
   }
   const owner = new Array(W * H).fill(-1);
-  /** @type {(x: number, y: number) => number} */
-  const idx = (x, y) => y * W + x;
+  const idx = (x: number, y: number): number => y * W + x;
   for (let y = 0; y < H; y++) {
     for (let x = 0; x < W; x++) {
       if (road.get(x, y) !== '#') continue;
@@ -232,8 +216,7 @@ export function buildCliff(sceneSeed, rng) {
       owner[idx(x, y)] = m2 - m1 < 0.85 ? -2 : b; // -2 = junta
     }
   }
-  /** @type {(x: number, y: number) => number} */
-  const own = (x, y) => (x < 0 || y < 0 || x >= W || y >= H ? -1 : owner[idx(x, y)]);
+  const own = (x: number, y: number): number => (x < 0 || y < 0 || x >= W || y >= H ? -1 : owner[idx(x, y)]);
   const TONES = [['h', 'g', 'a'], ['a', 'h', 'd'], ['g', 'w', 'h']];
   for (let y = 0; y < H; y++) {
     for (let x = 0; x < W; x++) {
@@ -282,8 +265,7 @@ export function buildCliff(sceneSeed, rng) {
   return { grid: g, top, road };
 }
 
-/** @param {number} seed */
-function buildFar(seed) {
+function buildFar(seed: number) {
   const rng = mulberry32(seed);
   const g = new Grid(W, H);
   skyBands(g, 0, 140, ['k', 'd', 'n', 's'], 14);
@@ -294,8 +276,7 @@ function buildFar(seed) {
   return g;
 }
 
-/** @param {number} seed */
-function buildMid(seed) {
+function buildMid(seed: number) {
   const rng = mulberry32(seed);
   const mask = new Grid(W, H);
   const T = TOWER_CX;
@@ -344,8 +325,7 @@ function buildMid(seed) {
   return g;
 }
 
-/** @param {number} seed */
-function buildNear(seed) {
+function buildNear(seed: number) {
   const rng = mulberry32(seed);
   const g = new Grid(W, H);
   for (let x = 0; x < 200; x++) {
@@ -383,8 +363,7 @@ function buildNear(seed) {
   return g;
 }
 
-/** @param {number} seed */
-function buildFg(seed) {
+function buildFg(seed: number) {
   const rng = mulberry32(seed);
   const g = new Grid(W, H);
   for (let x = 0; x < W; x++) {
@@ -405,11 +384,8 @@ const DROPS = (() => {
  */
 const CYCLE = 7;
 
-/**
- * Brilho que corre nas poças e respingos da chuva no chão da trilha (determinístico em t).
- * @type {(ctx: PixelCtx, t: number) => void}
- */
-function paintWetGround(ctx, t) {
+/** Brilho que corre nas poças e respingos da chuva no chão da trilha (determinístico em t). */
+function paintWetGround(ctx: PixelCtx, t: number): void {
   fillStyle(ctx, 'u');
   for (const [x, y, half] of PUDDLES) {
     const drift = Math.round(Math.sin(t * 1.4 + x) * 2);
@@ -431,8 +407,7 @@ function paintWetGround(ctx, t) {
   }
 }
 
-/** @type {(t: number, seed?: number) => Bolt | null} */
-export function lightningAt(t, seed = 3303) {
+export function lightningAt(t: number, seed = 3303): Bolt | null {
   if (t < 0) return null;
   const k = Math.floor(t / CYCLE);
   const rng = mulberry32(seed + k * 131);
@@ -448,11 +423,8 @@ export function lightningAt(t, seed = 3303) {
   return null;
 }
 
-/**
- * Raio ramificado (halo claro + núcleo osso), do céu até o horizonte.
- * @type {(ctx: PixelCtx, bolt: Bolt, seed: number) => void}
- */
-function paintBolt(ctx, bolt, seed) {
+/** Raio ramificado (halo claro + núcleo osso), do céu até o horizonte. */
+function paintBolt(ctx: PixelCtx, bolt: Bolt, seed: number): void {
   const rng = mulberry32(seed + bolt.k * 31 + Math.round(bolt.x));
   const fade = 1 - bolt.age / bolt.dur;
   const branches = [];
@@ -466,8 +438,7 @@ function paintBolt(ctx, bolt, seed) {
     if (rng() < 0.35) branches.push([nx, ny, nx + (rng() < 0.5 ? -1 : 1) * (10 + Math.floor(rng() * 14)), ny + 12 + Math.floor(rng() * 12)]);
     x = nx; y = ny;
   }
-  /** @type {(list: number[][], ch: Color, wid: number) => void} */
-  const strokes = (list, ch, wid) => {
+  const strokes = (list: number[][], ch: Color, wid: number): void => {
     fillStyle(ctx, ch);
     for (const [x0, y0, x1, y1] of list) {
       const steps = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0), 1);
@@ -493,8 +464,7 @@ export function createTorreScene(seed = 3303) {
   const cloudB = fogLayer(54, 'b', 0.75, seed * 0.017 + 1);
   const cloudC = fogLayer(40, 'u', 0.3, seed * 0.023 + 2);
 
-  /** @type {PaintLayer} */
-  function paintFar(ctx, t) {
+  function paintFar(ctx: PixelCtx, t: number) {
     const bolt = lightningAt(t, seed);
     far.blit(ctx);
     blitScroll(ctx, cloudA, -6, t, 7);
@@ -503,11 +473,8 @@ export function createTorreScene(seed = 3303) {
     if (bolt) paintBolt(ctx, bolt, seed);
   }
 
-  /**
-   * Torre, encosta e tudo o que se apoia nela (janelas, bandeira, corvos).
-   * @type {PaintLayer}
-   */
-  function paintMid(ctx, t) {
+  /** Torre, encosta e tudo o que se apoia nela (janelas, bandeira, corvos). */
+  function paintMid(ctx: PixelCtx, t: number) {
     mid.blit(ctx);
     // janelas acesas (tremeluzem; apagam por instantes)
     WINDOWS.forEach(([x, y, w, h], i) => {
@@ -540,16 +507,14 @@ export function createTorreScene(seed = 3303) {
     }
   }
 
-  /** @type {PaintLayer} */
-  function paintNear(ctx, t) {
+  function paintNear(ctx: PixelCtx, t: number) {
     near.blit(ctx);
     paintWetGround(ctx, t);
     // corvo na trilha
     renderSprite(ctx, crow, animFrame(crow, 'idle', t + 0.4), 96 - 6, 133, 1, false);
   }
 
-  /** @type {(ctx: PixelCtx, t: number, withVignette?: boolean) => void} */
-  function paintFront(ctx, t, withVignette = false) {
+  function paintFront(ctx: PixelCtx, t: number, withVignette = false): void {
     // chuva
     fillStyle(ctx, 'l');
     for (const [x0, y0, v] of DROPS) {
