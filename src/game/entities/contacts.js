@@ -1,7 +1,7 @@
 import { animFrame } from '../../art/render.js';
 import { bannerSprite, crow, runeGate, scrollSprite } from '../../art/sprites/index.js';
-import { contactContent } from '../../ui/panelContent.js';
-import { blit } from '../drawing.js';
+import { contactContent } from '../../ui/panel/panelContent.js';
+import { blit } from '../rendering/drawing.js';
 import { Interactable } from './Interactable.js';
 import { PedestalObject } from './PedestalObject.js';
 

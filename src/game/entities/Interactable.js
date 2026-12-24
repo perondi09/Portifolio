@@ -1,7 +1,7 @@
 import { GROUND_Y } from '../../engine/world.js';
 import { truncate } from '../../engine/interactions.js';
 import { t } from '../../i18n/index.js';
-import { blit, groundShadow, sparkles } from '../drawing.js';
+import { blit, groundShadow, sparkles } from '../rendering/drawing.js';
 
 /** @import { Box, Ctx2D, PanelBuilder, PanelContent, PanelEnv, Sprite, ZoneId } from '../../types.js' */
 

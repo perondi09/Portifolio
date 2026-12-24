@@ -20,24 +20,24 @@ import {
   setLang,
   t,
 } from '../i18n/index.js';
-import { createPanels } from '../ui/panels.js';
-import { createHud } from '../ui/hud.js';
-import { createListMode } from '../ui/listMode.js';
-import { spriteIcon } from '../ui/spriteIcon.js';
-import { FootDust } from './FootDust.js';
-import { InteractionTimer } from './InteractionTimer.js';
-import { Knight } from './Knight.js';
-import { RepoCatalog } from './RepoCatalog.js';
-import { Rest } from './Rest.js';
-import { WorldReactions } from './WorldReactions.js';
-import { findByHash, standBeside } from './deepLink.js';
+import { createPanels } from '../ui/panel/panels.js';
+import { createHud } from '../ui/hud/hud.js';
+import { createListMode } from '../ui/list/listMode.js';
+import { spriteIcon } from '../ui/shared/spriteIcon.js';
+import { FootDust } from './knight/FootDust.js';
+import { InteractionTimer } from './world/InteractionTimer.js';
+import { Knight } from './knight/Knight.js';
+import { RepoCatalog } from './projects/RepoCatalog.js';
+import { Rest } from './knight/Rest.js';
+import { WorldReactions } from './world/WorldReactions.js';
+import { findByHash, standBeside } from './world/deepLink.js';
 import { contactClass } from './entities/index.js';
-import { buildInteractables } from './interactables.js';
-import { campfireX } from './lighting.js';
-import { createRenderer } from './renderer.js';
-import { worldDt } from './sceneTime.js';
-import { reposForStack } from './stackRepos.js';
-import { padLimit } from './walkLimit.js';
+import { buildInteractables } from './world/interactables.js';
+import { campfireX } from './rendering/lighting.js';
+import { createRenderer } from './rendering/renderer.js';
+import { worldDt } from './rendering/sceneTime.js';
+import { reposForStack } from './projects/stackRepos.js';
+import { padLimit } from './knight/walkLimit.js';
 
 /** @import { Axis, Lang, Profile, RelicId, RepoStatus, StatusDetail, ZoneId } from '../types.js' */
 /** @import { Interactable } from './entities/Interactable.js' */

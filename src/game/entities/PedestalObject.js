@@ -1,5 +1,5 @@
 import { pedestalSprite } from '../../art/sprites/index.js';
-import { blit } from '../drawing.js';
+import { blit } from '../rendering/drawing.js';
 import { FLOOR, Interactable } from './Interactable.js';
 
 /** @import { Ctx2D, Sprite } from '../../types.js' */

@@ -1,8 +1,8 @@
 import { PALETTE } from '../../art/palette.js';
 import { glowLayer } from '../../art/scenes/common.js';
 import { relics } from '../../art/sprites/index.js';
-import { relicContent } from '../../ui/panelContent.js';
-import { blit } from '../drawing.js';
+import { relicContent } from '../../ui/panel/panelContent.js';
+import { blit } from '../rendering/drawing.js';
 import { PEDESTAL_TOP, PedestalObject } from './PedestalObject.js';
 
 /** @import { Color, Ctx2D, LayerCache, PanelBuilder, RelicId, Stack } from '../../types.js' */

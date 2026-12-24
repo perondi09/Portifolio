@@ -1,4 +1,4 @@
-/** Tipos do service worker: as constantes que `scripts/offline-plugin.js` escreve no topo do arquivo publicado. */
+/** Tipos do service worker: as constantes que `scripts/build/offline-plugin.js` escreve no topo do arquivo publicado. */
 declare const CACHE_PREFIX: string;
 declare const VERSION: string;
 declare const FILES: { path: string; integrity: string }[];

@@ -6,8 +6,8 @@
  */
 import type { PALETTE } from './art/palette.js';
 import type { knight } from './art/sprites/knight.js';
-import type { Knight } from './game/Knight.js';
-import type { WorldReactions } from './game/WorldReactions.js';
+import type { Knight } from './game/knight/Knight.js';
+import type { WorldReactions } from './game/world/WorldReactions.js';
 import type { Interactable } from './game/entities/Interactable.js';
 import type { pt } from './i18n/pt.js';
 
@@ -38,7 +38,7 @@ export type KnightAnim = keyof typeof knight.animations;
 /** Chave CSS -> [sprite, quadro]. */
 export type ArtMap = Readonly<Record<string, [sprite: Sprite, frame: number]>>;
 
-/** O que a arte usa do contexto 2D: serve ao navegador e ao contexto mínimo de `scripts/canvas-shim.js`. */
+/** O que a arte usa do contexto 2D: serve ao navegador e ao contexto mínimo de `scripts/art/canvas-shim.js`. */
 export interface PixelCtx {
   fillStyle: string | CanvasGradient | CanvasPattern;
   globalAlpha: number;
@@ -216,7 +216,7 @@ export interface Stack {
   description: string;
 }
 
-export type ContactKind = 'scroll' | 'banner' | 'crow' | 'gate';
+type ContactKind = 'scroll' | 'banner' | 'crow' | 'gate';
 
 export interface Contact {
   id: string;
@@ -307,7 +307,7 @@ export interface StackRepos {
 
 /* ---------- caixa de mensagem ---------- */
 
-export type PanelKind = 'repo' | 'project' | 'relic' | 'contact' | 'more' | 'about' | 'rest';
+type PanelKind = 'repo' | 'project' | 'relic' | 'contact' | 'more' | 'about' | 'rest';
 export type ButtonVariant = 'primary' | 'secondary';
 
 export interface PanelHeader {
@@ -332,7 +332,7 @@ export interface PageButton {
   page: () => PanelContent;
 }
 
-export interface TagLink {
+interface TagLink {
   label: string;
   /** Já passou por `safeWebUrl`. */
   url: string;

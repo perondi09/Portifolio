@@ -54,7 +54,7 @@ const arrow = (name, label, rows) =>
     animations: {},
   });
 
-export const iconArrow = arrow('hud_icon_arrow', 'HUD: seta da dica', [
+const iconArrow = arrow('hud_icon_arrow', 'HUD: seta da dica', [
   '...x...',
   '...xx..',
   'xxxxxx.',
@@ -64,7 +64,7 @@ export const iconArrow = arrow('hud_icon_arrow', 'HUD: seta da dica', [
   '...x...',
 ]);
 
-export const iconWalk = arrow('hud_icon_walk', 'HUD: andar (toque)', [
+const iconWalk = arrow('hud_icon_walk', 'HUD: andar (toque)', [
   '.xx....',
   '.xxx...',
   '.xxxxx.',
@@ -74,7 +74,7 @@ export const iconWalk = arrow('hud_icon_walk', 'HUD: andar (toque)', [
   '.xx....',
 ]);
 
-export const iconPause = icon('hud_icon_pause', 'HUD: parar animações', [
+const iconPause = icon('hud_icon_pause', 'HUD: parar animações', [
   '...........',
   '.kkkk.kkkk.',
   '.kxwk.kxwk.',
@@ -88,7 +88,7 @@ export const iconPause = icon('hud_icon_pause', 'HUD: parar animações', [
   '...........',
 ]);
 
-export const iconPlay = icon('hud_icon_play', 'HUD: ligar animações', [
+const iconPlay = icon('hud_icon_play', 'HUD: ligar animações', [
   '..kk.......',
   '..kykk.....',
   '..kyyykk...',
@@ -102,7 +102,7 @@ export const iconPlay = icon('hud_icon_play', 'HUD: ligar animações', [
   '...........',
 ]);
 
-export const iconSoundOff = icon('hud_icon_sound_off', 'HUD: som desligado', [
+const iconSoundOff = icon('hud_icon_sound_off', 'HUD: som desligado', [
   '....kk.....',
   '...kgk.....',
   'kkkggk.....',
@@ -116,7 +116,7 @@ export const iconSoundOff = icon('hud_icon_sound_off', 'HUD: som desligado', [
   '....kk.....',
 ]);
 
-export const iconSoundOn = icon('hud_icon_sound_on', 'HUD: som ligado', [
+const iconSoundOn = icon('hud_icon_sound_on', 'HUD: som ligado', [
   '....kk..kk.',
   '...kxk.kyyk',
   'kkkxxk.kkyk',

@@ -1,5 +1,5 @@
 import { defineConfig } from 'vitest/config';
-import { offlineSupport } from './scripts/offline-plugin.js';
+import { offlineSupport } from './scripts/build/offline-plugin.js';
 import { profile } from './src/data/profile.js';
 
 /** @import { Plugin } from 'vite' */
@@ -66,7 +66,7 @@ export default defineConfig(({ command, isPreview }) => ({
   },
   test: {
     environment: 'node',
-    include: ['tests/**/*.test.js'],
+    include: ['tests/unit/**/*.test.js'],
     // Procedural scene tests render many full frames; give slow CI runners headroom.
     testTimeout: 30000,
   },

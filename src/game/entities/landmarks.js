@@ -7,8 +7,8 @@ import {
 } from '../../art/sprites/index.js';
 import { projectDetails } from '../../data/localize.js';
 import { maxLabelChars } from '../../engine/labels.js';
-import { aboutContent, moreContent, repoContent, restContent } from '../../ui/panelContent.js';
-import { blit, forkRune, sparkles } from '../drawing.js';
+import { aboutContent, moreContent, repoContent, restContent } from '../../ui/panel/panelContent.js';
+import { blit, forkRune, sparkles } from '../rendering/drawing.js';
 import { Interactable } from './Interactable.js';
 
 /** @import { Ctx2D, PanelBuilder, Repo } from '../../types.js' */

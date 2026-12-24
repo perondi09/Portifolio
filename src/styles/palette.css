@@ -1,4 +1,4 @@
-/* Paleta 8-bit: espelha src/art/palette.js (fonte única das cores do jogo, da interface e do preview) */
+/* Paleta 8-bit: espelha src/art/palette.js (fonte única das cores do jogo, da interface e da galeria) */
 :root {
   /* contorno e noites */
   --k: #0d0b12;

@@ -25,30 +25,6 @@ export function labelSizes(scale, dpr = 1) {
 }
 
 /**
- * Largura do texto em px nativos do mundo (Press Start 2P avança 1em por caractere).
- * @param {string} str
- * @param {number} size
- * @param {number} scale
- */
-export function textWidthNative(str, size, scale) {
-  return (str.length * size) / scale;
-}
-
-/**
- * Intervalo [left, right] do texto centrado em worldX, em px nativos da tela.
- * @param {string} str
- * @param {number} worldX
- * @param {number} camX
- * @param {number} size
- * @param {number} scale
- */
-export function centeredSpan(str, worldX, camX, size, scale) {
-  const w = textWidthNative(str, size, scale);
-  const c = worldX - camX;
-  return { left: c - w / 2, right: c + w / 2 };
-}
-
-/**
  * Quebra `str` em linhas de no máximo `max` caracteres, só em espaços (palavra longa fica inteira).
  * @param {string} str
  * @param {number} max

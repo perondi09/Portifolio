@@ -5,7 +5,7 @@ import './styles/project.css';
 import './styles/style.css';
 import { Game } from './game/Game.js';
 import { loadRepos } from './data/github.js';
-import { loadIntoGame } from './game/repoStatus.js';
+import { loadIntoGame } from './game/projects/repoStatus.js';
 import { registerOffline } from './offline/register.js';
 
 /** @param {string} id elemento que está sempre no index.html */

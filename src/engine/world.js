@@ -14,7 +14,6 @@ const CRYPT_EMPTY = 160; // posição da grimório quando não há túmulos
 const CRYPT_MARGIN = 70; // da grimório ao fim da zona (rótulo + área da porta de saída)
 
 // Uma porta aberta por emenda, num muro atravessável (o cavaleiro anda por ele; a alvenaria o cobre) do chão ao topo da tela que esconde a junção das zonas.
-export const DOOR_HALF = 36; // meia-largura do muro (sprite `doorWall`)
 export const DOOR_KEEPOUT = 40; // faixa (±) em volta de cada emenda onde nenhum interagível pode ficar
 
 export const CAMPFIRE_X = 160; // x da fogueira (ruínas); coincide com RUINAS_FIRE.x da arte
@@ -97,14 +96,4 @@ export function zoneAt(layout, x) {
   for (let i = layout.zones.length - 1; i >= 0; i--)
     if (x >= layout.zones[i].x) return layout.zones[i];
   return layout.zones[0];
-}
-
-/**
- * Tiles visíveis para a janela [camX, camX+viewW).
- * @param {Layout} layout
- * @param {number} camX
- * @param {number} viewW
- */
-export function visibleTiles(layout, camX, viewW) {
-  return layout.tiles.filter((t) => t.x + TILE_W > camX && t.x < camX + viewW);
 }
