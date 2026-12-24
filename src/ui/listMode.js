@@ -1,214 +1,124 @@
-import { el } from './dom.js';
-import { safeUrl } from '../engine/interactions.js';
-import {
-  ALL_LANGUAGES,
-  filterByLanguage,
-  languageOptions,
-  resultsLabel,
-  splitFeatured,
-} from './repoFilter.js';
-import { REPOS_LINK_LABEL, statusMessage } from '../game/repoStatus.js';
+import { t } from '../i18n/index.js';
+import { buttonEl, el } from './dom.js';
+import { createLangButton } from './langButton.js';
+import { iconItem, listLink } from './listItems.js';
+import { createRepoSection } from './listRepos.js';
 
-function externalLink(label, url) {
-  const href = safeUrl(url);
-  if (!href) return null;
-  const a = el('a', 'list-link', label);
-  a.href = href;
-  if (!href.startsWith('mailto:')) {
-    a.target = '_blank';
-    a.rel = 'noopener noreferrer';
+/** @import { Contact, Profile, Repo, RepoStatus, Stack, StatusDetail } from '../types.js' */
+/** @import { RepoSectionState } from './listRepos.js' */
+
+/**
+ * Seção fixa com título e lista; `fill` reescreve o conteúdo sem trocar a seção.
+ * @param {string} titleId
+ * @param {string} listClass
+ */
+function titledSection(titleId, listClass) {
+  const section = el('section');
+  section.setAttribute('aria-labelledby', titleId);
+  /**
+   * @param {string} title
+   * @param {HTMLElement[]} items
+   */
+  function fill(title, items) {
+    const heading = el('h2', null, title);
+    heading.id = titleId;
+    const list = el('ul', listClass);
+    list.append(...items);
+    section.replaceChildren(heading, list);
   }
-  return a;
+  return { section, fill };
 }
 
 /**
  * Versão semântica de todo o conteúdo ("Modo lista"). Sempre presente no DOM:
  * fechada fica visualmente oculta (leitores de tela continuam lendo); aberta cobre o jogo.
  * @param {HTMLElement} root elemento <main>
+ * @param {Profile} initialProfile
+ * @param {{onClose?:()=>void, onToggleLang?:()=>void, iconFor?:(type:'stack'|'contact', key:string)=>HTMLElement|null}} [deps]
+ *  `iconFor` devolve o objeto do jogo, decorativo, ao lado de cada item
  */
-export function createListMode(root, profile, { onClose } = {}) {
+export function createListMode(
+  root,
+  initialProfile,
+  { onClose, onToggleLang, iconFor = () => null } = {},
+) {
   root.classList.add('list-mode');
+  let profile = initialProfile;
   let open = false;
-  let repos = [];
-  let status = 'loading';
-  let detail = null;
-  let language = ALL_LANGUAGES;
 
-  const backBtn = el('button', 'btn btn-secondary list-back', 'Voltar ao jogo');
-  backBtn.type = 'button';
+  const backBtn = buttonEl('btn btn-secondary list-back');
   backBtn.addEventListener('click', () => onClose?.());
+  const lang = createLangButton('btn btn-secondary list-lang', onToggleLang);
+  const topBar = el('div', 'list-top');
+  topBar.append(backBtn, lang.button);
 
-  const reposSection = el('section');
-  reposSection.setAttribute('aria-labelledby', 'list-repos-title');
-  reposSection.className = 'list-projects';
+  const header = el('header');
+  const stacks = titledSection('list-stacks-title', 'list-stacks');
+  const projects = createRepoSection({ onRender: syncTabbable });
+  const contacts = titledSection('list-contacts-title', 'list-contacts');
+  root.replaceChildren(topBar, header, stacks.section, projects.section, contacts.section);
 
-  function repoLinks(repo) {
-    const row = el('p', 'list-links');
-    const code = externalLink('Ver código', repo.url);
-    const demo = externalLink('Acessar', repo.homepage);
-    if (code) row.append(code);
-    if (demo) row.append(demo);
-    return row;
+  /** @type {(s: Stack) => HTMLElement} */
+  const stackItem = (s) =>
+    iconItem(iconFor('stack', s.relic), el('strong', null, s.name), ` — ${s.description}`);
+
+  /**
+   * Contato sem endereço seguro não entra na lista.
+   * @param {Contact} contact
+   */
+  function contactItems(contact) {
+    const link = listLink(contact.name, contact.url);
+    return link ? [iconItem(iconFor('contact', contact.kind), link, ` — ${contact.handle}`)] : [];
   }
 
-  const metaOf = (repo) => [repo.language, `★ ${repo.stars ?? 0}`].filter(Boolean).join(' · ');
-
-  /** Destaque: bloco grande, igual ao modo lista original. */
-  function featuredItem(repo) {
-    const li = el('li');
-    const title = el('h3', null, repo.name);
-    title.append(el('span', 'badge badge-featured', 'Destaque'));
-    if (repo.fork) title.append(el('span', 'badge badge-fork', 'Fork'));
-    li.append(title, el('p', null, repo.description || 'Sem descrição'));
-    li.append(el('p', 'list-meta', metaOf(repo)));
-    if (repo.topics?.length) li.append(el('p', 'list-meta', `Tópicos: ${repo.topics.join(', ')}`));
-    li.append(repoLinks(repo));
-    return li;
-  }
-
-  /** Demais repositórios: cartão compacto (nome, linguagem/estrelas, descrição em 2 linhas, links). */
-  function compactItem(repo) {
-    const li = el('li', 'repo-card');
-    const title = el('h3', null, repo.name);
-    if (repo.fork) title.append(el('span', 'badge badge-fork', 'Fork'));
-    li.append(
-      title,
-      el('p', 'list-meta', metaOf(repo)),
-      el('p', 'repo-desc', repo.description || 'Sem descrição'),
-      repoLinks(repo),
-    );
-    return li;
-  }
-
-  const filterBar = el('div', 'lang-filter');
-  filterBar.setAttribute('role', 'group');
-  filterBar.setAttribute('aria-label', 'Filtrar por linguagem');
-  const resultsStatus = el('p', 'list-meta list-count');
-  resultsStatus.setAttribute('role', 'status');
-  resultsStatus.setAttribute('aria-live', 'polite');
-  const results = el('div', 'list-results');
-  const filterButtons = new Map();
-
-  function buildFilter() {
-    filterBar.replaceChildren();
-    filterButtons.clear();
-    for (const opt of languageOptions(repos)) {
-      const btn = el('button', 'btn lang-btn', `${opt.label} (${opt.count})`);
-      btn.type = 'button';
-      btn.dataset.lang = opt.key;
-      btn.addEventListener('click', () => {
-        language = opt.key;
-        renderResults();
-      });
-      filterButtons.set(opt.key, btn);
-      filterBar.append(btn);
-    }
-  }
-
-  /** Atualiza só botões, contagem anunciada e resultados: a barra de filtros não se move. */
-  function renderResults() {
-    for (const [key, btn] of filterButtons)
-      btn.setAttribute('aria-pressed', String(key === language));
-    const shown = filterByLanguage(repos, language);
-    const { featured, others } = splitFeatured(shown);
-    resultsStatus.textContent = resultsLabel(shown.length);
-    results.replaceChildren();
-    if (featured.length) {
-      const ul = el('ul', 'list-repos list-featured');
-      ul.append(...featured.map(featuredItem));
-      results.append(ul);
-    }
-    if (others.length) {
-      const ul = el('ul', 'list-repos list-compact');
-      ul.append(...others.map(compactItem));
-      results.append(ul);
-    }
-    if (!shown.length) results.append(el('p', null, 'Nenhum repositório nesta linguagem.'));
-    syncTabbable();
-  }
-
-  function renderRepos() {
-    reposSection.replaceChildren();
-    const h = el('h2', null, 'Projetos');
-    h.id = 'list-repos-title';
-    reposSection.append(h);
-    if (repos.length === 0) {
-      reposSection.append(el('p', null, statusMessage(status, detail?.message)));
-      const fallback =
-        status === 'error' && detail?.url ? externalLink(REPOS_LINK_LABEL, detail.url) : null;
-      if (fallback) {
-        const row = el('p', 'list-links');
-        row.append(fallback);
-        reposSection.append(row);
-      }
-    } else {
-      if (!languageOptions(repos).some((o) => o.key === language)) language = ALL_LANGUAGES;
-      buildFilter();
-      reposSection.append(filterBar, resultsStatus, results);
-      renderResults();
-    }
-    syncTabbable();
-  }
-
-  function build() {
-    const header = el('header');
-    header.append(
-      el('h1', null, profile.name),
-      el('p', 'list-title', profile.title),
-      el('p', null, profile.summary),
-    );
-
-    const stacks = el('section');
-    stacks.setAttribute('aria-labelledby', 'list-stacks-title');
-    const sh = el('h2', null, 'Stack');
-    sh.id = 'list-stacks-title';
-    const sul = el('ul');
-    for (const s of profile.stacks) {
-      const li = el('li');
-      li.append(el('strong', null, s.name), document.createTextNode(` — ${s.description}`));
-      sul.append(li);
-    }
-    stacks.append(sh, sul);
-
-    const contacts = el('section');
-    contacts.setAttribute('aria-labelledby', 'list-contacts-title');
-    const ch = el('h2', null, 'Contato');
-    ch.id = 'list-contacts-title';
-    const cul = el('ul');
-    for (const c of profile.contacts) {
-      const li = el('li');
-      const link = externalLink(c.name, c.url);
-      if (link) li.append(link, document.createTextNode(` — ${c.handle}`));
-      cul.append(li);
-    }
-    contacts.append(ch, cul);
-
-    root.replaceChildren(backBtn, header, stacks, reposSection, contacts);
-    renderRepos();
+  /**
+   * Escreve todo o conteúdo dentro das seções, que são fixas: foco e rolagem sobrevivem à troca de idioma.
+   * @param {Partial<RepoSectionState>} [repoChanges]
+   */
+  function build(repoChanges = {}) {
+    backBtn.textContent = t('hud.back');
+    lang.relabel();
+    header.replaceChildren(el('h1', null, profile.name), el('p', null, profile.summary));
+    stacks.fill(t('list.stack'), profile.stacks.map(stackItem));
+    contacts.fill(t('list.contact'), profile.contacts.flatMap(contactItems));
+    projects.update(repoChanges);
   }
 
   /** Fechado: links fora da ordem de Tab (continuam acessíveis a leitores de tela). */
   function syncTabbable() {
-    root.querySelectorAll('a, button').forEach((n) => {
-      if (open) n.removeAttribute('tabindex');
-      else n.tabIndex = -1;
-    });
+    /** @type {NodeListOf<HTMLElement>} */ (root.querySelectorAll('a, button, summary')).forEach(
+      (n) => {
+        if (open) n.removeAttribute('tabindex');
+        else n.tabIndex = -1;
+      },
+    );
   }
 
   build();
-  syncTabbable();
 
   return {
-    setRepos(list, newStatus = status) {
-      repos = list;
-      status = newStatus;
-      detail = null;
-      renderRepos();
+    /**
+     * Reescreve tudo no idioma atual, com o conteúdo traduzido; aberto, filtro e foco ficam como estão.
+     * @param {Profile} newProfile
+     * @param {Repo[]} repos
+     */
+    relabel(newProfile, repos) {
+      profile = newProfile;
+      build({ repos });
     },
-    setStatus(newStatus, newDetail = null) {
-      status = newStatus;
-      detail = newDetail;
-      renderRepos();
+    /**
+     * @param {Repo[]} repos
+     * @param {RepoStatus} [status]
+     */
+    setRepos(repos, status) {
+      projects.update({ repos, detail: null, ...(status && { status }) });
+    },
+    /**
+     * @param {RepoStatus} status
+     * @param {StatusDetail | null} [detail]
+     */
+    setStatus(status, detail = null) {
+      projects.update({ status, detail });
     },
     open() {
       open = true;

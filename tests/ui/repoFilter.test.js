@@ -27,7 +27,7 @@ describe('languageOptions', () => {
       ['Java', 3],
       ['TypeScript', 2],
       ['C#', 1],
-      [NO_LANGUAGE, 1],
+      ['Outras', 1],
     ]);
   });
 
@@ -49,6 +49,7 @@ describe('filterByLanguage', () => {
 
   it('repositório sem linguagem entra em "Outras"', () => {
     expect(languageOf(repos[4])).toBe(NO_LANGUAGE);
+    expect(NO_LANGUAGE).toBe('other'); // a chave não depende do idioma
     expect(filterByLanguage(repos, NO_LANGUAGE).map((x) => x.name)).toEqual(['E']);
   });
 
