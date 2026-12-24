@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
+import { inflateSync } from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 import { PALETTE } from '../src/art/palette.js';
 import { portrait, portraitSmall } from '../src/art/sprites/portrait.js';
@@ -14,6 +15,15 @@ function pngSize(file) {
   expect([...b.subarray(0, 8)]).toEqual([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
   expect(b.subarray(12, 16).toString('ascii')).toBe('IHDR');
   return [b.readUInt32BE(16), b.readUInt32BE(20)];
+}
+
+/** Pixels RGB de um PNG gerado por scripts/png.js (RGBA, um IDAT, filtro 0), como inteiros. */
+function pngPixels(file) {
+  const b = readFileSync(pub(file));
+  const [w, h] = pngSize(file);
+  const at = b.indexOf('IDAT');
+  const raw = inflateSync(b.subarray(at + 4, at + 4 + b.readUInt32BE(at - 4)));
+  return { w, h, get: (x, y) => raw.readUIntBE(y * (w * 4 + 1) + 1 + x * 4, 3) };
 }
 
 describe('retrato do cavaleiro', () => {
@@ -43,6 +53,22 @@ describe('ativos de SEO em public/', () => {
     ['og-image.png', 1200, 630],
   ])('%s tem %ix%i', (file, w, h) => {
     expect(pngSize(file)).toEqual([w, h]);
+  });
+
+  it('og-image.png usa só a paleta e pixels inteiros de 4x4', () => {
+    const { w, h, get } = pngPixels('og-image.png');
+    const palette = new Set(Object.values(PALETTE).map((hex) => parseInt(hex.slice(1), 16)));
+    const offPalette = new Set();
+    let offGrid = 0;
+    for (let y = 0; y < h; y++) {
+      for (let x = 0; x < w; x++) {
+        const color = get(x, y);
+        if (!palette.has(color)) offPalette.add(color.toString(16));
+        if (color !== get(x - (x % 4), y - (y % 4))) offGrid++;
+      }
+    }
+    expect([...offPalette]).toEqual([]);
+    expect(offGrid).toBe(0);
   });
 
   it('favicon.svg é feito de <rect> com crispEdges', () => {

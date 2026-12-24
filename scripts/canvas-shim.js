@@ -1,16 +1,26 @@
 import { hexToRgb } from './png.js';
 
-/** Contexto 2D mínimo sobre buffer RGBA: fillStyle/fillRect/globalAlpha/save/restore/translate/scale. */
+/** @import { PixelCtx } from '../src/types.js' */
+/** @typedef {PixelCtx & { data: Uint8Array, fillStyle: string }} ShimCtx `data`: os pixels, em RGBA */
+
+/**
+ * Contexto 2D mínimo sobre buffer RGBA: fillStyle/fillRect/globalAlpha/save/restore/translate/scale.
+ * @param {number} width
+ * @param {number} height
+ * @returns {ShimCtx}
+ */
 export function createCtx(width, height) {
   const data = new Uint8Array(width * height * 4);
+  /** @type {[tx: number, ty: number, sx: number, sy: number, alpha: number][]} */
   const stack = [];
   let tx = 0, ty = 0, sx = 1, sy = 1;
+  /** @type {ShimCtx} */
   const ctx = {
     data,
     fillStyle: '#000000',
     globalAlpha: 1,
     save() { stack.push([tx, ty, sx, sy, ctx.globalAlpha]); },
-    restore() { [tx, ty, sx, sy, ctx.globalAlpha] = stack.pop(); },
+    restore() { [tx, ty, sx, sy, ctx.globalAlpha] = /** @type {typeof stack[number]} */ (stack.pop()); },
     translate(x, y) { tx += x * sx; ty += y * sy; },
     scale(x, y) { sx *= x; sy *= y; },
     fillRect(x, y, w, h) {

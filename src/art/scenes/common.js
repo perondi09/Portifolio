@@ -2,26 +2,38 @@ import { PALETTE } from '../palette.js';
 import { Grid } from '../builder.js';
 import { createLayerCache } from '../render.js';
 
+/** @import { Color, LayerCache, LayerName, PaintLayer, PixelCtx, Rng, Scene } from '../../types.js' */
+
 /** Resolução nativa de cada tela do jogo. */
 export const SCENE_W = 320;
 export const SCENE_H = 180;
 
 const BAYER4 = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
-/** Limiar de dithering ordenado (Bayer 4x4) em (0,1). */
+/**
+ * Limiar de dithering ordenado (Bayer 4x4) em (0,1).
+ * @type {(x: number, y: number) => number}
+ */
 export const bayer = (x, y) => (BAYER4[((y & 3) << 2) | (x & 3)] + 0.5) / 16;
 
+/** @type {(ctx: PixelCtx, ch: Color) => void} */
 export const fillStyle = (ctx, ch) => {
   ctx.fillStyle = PALETTE[ch];
 };
 
-/** Retângulo com dithering (level 0..1 = densidade de pixels pintados). */
+/**
+ * Retângulo com dithering (level 0..1 = densidade de pixels pintados).
+ * @type {(g: Grid, x: number, y: number, w: number, h: number, ch: string, level: number) => void}
+ */
 export function ditherRect(g, x, y, w, h, ch, level) {
   for (let j = y; j < y + h; j++) {
     for (let i = x; i < x + w; i++) if (bayer(i, j) < level) g.set(i, j, ch);
   }
 }
 
-/** Céu em faixas com transição dithered entre cores consecutivas. */
+/**
+ * Céu em faixas com transição dithered entre cores consecutivas.
+ * @type {(g: Grid, y0: number, y1: number, chars: Color[], blend?: number) => void}
+ */
 export function skyBands(g, y0, y1, chars, blend = 8) {
   const bh = (y1 - y0) / chars.length;
   chars.forEach((ch, k) => {
@@ -37,11 +49,15 @@ export function skyBands(g, y0, y1, chars, blend = 8) {
   });
 }
 
+/** @type {(g: Grid, cx: number, cy: number, r: number, ch: string) => void} */
 export function fillDisc(g, cx, cy, r, ch) {
   g.ellipse(cx, cy, r, r, ch);
 }
 
-/** Halo radial com dithering: perto do centro usa `hi`, depois `lo`. */
+/**
+ * Halo radial com dithering: perto do centro usa `hi`, depois `lo`.
+ * @type {(g: Grid, cx: number, cy: number, R: number, hi: string, lo: string, max?: number) => void}
+ */
 export function ditherDisc(g, cx, cy, R, hi, lo, max = 1) {
   for (let y = Math.floor(cy - R); y <= cy + R; y++) {
     for (let x = Math.floor(cx - R); x <= cx + R; x++) {
@@ -53,7 +69,11 @@ export function ditherDisc(g, cx, cy, R, hi, lo, max = 1) {
   }
 }
 
-/** Crista de montanha/colinas (soma de senos inteiros) preenchida até o fundo. */
+/**
+ * Crista de montanha/colinas (soma de senos inteiros) preenchida até o fundo.
+ * `amps`: [amplitude, frequência, fase] de cada seno; `bump`: um morro a mais.
+ * @type {(g: Grid, base: number, amps: number[][], ch: string, bump?: { x: number, h: number, w: number }) => void}
+ */
 export function ridge(g, base, amps, ch, bump) {
   for (let x = 0; x < g.w; x++) {
     let y = base;
@@ -66,6 +86,7 @@ export function ridge(g, base, amps, ch, bump) {
 /**
  * Converte uma máscara ('#') em pedra sombreada: realce no topo/esquerda,
  * sombra embaixo/direita, juntas de tijolo e manchas.
+ * @type {(dest: Grid, mask: Grid, pal: { base: Color, light: Color, dark: Color }, rng: Rng, brick?: boolean) => void}
  */
 export function stoneShade(dest, mask, pal, rng, brick = true) {
   for (let y = 0; y < mask.h; y++) {
@@ -92,13 +113,19 @@ export function stoneShade(dest, mask, pal, rng, brick = true) {
   }
 }
 
-/** Arco ogival (ponta) com pilares. Preenche `mask` com '#'. */
+/**
+ * Arco ogival (ponta) com pilares. Preenche `mask` com '#'.
+ * @param {Grid} mask
+ * @param {{ xl: number, xr: number, spring: number, base: number, t: number, breakAfter?: number, breakBefore?: number, lTop?: number, rTop?: number }} o vão de `xl` a `xr`, imposta em `spring`, chão em `base`, espessura `t`; os demais quebram o arco e os pilares
+ */
 export function gothicArch(mask, o) {
   const { xl, xr, spring, base, t } = o;
   const R = xr - xl;
   const mid = (xl + xr) / 2;
+  /** @type {(x: number) => boolean} */
   const cut = (x) => (o.breakAfter !== undefined && x > o.breakAfter + ((x * 13) % 4)) ||
     (o.breakBefore !== undefined && x < o.breakBefore - ((x * 7) % 4));
+  /** @type {(cxArc: number, from: number, to: number) => void} */
   const half = (cxArc, from, to) => {
     for (let x = from; x <= to; x++) {
       if (cut(x)) continue;
@@ -114,13 +141,17 @@ export function gothicArch(mask, o) {
   mask.rect(xl - t, o.lTop ?? spring, t, base - (o.lTop ?? spring), '#');
   mask.rect(xr, o.rTop ?? spring, t, base - (o.rTop ?? spring), '#');
   // capitel e plinto
-  mask.rect(xl - t - 1, spring - 1, t + 2, 3, '#');
-  mask.rect(xr - 1, spring - 1, t + 2, 3, '#');
+  // pilar quebrado abaixo da imposta não tem capitel (senão ele flutua no céu)
+  if ((o.lTop ?? spring) <= spring) mask.rect(xl - t - 1, spring - 1, t + 2, 3, '#');
+  if ((o.rTop ?? spring) <= spring) mask.rect(xr - 1, spring - 1, t + 2, 3, '#');
   mask.rect(xl - t - 1, base - 4, t + 2, 4, '#');
   mask.rect(xr - 1, base - 4, t + 2, 4, '#');
 }
 
-/** Arco de volta perfeita (catacumbas). */
+/**
+ * Arco de volta perfeita (catacumbas).
+ * @type {(mask: Grid, cx: number, spring: number, r: number, t: number) => void}
+ */
 export function roundArch(mask, cx, spring, r, t) {
   for (let x = cx - r - t; x <= cx + r + t; x++) {
     const dx = Math.abs(x + 0.5 - cx);
@@ -131,7 +162,10 @@ export function roundArch(mask, cx, spring, r, t) {
   }
 }
 
-/** Muro em ruína com topo irregular. */
+/**
+ * Muro em ruína com topo irregular.
+ * @type {(mask: Grid, x: number, y: number, w: number, h: number, rng: Rng) => void}
+ */
 export function ruinWall(mask, x, y, w, h, rng) {
   let top = y;
   for (let i = 0; i < w; i++) {
@@ -140,8 +174,12 @@ export function ruinWall(mask, x, y, w, h, rng) {
   }
 }
 
-/** Árvore morta em silhueta. */
+/**
+ * Árvore morta em silhueta.
+ * @type {(g: Grid, x: number, baseY: number, height: number, rng: Rng, ch?: string) => void}
+ */
 export function deadTree(g, x, baseY, height, rng, ch = 'k') {
+  /** @type {(bx: number, by: number, ang: number, len: number, wid: number, depth: number) => void} */
   const branch = (bx, by, ang, len, wid, depth) => {
     const ex = bx + Math.cos(ang) * len;
     const ey = by + Math.sin(ang) * len;
@@ -163,7 +201,10 @@ export function deadTree(g, x, baseY, height, rng, ch = 'k') {
   g.thick(x + 2, baseY, x + 9, baseY + 2, 3, ch);
 }
 
-/** Camada de névoa/nuvem tileável (período = SCENE_W). */
+/**
+ * Camada de névoa/nuvem tileável (período = SCENE_W).
+ * @type {(h: number, color: Color, density: number, phase?: number, soft?: boolean) => LayerCache}
+ */
 export function fogLayer(h, color, density, phase = 0, soft = false) {
   return createLayerCache(SCENE_W, h, (ctx) => {
     fillStyle(ctx, color);
@@ -182,14 +223,44 @@ export function fogLayer(h, color, density, phase = 0, soft = false) {
   });
 }
 
-/** Desenha uma camada tileável rolando horizontalmente. */
+/**
+ * Névoa em véus: riscos horizontais longos que se desfazem nas pontas, em vez de uma grade de pontos.
+ * Tileável (período = SCENE_W). `core` = miolo do véu; `edge` = franja, mais escura.
+ * @type {(h: number, core: Color, edge: Color, density: number, phase?: number) => LayerCache}
+ */
+export function mistLayer(h, core, edge, density, phase = 0) {
+  /** @type {(x: number, cycles: number, ph: number) => number} */
+  const wave = (x, cycles, ph) => Math.sin((2 * Math.PI * cycles * x) / SCENE_W + ph);
+  return createLayerCache(SCENE_W, h, (ctx) => {
+    for (let y = 0; y < h; y++) {
+      const profile = Math.sin((Math.PI * (y + 0.5)) / h);
+      const row = y * 2.4 + phase; // fase própria por linha: os riscos não se alinham em coluna
+      for (let x = 0; x < SCENE_W; x++) {
+        const bank = 0.5 + 0.5 * wave(x, 2, y * 0.12 + phase);
+        const streak = 0.5 + 0.28 * wave(x, 5, row) + 0.22 * wave(x, 9, row * 1.7);
+        const v = profile * (0.45 * bank + 0.55 * streak) * (0.6 + density);
+        if (v < 0.6) continue;
+        fillStyle(ctx, v > 0.76 ? core : edge);
+        ctx.fillRect(x, y, 1, 1);
+      }
+    }
+  });
+}
+
+/**
+ * Desenha uma camada tileável rolando horizontalmente.
+ * @type {(ctx: PixelCtx, layer: LayerCache, y: number, time: number, speed: number) => void}
+ */
 export function blitScroll(ctx, layer, y, time, speed) {
   const off = (time * speed) % SCENE_W;
   layer.blit(ctx, -off, y);
   layer.blit(ctx, SCENE_W - off, y);
 }
 
-/** Halo de luz quente com dithering (centrado em 0,0 do cache de 2R+1). */
+/**
+ * Halo de luz quente com dithering (centrado em 0,0 do cache de 2R+1).
+ * @type {(R: number, hi?: Color, lo?: Color, max?: number) => LayerCache}
+ */
 export function glowLayer(R, hi = 'o', lo = 'r', max = 0.7) {
   return createLayerCache(2 * R + 1, 2 * R + 1, (ctx) => {
     for (let y = 0; y <= 2 * R; y++) {
@@ -210,6 +281,7 @@ export function glowLayer(R, hi = 'o', lo = 'r', max = 0.7) {
  * Vinheta dithered nas bordas de uma área w x h (px nativos). Pinta só `ch`, em Bayer.
  * Nas cenas ela fica FORA da camada `front` (que repete em tiles no mundo): no jogo é desenhada uma
  * única vez em espaço de tela; no preview/`paint()` entra por último sobre a cena de 320x180.
+ * @type {(w: number, h: number, ch: Color, left: number, top: number, right: number, strength?: number) => LayerCache}
  */
 export function vignetteLayer(w, h, ch, left, top, right, strength = 0.6) {
   return createLayerCache(w, h, (ctx) => {
@@ -226,7 +298,10 @@ export function vignetteLayer(w, h, ch, left, top, right, strength = 0.6) {
   });
 }
 
-/** Vinheta única do jogo, em espaço de tela (viewW x SCENE_H), no mesmo estilo/paleta das cenas. */
+/**
+ * Vinheta única do jogo, em espaço de tela (viewW x SCENE_H), no mesmo estilo/paleta das cenas.
+ * @type {(w: number, h?: number) => LayerCache}
+ */
 export function screenVignette(w, h = SCENE_H) {
   return vignetteLayer(w, h, 'k', 26, 10, 26, 0.5);
 }
@@ -238,16 +313,21 @@ export function screenVignette(w, h = SCENE_H) {
  * O motor pode desenhá-las separadamente (parallax); `paintBackground` = far+mid+near.
  * `vignette` (ctx,t) é a vinheta de 320x180, separada de `front`; `paintForeground` = front + vinheta.
  * `meta.anchor`: x local da zona em que o parallax fica alinhado ao mundo.
+ * @template {object} M
+ * @param {{ id: string, name: string, seed: number, meta?: M, layers: Record<LayerName, PaintLayer>, vignette: PaintLayer, foreground?: PaintLayer }} parts
+ * @returns {Scene & M}
  */
-export function defineScene({ id, name, seed, meta = {}, layers, vignette, foreground }) {
+export function defineScene({ id, name, seed, meta = /** @type {M} */ ({}), layers, vignette, foreground }) {
   const { far, mid, near, front } = layers;
   // primeiro plano completo (front + vinheta): usado pelo preview/paint(); o jogo usa `front` + vinheta de tela
   const fullFront =
     foreground ??
+    /** @type {PaintLayer} */
     ((ctx, t) => {
       front(ctx, t);
       vignette(ctx, t);
     });
+  /** @type {PaintLayer} */
   const background = (ctx, t) => {
     far(ctx, t);
     mid(ctx, t);
@@ -264,7 +344,10 @@ export function defineScene({ id, name, seed, meta = {}, layers, vignette, foreg
     vignette,
     paintBackground: background,
     paintForeground: fullFront,
-    /** Pinta cena completa. (width,height) diferentes do nativo escalam; use inteiros. */
+    /**
+     * Pinta cena completa. (width,height) diferentes do nativo escalam; use inteiros.
+     * @type {Scene['paint']}
+     */
     paint(ctx, width = SCENE_W, height = SCENE_H, time = 0) {
       ctx.save();
       if (width !== SCENE_W || height !== SCENE_H) ctx.scale(width / SCENE_W, height / SCENE_H);

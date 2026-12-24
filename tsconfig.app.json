@@ -1,0 +1,10 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["ES2024", "DOM", "DOM.Iterable"],
+    "types": ["vite/client"],
+    "tsBuildInfoFile": "./node_modules/.cache/tsc/app.tsbuildinfo"
+  },
+  "include": ["src"],
+  "exclude": ["src/offline/sw.js", "src/offline/sw-off.js", "src/offline/worker.d.ts"]
+}

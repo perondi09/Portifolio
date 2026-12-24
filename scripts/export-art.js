@@ -7,6 +7,7 @@ import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { PALETTE, PALETTE_NAMES } from '../src/art/palette.js';
 import { paintRows } from '../src/art/render.js';
+import { captures } from '../src/art/captures.js';
 import { knight } from '../src/art/sprites/knight.js';
 import {
   campfire,
@@ -15,6 +16,7 @@ import {
   pedestalSprite,
   crow,
   crowFlying,
+  crowTakeoff,
   scrollSprite,
   gravestoneSprite,
   bannerSprite,
@@ -27,6 +29,7 @@ import {
 import { portrait, portraitSmall } from '../src/art/sprites/portrait.js';
 import { relicList } from '../src/art/sprites/relics.js';
 import { panelSprites } from '../src/art/ui/panel.js';
+import { hudSprites } from '../src/art/ui/hud.js';
 import {
   SCENE_W,
   SCENE_H,
@@ -37,33 +40,56 @@ import {
 import { lightningAt } from '../src/art/scenes/torre.js';
 import { encodePNG, upscale, hexToRgb } from './png.js';
 import { createCtx } from './canvas-shim.js';
+import { pixelArtReadme } from './pixel-art-readme.js';
+
+/** @import { Color, Scene, Sprite } from '../src/types.js' */
+/** @import { Manifest, SpriteEntry } from './pixel-art-readme.js' */
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = join(ROOT, 'docs', 'pixel-art');
 const SCALE = 4;
 
 let pngCount = 0;
-const manifest = { knight: null, portraits: [], props: [], relics: [], ui: [], scenes: [] };
+/** @type {Omit<Manifest, 'knight'>} o cavaleiro entra ao ser exportado */
+const manifest = {
+  portraits: [],
+  props: [],
+  relics: [],
+  captures: [],
+  ui: [],
+  scenes: [],
+};
 
+/**
+ * @param {string} file
+ * @param {number} width
+ * @param {number} height
+ * @param {Uint8Array} rgba
+ */
 function writePng(file, width, height, rgba) {
   mkdirSync(dirname(file), { recursive: true });
   writeFileSync(file, encodePNG(width, height, rgba));
   pngCount++;
 }
 
-/** Salva 1x e @4x. `base` sem extensão. */
+/**
+ * Salva 1x e @4x.
+ * @param {string} base caminho sem extensão
+ * @param {number} width
+ * @param {number} height
+ * @param {Uint8Array} rgba
+ */
 function writeBoth(base, width, height, rgba) {
   writePng(`${base}.png`, width, height, rgba);
   const big = upscale(width, height, rgba, SCALE);
   writePng(`${base}@${SCALE}x.png`, big.width, big.height, big.rgba);
 }
 
-function frameRgba(sprite, rows, ctxW = sprite.width, ctxH = sprite.height) {
-  const ctx = createCtx(ctxW, ctxH);
-  paintRows(ctx, rows, 0, 0, 1, false);
-  return ctx.data;
-}
-
+/**
+ * Quadros `indices` lado a lado.
+ * @param {Sprite} sprite
+ * @param {number[]} indices
+ */
 function sheetRgba(sprite, indices) {
   const w = sprite.width;
   const h = sprite.height;
@@ -72,10 +98,17 @@ function sheetRgba(sprite, indices) {
   return { width: w * indices.length, height: h, rgba: ctx.data };
 }
 
-/** Exporta um sprite em <dir>/<anim>/frame-N(.png|@4x.png) + sheet. Retorna a descrição para o README. */
+/**
+ * Exporta um sprite em <dir>/<anim>/frame-N(.png|@4x.png) + sheet.
+ * @param {Sprite} sprite
+ * @param {string} dir
+ * @param {string} rel caminho a partir de docs/pixel-art
+ * @returns {SpriteEntry} a descrição para o README
+ */
 function exportSprite(sprite, dir, rel) {
   const anims = Object.entries(sprite.animations);
   const used = new Set(anims.flatMap(([, a]) => a.frames));
+  /** @type {{ name: string, indices: number[], fps: number | null }[]} */
   const groups = anims.map(([name, a]) => ({ name, indices: a.frames, fps: a.fps }));
   const rest = sprite.frames.map((_, i) => i).filter((i) => !used.has(i));
   if (rest.length)
@@ -84,18 +117,14 @@ function exportSprite(sprite, dir, rel) {
   for (const g of groups) {
     const gdir = join(dir, g.name);
     g.indices.forEach((idx, n) => {
-      writeBoth(
-        join(gdir, `frame-${n}`),
-        sprite.width,
-        sprite.height,
-        frameRgba(sprite, sprite.frames[idx]),
-      );
+      const frame = sheetRgba(sprite, [idx]);
+      writeBoth(join(gdir, `frame-${n}`), frame.width, frame.height, frame.rgba);
     });
     const s = sheetRgba(sprite, g.indices);
     writeBoth(join(gdir, 'sheet'), s.width, s.height, s.rgba);
   }
   return {
-    id: rel.split('/').pop(),
+    id: /** @type {string} */ (rel.split('/').pop()),
     label: sprite.label,
     rel,
     width: sprite.width,
@@ -107,10 +136,10 @@ function exportSprite(sprite, dir, rel) {
 
 // ---------- sprites ----------
 mkdirSync(OUT, { recursive: true });
-for (const d of ['knight', 'portrait', 'props', 'relics', 'ui', 'scenes', 'palette'])
+for (const d of ['knight', 'portrait', 'props', 'relics', 'captures', 'ui', 'scenes', 'palette'])
   rmSync(join(OUT, d), { recursive: true, force: true });
 
-manifest.knight = exportSprite(knight, join(OUT, 'knight'), 'knight');
+const knightEntry = exportSprite(knight, join(OUT, 'knight'), 'knight');
 
 for (const p of [portrait, portraitSmall]) {
   manifest.portraits.push(exportSprite(p, join(OUT, 'portrait', p.name), `portrait/${p.name}`));
@@ -123,6 +152,7 @@ const props = [
   pedestalSprite,
   crow,
   crowFlying,
+  crowTakeoff,
   scrollSprite,
   gravestoneSprite,
   bannerSprite,
@@ -140,17 +170,27 @@ for (const r of relicList) {
   manifest.relics.push(exportSprite(r, join(OUT, 'relics', id), `relics/${id}`));
 }
 
-for (const u of panelSprites)
+for (const [id, c] of Object.entries(captures))
+  manifest.captures.push(exportSprite(c, join(OUT, 'captures', id), `captures/${id}`));
+
+for (const u of [...panelSprites, ...hudSprites])
   manifest.ui.push(exportSprite(u, join(OUT, 'ui', u.name), `ui/${u.name}`));
 
 // ---------- cenas ----------
+/**
+ * @param {Scene} scene
+ * @param {number} t
+ */
 function paintScene(scene, t) {
   const ctx = createCtx(SCENE_W, SCENE_H);
   scene.paint(ctx, SCENE_W, SCENE_H, t);
   return ctx.data;
 }
 
-/** Procura, de forma determinística, um instante com o raio bem visível. */
+/**
+ * Procura, de forma determinística, um instante com o raio bem visível.
+ * @param {number} seed
+ */
 function boltTime(seed) {
   for (let t = 0; t < 60; t += 0.01) {
     const b = lightningAt(t, seed);
@@ -163,6 +203,7 @@ const scenes = [createRuinasScene(), createCatacumbasScene(), createTorreScene()
 for (const scene of scenes) {
   const base = join(OUT, 'scenes', scene.id);
   writeBoth(base, SCENE_W, SCENE_H, paintScene(scene, 0));
+  /** @type {Manifest['scenes'][number]} */
   const entry = { id: scene.id, name: scene.name, rel: `scenes/${scene.id}`, variants: [] };
   if (scene.id === 'torre') {
     const t = boltTime(scene.seed);
@@ -175,7 +216,7 @@ for (const scene of scenes) {
 }
 
 // ---------- paleta ----------
-const keys = Object.keys(PALETTE);
+const keys = /** @type {Color[]} */ (Object.keys(PALETTE));
 const COLS = 5;
 const CELL = 16;
 const rowsN = Math.ceil(keys.length / COLS);
@@ -204,92 +245,6 @@ writeFileSync(
 );
 
 // ---------- README ----------
-function animLine(a) {
-  return a.groups
-    .map(
-      (g) =>
-        `\`${g.name}\` (${g.count} frame${g.count > 1 ? 's' : ''}${g.fps ? `, ${g.fps} fps` : ''})`,
-    )
-    .join(', ');
-}
-function spriteBlock(a, level = '###') {
-  const main = a.groups[0].name;
-  const lines = [
-    `${level} ${a.label}`,
-    '',
-    `- Tamanho: ${a.width}×${a.height} px por frame`,
-    `- Frames: ${a.frames}`,
-    `- Animações: ${animLine(a)}`,
-    `- Frames individuais (1x e @4x): [\`${a.rel}/\`](${a.rel}/)`,
-    '',
-  ];
-  for (const g of a.groups) {
-    lines.push(`![${a.label} - ${g.name}](${a.rel}/${g.name}/sheet@${SCALE}x.png)`, '');
-  }
-  if (a.groups.length === 1)
-    lines.push(`<sub>Spritesheet: \`${a.rel}/${main}/sheet@${SCALE}x.png\`</sub>`, '');
-  return lines.join('\n');
-}
-
-const readme = [
-  '# Pixel art do portfólio',
-  '',
-  'Arte 8-bit original, em estilo dark fantasy, feita com código para o portfólio de Guilherme Perondi. Cada sprite é uma grade de caracteres com uma paleta fixa de 25 cores e cada cena é pintada proceduralmente em 320×180. Abaixo estão todos os frames, props, relíquias e cenas separados para você ver e reutilizar. Para cada animação há os frames individuais (`frame-N.png`, 1x e `frame-N@4x.png`) e um spritesheet horizontal (`sheet.png` e `sheet@4x.png`).',
-  '',
-  '## Cavaleiro',
-  '',
-  spriteBlock(manifest.knight, '###'),
-  '## Retrato',
-  '',
-  'Retrato frontal do cavaleiro (elmo com penacho), em 32×32 e em 16×16 (versão pequena, usada no favicon).',
-  '',
-  ...manifest.portraits.map((p) => spriteBlock(p)),
-  '## Props',
-  '',
-  ...manifest.props.map((p) => spriteBlock(p)),
-  '## Relíquias',
-  '',
-  ...manifest.relics.map((p) => spriteBlock(p)),
-  '## Janela',
-  '',
-  'Peças da janela de informação (túmulos, relíquias, contatos e grimório): moldura de pedra 9-slice (44×44, canto de 10 px), tile de pedra escura, botões de pedra e de brasa (24×16, com versão em foco), botão fechar, réguas gravadas, vela de 2 quadros e a gema dos tópicos. O jogo as aplica por `border-image` em escala inteira.',
-  '',
-  ...manifest.ui.map((p) => spriteBlock(p)),
-  '## Cenas',
-  '',
-  'Cenas exportadas em 320×180 (1x) e 1280×720 (@4x), no instante `t = 0`.',
-  '',
-  ...manifest.scenes.flatMap((s) => [
-    `### ${s.name}`,
-    '',
-    `- Tamanho: ${SCENE_W}×${SCENE_H} px (1x) e ${SCENE_W * SCALE}×${SCENE_H * SCALE} px (@4x)`,
-    `- Arquivos: [\`${s.rel}.png\`](${s.rel}.png), [\`${s.rel}@${SCALE}x.png\`](${s.rel}@${SCALE}x.png)`,
-    '',
-    `![${s.name}](${s.rel}@${SCALE}x.png)`,
-    '',
-    ...s.variants.flatMap((v) => [`![${s.name} ${v.label}](scenes/${v.file}@${SCALE}x.png)`, '']),
-  ]),
-  '## Paleta',
-  '',
-  `${keys.length} cores. Arquivos: [\`palette.png\`](palette.png), [\`palette@${SCALE}x.png\`](palette@${SCALE}x.png), [\`palette.json\`](palette.json) e [\`palette.gpl\`](palette.gpl) (paleta do GIMP/Aseprite).`,
-  '',
-  `![Paleta](palette@${SCALE}x.png)`,
-  '',
-  '| Chave | Nome | Hex |',
-  '| --- | --- | --- |',
-  ...keys.map((k) => `| \`${k}\` | ${PALETTE_NAMES[k] ?? k} | \`${PALETTE[k]}\` |`),
-  '',
-  '## Regenerar',
-  '',
-  'Os arquivos desta pasta são gerados a partir do código em `src/art`. Para recriá-los:',
-  '',
-  '```bash',
-  'npm run export:art',
-  '```',
-  '',
-  'Pixel art por Guilherme Perondi, livre para reutilizar com crédito ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)).',
-  '',
-].join('\n');
-writeFileSync(join(OUT, 'README.md'), readme);
+writeFileSync(join(OUT, 'README.md'), pixelArtReadme({ ...manifest, knight: knightEntry }, SCALE));
 
 console.log(`${pngCount} PNGs em ${relative(ROOT, OUT)}`);

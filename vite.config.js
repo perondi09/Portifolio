@@ -1,18 +1,23 @@
-import { defineConfig } from 'vite';
+import { defineConfig } from 'vitest/config';
+import { offlineSupport } from './scripts/offline-plugin.js';
 import { profile } from './src/data/profile.js';
 
-const esc = (s) =>
-  String(s).replace(
-    /[&<>"']/g,
-    (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c],
-  );
+/** @import { Plugin } from 'vite' */
 
-/** Injeta o conteúdo de src/data/profile.js no <noscript> (visível sem JavaScript). */
+/** @type {Record<string, string>} */
+const ESCAPES = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+
+/** @param {unknown} s */
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ESCAPES[c]);
+
+/**
+ * Injeta o conteúdo de src/data/profile.js no <noscript> (visível sem JavaScript).
+ * @returns {Plugin}
+ */
 function staticProfile() {
   const html = `
       <main class="noscript-profile">
         <h1>${esc(profile.name)}</h1>
-        <p>${esc(profile.title)}</p>
         <p>${esc(profile.summary)}</p>
         <h2>Stack</h2>
         <ul>${profile.stacks.map((s) => `<li><strong>${esc(s.name)}</strong> — ${esc(s.description)}</li>`).join('')}</ul>
@@ -34,12 +39,16 @@ const CSP = [
   "img-src 'self' data:",
   'connect-src https://api.github.com',
   "manifest-src 'self'",
+  "worker-src 'self'",
   "base-uri 'self'",
   "form-action 'none'",
   "object-src 'none'",
 ].join('; ');
 
-/** CSP só no build: o dev server do Vite injeta estilos inline e usa websocket (HMR), que ela bloquearia. */
+/**
+ * CSP só no build: o dev server do Vite injeta estilos inline e usa websocket (HMR), que ela bloquearia.
+ * @returns {Plugin}
+ */
 function contentSecurityPolicy() {
   return {
     name: 'content-security-policy',
@@ -49,9 +58,9 @@ function contentSecurityPolicy() {
   };
 }
 
-export default defineConfig(({ command }) => ({
-  base: command === 'build' ? '/Portifolio/' : '/',
-  plugins: [staticProfile(), contentSecurityPolicy()],
+export default defineConfig(({ command, isPreview }) => ({
+  base: command === 'build' || isPreview ? '/Portifolio/' : '/',
+  plugins: [staticProfile(), contentSecurityPolicy(), offlineSupport()],
   build: {
     outDir: 'dist',
   },

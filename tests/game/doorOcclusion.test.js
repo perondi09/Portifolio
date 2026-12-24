@@ -1,46 +1,73 @@
 // @vitest-environment node
-import { describe, it, expect } from 'vitest';
+import { beforeAll, describe, it, expect, vi } from 'vitest';
+import { profileFor } from '../../src/data/localize.js';
 import { doorWall, doorWallFrontLeft, doorWallFrontRight } from '../../src/art/sprites/index.js';
 import { DOOR_OPENING } from '../../src/art/sprites/props.js';
 import { KNIGHT_PHYSICS, stepBody } from '../../src/engine/physics.js';
 import { DOOR_HALF, layoutWorld, zoneAt } from '../../src/engine/world.js';
-import { KNIGHT_BODY_HALF, doorsOverKnight } from '../../src/game/doorOcclusion.js';
+import { WorldReactions } from '../../src/game/WorldReactions.js';
+import { blit } from '../../src/game/drawing.js';
+
+vi.mock('../../src/game/drawing.js', async (original) => ({
+  ...(await original()),
+  blit: vi.fn(),
+}));
 
 const layout = layoutWorld(2);
 const [d0, d1] = layout.doors;
-const over = (x) => doorsOverKnight(x, layout.doors);
 
-describe('oclusão do cavaleiro: só a metade direita (2ª viga) cobre, sempre', () => {
-  const edge = DOOR_HALF + KNIGHT_BODY_HALF;
+/** Canvas que aceita qualquer desenho: aqui só importa a ordem dos `blit`. */
+function blankCanvas() {
+  const ctx = new Proxy(
+    { measureText: () => ({ width: 10 }) },
+    { get: (o, key) => o[key] ?? (() => ctx), set: () => true },
+  );
+  return { clientWidth: 1280, clientHeight: 720, getContext: () => ctx };
+}
 
-  it('longe do muro nada cobre', () => {
-    for (const x of [
-      d0.x - edge - 1,
-      d0.x + edge + 1,
-      d1.x - edge - 1,
-      d1.x + edge + 1,
-      layout.spawnX,
-    ])
-      expect(over(x)).toEqual([]);
+describe('a metade direita do muro (2ª viga) passa sempre por cima do cavaleiro', () => {
+  let renderer;
+  beforeAll(async () => {
+    vi.stubGlobal('document', { createElement: blankCanvas });
+    vi.stubGlobal('window', { devicePixelRatio: 1 });
+    const { createRenderer } = await import('../../src/game/renderer.js');
+    renderer = createRenderer(blankCanvas());
+    renderer.resize();
   });
 
-  it.each([0, 1])(
-    'porta %i: antes do centro do vão (1ª viga e vão) nada cobre; depois, a direita cobre',
-    (i) => {
-      const d = layout.doors[i];
-      for (const dx of [-edge + 1, -DOOR_HALF, -20, -11, -1, 0])
-        expect(over(d.x + dx)).not.toContain(i);
-      for (const dx of [1, 11, DOOR_HALF, edge - 1]) expect(over(d.x + dx)).toContain(i);
-      expect(over(d.x + edge + 1)).not.toContain(i);
-    },
-  );
+  /** O que é desenhado, em ordem, com o cavaleiro em `x`. */
+  function drawn(x, facing, anim) {
+    blit.mockClear();
+    renderer.draw({
+      camX: x - renderer.viewport.viewW / 2,
+      t: 0,
+      layout,
+      interactables: [],
+      near: null,
+      knight: { x, facing, anim, animTime: 0 },
+      zoneId: zoneAt(layout, x).id,
+      dust: [],
+      reactions: new WorldReactions(layout),
+      doors: layout.doors,
+      motion: 'full',
+      profile: profileFor('pt'),
+    });
+    return blit.mock.calls.map(([, sprite, , left]) => ({ name: sprite.name, left }));
+  }
 
-  it('é função pura da posição: o mesmo x dá o mesmo resultado em qualquer sentido ou histórico', () => {
-    for (const x of [d0.x - 15, d0.x + 1, d0.x + 15, d1.x - 3, d1.x + 12]) {
-      const a = over(x);
-      over(x + 40);
-      over(x - 40);
-      expect(over(x)).toEqual(a);
+  it.each([
+    [0, 1],
+    [0, -1],
+    [1, 1],
+    [1, -1],
+  ])('porta %i, sentido %i: sem piscar em nenhum ponto da travessia', (i, facing) => {
+    const door = layout.doors[i];
+    for (let dx = -70; dx <= 70; dx++) {
+      const order = drawn(door.x + dx, facing, 'run');
+      const at = (name) => order.findIndex((b) => b.name.startsWith(name));
+      expect(at('door_wall_front_right')).toBeGreaterThan(at('knight'));
+      expect(at('knight')).toBeGreaterThan(at(doorWall.name));
+      expect(order[at('door_wall_front_right')].left).toBe(door.x - DOOR_HALF);
     }
   });
 
@@ -90,54 +117,5 @@ describe('atravessar a emenda a pé', () => {
     expect(zoneAt(layout, d0.x).id).toBe('catacumbas');
     expect(zoneAt(layout, d1.x - 0.5).id).toBe('catacumbas');
     expect(zoneAt(layout, d1.x).id).toBe('torre');
-  });
-});
-
-// Anda de verdade (física) e registra, a cada quadro, quais portas cobrem o cavaleiro.
-function sim(x0, plan) {
-  const k = { x: x0, vx: 0 };
-  const frames = [];
-  for (const [dir, seconds] of plan) {
-    for (let i = 0; i < Math.round(seconds * 60); i++) {
-      const next = stepBody(k, dir, 1 / 60, KNIGHT_PHYSICS, layout.minX, layout.maxX);
-      k.x = next.x;
-      k.vx = next.vx;
-      frames.push({ x: k.x, covered: over(k.x) });
-    }
-  }
-  return frames;
-}
-
-describe('caminhada completa: a mesma viga cobre na ida, na volta e ao parar/virar', () => {
-  it.each([0, 1])(
-    'porta %i: ida, volta e ida de novo cobrem sempre e só quando passou do centro',
-    (i) => {
-      const d = layout.doors[i];
-      const frames = sim(d.x - 90, [
-        [1, 4],
-        [-1, 5],
-        [1, 4],
-      ]);
-      expect(frames.some((f) => f.covered.includes(i))).toBe(true);
-      for (const f of frames)
-        expect(f.covered.includes(i)).toBe(
-          Math.abs(f.x - d.x) < DOOR_HALF + KNIGHT_BODY_HALF && f.x > d.x,
-        );
-    },
-  );
-
-  it.each([0, 1])('porta %i: parar ou virar dentro do muro não muda quem cobre', (i) => {
-    const d = layout.doors[i];
-    const frames = sim(d.x - 40, [
-      [1, 0.5],
-      [0, 0.3],
-      [-1, 0.3],
-      [0, 0.3],
-      [1, 1.5],
-      [0, 0.3],
-      [-1, 3],
-    ]);
-    for (const f of frames)
-      expect(f.covered.includes(i)).toBe(f.x > d.x && f.x - d.x < DOOR_HALF + KNIGHT_BODY_HALF);
   });
 });

@@ -1,14 +1,43 @@
 import { createLayerCache, mulberry32, renderSprite, animFrame } from '../render.js';
 import { torch, skull } from '../sprites/props.js';
 import {
-  Grid, SCENE_W as W, SCENE_H as H, ditherRect, stoneShade, roundArch, fogLayer, blitScroll,
+  Grid, SCENE_W as W, SCENE_H as H, ditherRect, stoneShade, roundArch, mistLayer, blitScroll,
   glowLayer, vignetteLayer, fillStyle, defineScene,
 } from './common.js';
+
+/** @import { PaintLayer, PixelCtx } from '../../types.js' */
 
 /** "Catacumbas dos projetos": cofres subterrâneos, pilares, nichos com caveiras e tochas. */
 const PILLARS = [24, 104, 184, 264];
 const TORCHES = PILLARS.map((cx) => [cx - 8, 61]);
+// lustre de ferro no fim da corrente: centro do aro e velas (dx)
+const CHANDELIER = { x: 151, y: 60 };
+const CHANDELIER_CANDLES = [-10, -4, 3, 9];
+// velas acesas em alguns nichos: [coluna de baia, coluna do nicho, linha]
+const NICHE_CANDLES = [[0, 1, 0], [1, 2, 1], [2, 0, 1], [2, 2, 0]];
+/** @type {(bay: number, col: number, row: number) => [x: number, y: number]} */
+const nicheAt = (bay, col, row) => [PILLARS[bay] + 17 + col * 19, 72 + row * 30];
 
+/**
+ * Chama pequena de vela (1x3) que tremula; `i` defasa uma da outra.
+ * @type {(ctx: PixelCtx, x: number, y: number, t: number, i: number) => void}
+ */
+function candleFlame(ctx, x, y, t, i) {
+  const tall = Math.sin(t * 9 + i * 2.3) > -0.2;
+  fillStyle(ctx, 'o');
+  ctx.fillRect(x, y - 2, 1, 2);
+  fillStyle(ctx, 'f');
+  ctx.fillRect(x, y - 1, 1, 1);
+  if (tall) {
+    fillStyle(ctx, 'y');
+    ctx.fillRect(x, y - 3, 1, 1);
+  }
+}
+
+/** Urna funerária de barro (8x10) apoiada no fundo do nicho. */
+const URN = ['..tttt..', '...rr...', '.trrrra.', 'trrrrrra', 'trtttrra', 'trrrrrra', '.rrrrra.', '..rrra..', '..aaaa..'];
+
+/** @param {number} seed */
 function buildFar(seed) {
   const rng = mulberry32(seed);
   const g = new Grid(W, H);
@@ -40,6 +69,7 @@ function buildFar(seed) {
   return g;
 }
 
+/** @param {number} seed */
 function buildMid(seed) {
   const rng = mulberry32(seed);
   const mask = new Grid(W, H);
@@ -67,15 +97,28 @@ function buildMid(seed) {
   for (const cx of PILLARS) {
     for (let col = 0; col < 3; col++) {
       for (let row = 0; row < 2; row++) {
-        const nx = cx + 17 + col * 19;
-        const ny = 72 + row * 30;
+        const [nx, ny] = nicheAt(PILLARS.indexOf(cx), col, row);
         if (nx + 14 > cx + 70) continue;
         g.rect(nx, ny, 14, 16, 'u');
         g.rect(nx + 1, ny + 1, 12, 15, 'k');
         g.rect(nx + 2, ny + 1, 10, 1, 'd');
         g.rect(nx, ny + 16, 14, 1, 'l');
         const kind = rng();
-        if (kind < 0.55) {
+        const bay = PILLARS.indexOf(cx);
+        if (NICHE_CANDLES.some(([b, c, r]) => b === bay && c === col && r === row)) {
+          // três velas de alturas diferentes, com cera escorrida
+          for (const [dx, h] of [[3, 4], [6, 7], [10, 3]]) {
+            g.rect(nx + dx, ny + 16 - h, 2, h, 'w');
+            g.set(nx + dx, ny + 16 - h, 'x');
+          }
+        } else if (kind < 0.2) {
+          g.stamp(URN, nx + 3, ny + 7);
+        } else if (kind < 0.3) {
+          // teia no canto do nicho vazio
+          g.line(nx + 1, ny + 7, nx + 7, ny + 1, 'b');
+          g.line(nx + 1, ny + 4, nx + 4, ny + 1, 'b');
+          g.line(nx + 1, ny + 1, nx + 5, ny + 5, 'b');
+        } else if (kind < 0.65) {
           g.stamp(skull.frames[0], nx + 3, ny + 7);
           g.rect(nx + 1, ny + 15, 12, 1, 'a');
           if (rng() < 0.5) { g.rect(nx + 2, ny + 14, 3, 1, 'w'); g.set(nx + 2, ny + 13, 'x'); }
@@ -100,9 +143,22 @@ function buildMid(seed) {
     g.rect(150, y, 2, 3, y % 8 ? 'h' : 'g');
     g.rect(149, y + 2, 4, 1, 'a');
   }
+  // lustre: tirantes, aro de ferro e velas
+  const { x: lx, y: ly } = CHANDELIER;
+  g.line(lx - 1, 51, lx - 11, ly, 'a');
+  g.line(lx, 51, lx + 10, ly, 'a');
+  g.rect(lx - 12, ly, 24, 1, 'h');
+  g.rect(lx - 12, ly + 1, 24, 2, 'a');
+  g.rect(lx - 9, ly + 3, 18, 1, 'k');
+  g.rect(lx - 1, ly + 3, 2, 3, 'a');
+  for (const dx of CHANDELIER_CANDLES) {
+    g.rect(lx + dx, ly - 3, 1, 3, 'w');
+    g.set(lx + dx, ly + 3, 'w'); // cera pingada
+  }
   return g;
 }
 
+/** @param {number} seed */
 function buildNear(seed) {
   const rng = mulberry32(seed);
   const g = new Grid(W, H);
@@ -132,6 +188,7 @@ function buildNear(seed) {
   return g;
 }
 
+/** @param {number} seed */
 function buildFg(seed) {
   const g = new Grid(W, H);
   ditherRect(g, 0, H - 6, W, 6, 'k', 0.8);
@@ -145,13 +202,16 @@ export function createCatacumbasScene(seed = 2202) {
   const near = createLayerCache(W, H, (ctx) => buildNear(seed + 2).paint(ctx));
   const fg = createLayerCache(W, H, (ctx) => buildFg(seed + 3).paint(ctx));
   const vig = vignetteLayer(W, H, 'k', 28, 10, 28, 0.55);
-  const fog = fogLayer(40, 'u', 0.2, seed * 0.007); // névoa do chão: mais rala (era 0.34)
+  const fog = mistLayer(34, 'b', 'n', 0.26, seed * 0.007);
   const glows = [glowLayer(34), glowLayer(38), glowLayer(36)];
+  const candleGlow = glowLayer(16, 'o', 'r', 0.5);
   const dustRng = mulberry32(seed + 8);
   const dust = Array.from({ length: 26 }, () => [dustRng() * W, 20 + dustRng() * 120, 0.4 + dustRng() * 0.8, dustRng() * 6]);
 
+  /** @type {PaintLayer} */
   const paintFar = (ctx) => far.blit(ctx);
 
+  /** @type {PaintLayer} */
   function paintMid(ctx, t) {
     mid.blit(ctx);
     // luz das tochas (atrás dos objetos, sobre as paredes)
@@ -162,8 +222,19 @@ export function createCatacumbasScene(seed = 2202) {
     TORCHES.forEach(([x, y], i) => {
       renderSprite(ctx, torch, animFrame(torch, 'burn', t + i * 0.37), x, y, 1, false);
     });
+    candleGlow.blit(ctx, CHANDELIER.x - 16, CHANDELIER.y - 22);
+    CHANDELIER_CANDLES.forEach((dx, i) =>
+      candleFlame(ctx, CHANDELIER.x + dx, CHANDELIER.y - 3, t, i),
+    );
+    NICHE_CANDLES.forEach(([bay, col, row], i) => {
+      const [nx, ny] = nicheAt(bay, col, row);
+      candleFlame(ctx, nx + 3, ny + 12, t, i);
+      candleFlame(ctx, nx + 6, ny + 9, t, i + 5);
+      candleFlame(ctx, nx + 10, ny + 13, t, i + 9);
+    });
   }
 
+  /** @type {PaintLayer} */
   function paintNear(ctx, t) {
     near.blit(ctx);
     fillStyle(ctx, 'l');
@@ -174,6 +245,7 @@ export function createCatacumbasScene(seed = 2202) {
     }
   }
 
+  /** @type {PaintLayer} */
   function paintFront(ctx, t) {
     blitScroll(ctx, fog, 144, t, 7);
     fg.blit(ctx);

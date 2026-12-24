@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { fetchRepos, loadRepos, GitHubError, safeSessionStorage } from '../../src/data/github.js';
+import { fetchRepos, loadRepos, GitHubError, safeLocalStorage } from '../../src/data/github.js';
 
 const repo = (o = {}) => ({
   name: 'r', description: null, language: null, stargazers_count: 0,
@@ -53,6 +53,20 @@ describe('fetchRepos', () => {
     expect(f).toHaveBeenCalledTimes(2);
     expect(f.mock.calls[1][0]).toBe('https://api.github.com/p2');
     expect(out).toHaveLength(2);
+  });
+
+  it.each([
+    'https://evil.example/p2',
+    'http://api.github.com/p2',
+    'https://api.github.com.evil.example/p2',
+    'https://api.github.com@evil.example/p2',
+    '/p2',
+    'not a url',
+  ])('does not follow a next page outside the GitHub API: %s', async (next) => {
+    const f = vi.fn().mockResolvedValue(res([repo({ name: 'a' })], { headers: { link: `<${next}>; rel="next"` } }));
+    const out = await fetchRepos({ fetchImpl: f });
+    expect(f).toHaveBeenCalledTimes(1);
+    expect(out.map((r) => r.name)).toEqual(['a']);
   });
 
   it('rate-limit error with reset date', async () => {
@@ -146,14 +160,64 @@ describe('loadRepos', () => {
     expect((await loadRepos({ fetchImpl: ok(), storage })).source).toBe('network');
   });
 
+  describe('cache validation', () => {
+    const cachedRepo = { name: 'c', url: 'https://github.com/perondi09/c', topics: [] };
+    const loadWith = async (cache) => {
+      const storage = memStorage();
+      await loadRepos({ fetchImpl: ok(), storage });
+      for (const k of storage._m.keys()) storage._m.set(k, JSON.stringify(cache));
+      return loadRepos({ fetchImpl: ok(), storage });
+    };
+
+    it('accepts a valid cache, even with the clock slightly behind', async () => {
+      expect((await loadWith({ ts: Date.now(), repos: [cachedRepo] })).source).toBe('cache');
+      expect((await loadWith({ ts: Date.now() + 5_000, repos: [cachedRepo] })).source).toBe('cache');
+      expect((await loadWith({ ts: Date.now(), repos: [] })).source).toBe('cache');
+    });
+
+    it.each([
+      ['future', () => Date.now() + 24 * 60 * 60 * 1000],
+      ['text', () => '123'],
+      ['missing', () => undefined],
+    ])('refetches when the timestamp is invalid: %s', async (_name, ts) => {
+      expect((await loadWith({ ts: ts(), repos: [cachedRepo] })).source).toBe('network');
+    });
+
+    it.each([
+      ['null item', null],
+      ['text item', 'x'],
+      ['no name', { ...cachedRepo, name: undefined }],
+      ['empty name', { ...cachedRepo, name: '' }],
+      ['no url', { ...cachedRepo, url: undefined }],
+      ['topics not a list', { ...cachedRepo, topics: 'aws' }],
+    ])('refetches when a cached repo is malformed: %s', async (_name, bad) => {
+      expect((await loadWith({ ts: Date.now(), repos: [cachedRepo, bad] })).source).toBe('network');
+    });
+  });
+
   it('works when storage is unavailable or throws', async () => {
     expect((await loadRepos({ fetchImpl: ok(), storage: null })).source).toBe('network');
     const bad = { getItem: () => { throw new Error('x'); }, setItem: () => { throw new Error('x'); } };
     expect((await loadRepos({ fetchImpl: ok(), storage: bad })).source).toBe('network');
   });
 
-  it('safeSessionStorage does not throw without sessionStorage', () => {
-    expect(() => safeSessionStorage()).not.toThrow();
-    expect(safeSessionStorage()).toBeNull();
+  it('keeps the last good list between visits, for use without internet', async () => {
+    const storage = memStorage();
+    storage.removeItem = (k) => storage._m.delete(k);
+    vi.stubGlobal('localStorage', storage);
+    try {
+      await loadRepos({ fetchImpl: ok() });
+      const offline = async () => { throw new TypeError('offline'); };
+      const out = await loadRepos({ fetchImpl: offline, ttlMs: -1 });
+      expect(out.source).toBe('stale-cache');
+      expect(out.repos).toHaveLength(1);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it('safeLocalStorage does not throw without localStorage', () => {
+    expect(() => safeLocalStorage()).not.toThrow();
+    expect(safeLocalStorage()).toBeNull();
   });
 });

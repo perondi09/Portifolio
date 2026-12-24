@@ -1,6 +1,6 @@
 /* Layout do jogo; as cores vêm de palette.css e a janela/botões de panel.css */
 :root {
-  --pixel: 4px;
+  --veil: rgb(13 11 18 / 82%); /* fundo escuro atras dos textos sobre o jogo */
 
   /*
    * Escala tipografica unica do projeto (HUD, dica, modo lista, janela). Familia pixel unica, espacamento
@@ -79,10 +79,9 @@ body {
   left: 50%;
   width: max-content;
   max-width: 92%;
-  padding: 12px 20px;
-  border: var(--pixel) solid var(--y);
-  background: rgb(13 11 18 / 78%);
-  color: var(--x);
+  padding: 18px 36px;
+  background: var(--veil);
+  color: var(--f);
   font-size: clamp(var(--fs-sm), 2.4vw, 20px);
   text-align: center;
   text-shadow: 2px 2px 0 var(--k);
@@ -91,6 +90,28 @@ body {
   transition:
     opacity 0.7s steps(7),
     transform 0.7s steps(7);
+}
+
+/* com a janela aberta (HUD inerte), só ela fala */
+.game[inert] :is(.zone-banner, .hint) {
+  visibility: hidden;
+}
+
+/* título de área: fio de bronze com florão em cima e embaixo (a mesma régua da janela) */
+.zone-banner::before,
+.zone-banner::after {
+  content: "";
+  position: absolute;
+  inset: -10px 0 auto;
+  height: 21px;
+  background:
+    var(--art-rule-center) 50% 0 / 81px 21px no-repeat,
+    var(--art-rule-mid) 50% 0 / 24px 21px repeat-x;
+  image-rendering: pixelated;
+}
+
+.zone-banner::after {
+  inset: auto 0 -10px;
 }
 
 .zone-banner.is-visible {
@@ -105,7 +126,9 @@ body {
   width: max-content;
   max-width: 94%;
   padding: 8px 14px;
-  background: rgb(13 11 18 / 70%);
+  border: 2px solid var(--t);
+  outline: 2px solid var(--k);
+  background: var(--veil);
   color: var(--l);
   font-size: clamp(var(--fs-xs), 1.6vw, var(--fs-md));
   text-align: center;
@@ -117,14 +140,24 @@ body {
   opacity: 0;
 }
 
-.btn-list {
+.hud-bar {
   position: absolute;
   top: max(10px, env(safe-area-inset-top));
   right: max(10px, env(safe-area-inset-right));
+  display: flex;
+  gap: 8px;
+}
+
+.btn-list,
+.btn-lang,
+.btn-icon {
   min-height: 44px;
-  padding: 10px 12px;
-  border: 3px solid var(--u);
-  background: var(--d);
+  padding: 0 4px;
+  border: solid transparent;
+  border-width: 10px 16px;
+  border-image: var(--art-btn-stone) 5 8 fill / 10px 16px / 0 stretch;
+  background: none;
+  image-rendering: pixelated;
   color: var(--x);
   font: inherit;
   font-size: var(--fs-xs);
@@ -132,8 +165,49 @@ body {
   pointer-events: auto;
 }
 
-.btn-list:hover {
-  border-color: var(--y);
+.btn-lang {
+  width: 44px;
+  padding: 0;
+  border-width: 10px; /* a borda de 16px da placa é só desenho: a sigla cabe por cima dela */
+}
+
+.btn-icon {
+  position: relative;
+  width: 44px;
+  padding: 0;
+}
+
+.btn-icon::before {
+  content: "";
+  position: absolute;
+  inset: 50% auto auto 50%;
+  width: 22px;
+  height: 22px;
+  background: var(--icon) 0 0 / 100% 100% no-repeat;
+  image-rendering: pixelated;
+  transform: translate(-50%, -50%);
+}
+
+.btn-sound {
+  --icon: var(--art-icon-sound-off);
+}
+
+.btn-sound[aria-pressed='true'] {
+  --icon: var(--art-icon-sound-on);
+}
+
+.btn-motion {
+  --icon: var(--art-icon-pause);
+}
+
+.btn-motion[aria-pressed='true'] {
+  --icon: var(--art-icon-play);
+}
+
+.btn-list:hover,
+.btn-lang:hover,
+.btn-icon:hover {
+  border-image-source: var(--art-btn-stone-hover);
   color: var(--y);
 }
 
@@ -158,10 +232,15 @@ body {
 }
 
 .touch-btn {
+  position: relative;
   width: 68px;
   height: 68px;
-  border: var(--pixel) solid var(--u);
-  background: rgb(27 24 38 / 82%);
+  padding: 0;
+  border: solid transparent;
+  border-width: 15px 24px;
+  border-image: var(--art-btn-stone) 5 8 fill / 15px 24px / 0 stretch;
+  background: none;
+  image-rendering: pixelated;
   color: var(--x);
   font: inherit;
   font-size: var(--fs-xl);
@@ -171,12 +250,64 @@ body {
 }
 
 .touch-action {
-  border-color: var(--y);
+  border-image-source: var(--art-btn-ember);
   color: var(--y);
 }
 
+.touch-action::before,
+.hint-hand {
+  content: "";
+  display: block;
+  width: 32px;
+  height: 32px;
+  background: var(--art-gauntlet) 0 0 / 100% 100% no-repeat;
+  image-rendering: pixelated;
+}
+
+.touch-action::before {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  transform: translate(-50%, -50%);
+}
+
+.touch-pad .touch-btn::before {
+  content: "";
+  position: absolute;
+  inset: 50% auto auto 50%;
+  width: 21px;
+  height: 21px;
+  background: var(--art-icon-walk) 0 0 / 100% 100% no-repeat;
+  image-rendering: pixelated;
+  transform: translate(-50%, -50%);
+}
+
+.touch-pad .touch-left::before {
+  transform: translate(-50%, -50%) scaleX(-1);
+}
+
+.hint-hand {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  vertical-align: middle;
+}
+
+/* seta desenhada: a fonte pixel não tem esse caractere */
+.hint-arrow {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  background: var(--art-icon-arrow) 0 0 / 100% 100% no-repeat;
+  image-rendering: pixelated;
+  vertical-align: middle;
+}
+
+.hint-arrow.is-left {
+  transform: scaleX(-1);
+}
+
 .touch-btn.is-down {
-  background: var(--s);
+  border-image-source: var(--art-btn-stone-hover);
   transform: translateY(3px);
 }
 
@@ -191,6 +322,8 @@ body {
 }
 
 .list-mode.is-open {
+  --px: 2px;
+
   inset: 0;
   z-index: 20;
   width: auto;
@@ -198,8 +331,11 @@ body {
   padding: 24px max(16px, 5vw) 48px;
   overflow: auto;
   clip-path: none;
-  background: var(--d);
+  background: var(--art-fill) 0 0 / calc(var(--px) * 32) calc(var(--px) * 32) repeat local;
+  background-color: var(--d);
+  image-rendering: pixelated;
   color: var(--w);
+  scrollbar-color: var(--h) var(--d);
   white-space: normal;
 }
 
@@ -211,22 +347,35 @@ body {
 
 .list-mode h1 {
   margin: 20px auto 6px;
-  color: var(--x);
+  color: var(--f);
   font-size: clamp(var(--fs-lg), 4vw, var(--fs-xl));
+  line-height: var(--lh-tight);
+  text-shadow: 2px 2px 0 var(--k);
 }
 
+/* voltar ao jogo e idioma */
+.list-top {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* título de seção sobre a régua de bronze com florão, a mesma da janela */
 .list-mode h2 {
-  margin: 32px auto 12px;
-  padding-bottom: 8px;
-  border-bottom: 3px solid var(--n);
-  color: var(--l);
+  margin: 36px auto 16px;
+  padding-bottom: 22px;
+  background:
+    var(--art-rule-center) 32px 100% / 54px 14px no-repeat,
+    var(--art-rule-mid) 0 100% / 16px 14px repeat-x;
+  color: var(--x);
   font-size: var(--fs-md);
 }
 
 .list-mode h3 {
   margin-bottom: 6px;
-  color: var(--y);
+  color: var(--f);
   font-size: var(--fs-sm);
+  overflow-wrap: anywhere;
 }
 
 .list-mode ul {
@@ -241,28 +390,45 @@ body {
   line-height: var(--lh-body);
 }
 
-.list-title {
-  color: var(--y);
-}
-
 .list-meta {
-  color: var(--u);
+  color: var(--g);
 }
 
 .list-links {
   display: flex;
   flex-wrap: wrap;
-  gap: 14px;
-  margin-top: 6px;
+  gap: 0 18px;
 }
 
-.list-link,
 .list-mode a {
   color: var(--c);
 }
 
-.list-back {
-  display: inline-block;
+.list-links .list-link,
+.list-contacts .list-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+/* stack e contatos: o objeto do jogo em pé ao lado do texto */
+.list-entry {
+  overflow-wrap: anywhere;
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr);
+  gap: 16px;
+  align-items: center;
+}
+
+.list-entry strong {
+  color: var(--x);
+}
+
+.list-icon {
+  max-width: 64px;
+  max-height: 64px;
+  justify-self: center;
+  zoom: 2;
 }
 
 /* projetos: seção mais larga para a grade; destaques mantêm a largura de leitura */
@@ -270,55 +436,72 @@ body {
   max-width: 1040px;
 }
 
+/* destaques: lajes com a moldura da janela */
 .list-featured {
   max-width: 760px;
   margin-bottom: 24px;
 }
 
+.list-featured > li {
+  min-width: 0;
+  padding: 4px 14px 0;
+  border: solid transparent;
+  border-width: calc(var(--px) * 10);
+  border-image: var(--art-frame) 18 / calc(var(--px) * 18) / 0 repeat;
+  background: var(--art-fill) 0 0 / calc(var(--px) * 32) calc(var(--px) * 32) repeat padding-box;
+}
+
 /* celular: uma fileira rolável (poupa altura); a partir de 640px quebra em linhas */
 .lang-filter {
   display: flex;
-  gap: 6px;
-  padding-bottom: 6px;
+  gap: 8px;
+  padding: 6px;
+  margin: -6px;
   overflow-x: auto;
+  scrollbar-color: var(--h) var(--d);
 }
 
 .lang-btn {
   flex: none;
   min-width: 44px;
-  min-height: 44px;
-  padding: 10px 14px;
   font-size: var(--fs-xs);
 }
 
 .lang-btn[aria-pressed='true'] {
-  background: var(--o);
-  color: var(--k);
+  border-image-source: var(--art-btn-ember);
+  color: var(--f);
+}
+
+.lang-btn[aria-pressed='true']:hover,
+.lang-btn[aria-pressed='true']:focus-visible {
+  border-image-source: var(--art-btn-ember-hover);
 }
 
 .list-count {
-  margin: 12px 0 16px;
+  margin: 16px 0;
   font-size: var(--fs-xs);
 }
 
 .list-compact {
   grid-template-columns: 1fr;
-  gap: 12px;
+  gap: 14px;
 }
 
+/* demais projetos: placas de pedra com fio de bronze */
 .repo-card {
   display: flex;
   flex-direction: column;
   gap: 2px;
   min-width: 0;
-  padding: 8px 12px 0;
-  border: 3px solid var(--n);
+  padding: 10px 14px 0;
+  border: 2px solid var(--t);
+  outline: 2px solid var(--k);
   background: var(--k);
+  box-shadow: inset 0 0 0 2px var(--a);
 }
 
 .repo-card h3 {
   margin-bottom: 0;
-  overflow-wrap: anywhere;
 }
 
 .repo-card .list-meta {
@@ -337,20 +520,42 @@ body {
 
 .repo-card .list-links {
   margin-top: auto;
-  gap: 18px;
 }
 
-.repo-card .list-link,
-.repo-card a {
-  display: inline-flex;
-  align-items: center;
+.list-results > .list-more {
+  width: 100%;
   min-height: 44px;
+  margin-top: 14px;
+  font-size: var(--fs-xs);
+}
+
+/* forks: grupo nativo, fechado até o toque */
+.list-forks {
+  margin-top: 18px;
+}
+
+.list-forks > summary {
+  min-height: 44px;
+  padding-block: 12px;
+  color: var(--f);
+  font-size: var(--fs-sm);
+  line-height: 20px;
+  cursor: pointer;
 }
 
 @media (width >= 640px) {
+  .list-results > .list-more {
+    width: auto;
+  }
+
   .lang-filter {
     flex-wrap: wrap;
     overflow-x: visible;
+  }
+
+  .list-stacks,
+  .list-contacts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .list-compact {
@@ -364,23 +569,22 @@ body {
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .zone-banner,
-  .hint,
-  .panel-backdrop {
-    transition: none;
-  }
+/* menos movimento: preferência do sistema ou botão do HUD (src/engine/motion.js) */
+:root:is([data-motion='calm'], [data-motion='still']) :is(.zone-banner, .hint) {
+  transition: none;
 }
 
+/* aviso no canto superior esquerdo; a largura não alcança os botões da direita */
 .hud-notice {
   position: absolute;
-  top: 12px;
-  left: 12px;
-  max-width: min(70%, 420px);
+  top: max(10px, env(safe-area-inset-top));
+  left: max(12px, env(safe-area-inset-left));
+  max-width: min(420px, calc(100% - 310px));
   margin: 0;
   padding: 6px 10px;
-  border: 2px solid var(--u);
-  background: rgb(13 11 18 / 78%);
+  border: 2px solid var(--t);
+  outline: 2px solid var(--k);
+  background: var(--veil);
   color: var(--l);
   font-size: clamp(var(--fs-xs), 1.5vw, var(--fs-sm));
   text-shadow: 1px 1px 0 var(--k);
@@ -398,20 +602,45 @@ body {
   font-size: clamp(var(--fs-xs), 2.6vw, var(--fs-md));
 }
 
+/* Celular em pé: os botões ocupam a primeira fileira; o aviso, a segunda. */
+@media (width <= 440px) {
+  .hud-notice {
+    top: calc(max(10px, env(safe-area-inset-top)) + 52px);
+    max-width: calc(100% - 24px);
+  }
+
+  .zone-banner {
+    top: max(14%, calc(env(safe-area-inset-top) + 126px));
+  }
+}
+
 /* Celular deitado: pouca altura. Banner menor e dica no céu, ambos longe das placas e do cavaleiro. */
 @media (height <= 500px) {
   .zone-banner {
-    top: 46px;
-    padding: 6px 12px;
-    border-width: 3px;
+    top: 62px;
+    padding: 6px 24px;
     font-size: var(--fs-sm);
+  }
+
+  /* na primeira fileira, no lugar da dica, e só depois que ela sai: embaixo cobriria o título da zona */
+  .hud-notice {
+    top: max(8px, env(safe-area-inset-top));
+    font-size: var(--fs-xs);
+  }
+
+  .hint:not(.is-gone) ~ .hud-notice {
+    opacity: 0;
   }
 
   .hint,
   .is-touch .hint {
-    top: max(8px, env(safe-area-inset-top));
-    bottom: auto;
-    max-width: calc(100% - 240px);
+    /* centrada no vão à esquerda dos botões */
+    inset: max(8px, env(safe-area-inset-top)) calc(max(10px, env(safe-area-inset-right)) + 288px)
+      auto max(12px, env(safe-area-inset-left));
+    width: fit-content;
+    max-width: none;
+    margin-inline: auto;
+    transform: none;
     padding: 6px 10px;
     font-size: var(--fs-xs);
   }
@@ -419,6 +648,8 @@ body {
   .touch-btn {
     width: 56px;
     height: 56px;
+    border-width: 12px 20px;
+    border-image-width: 12px 20px;
   }
 }
 

@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest';
+import { profileFor } from '../../src/data/localize.js';
 import { profile } from '../../src/data/profile.js';
 import { startCamera, clampCamera } from '../../src/engine/camera.js';
 import { centeredSpan, labelSizes, TEXT_MARGIN } from '../../src/engine/labels.js';
@@ -50,6 +51,7 @@ describe('nome e cargo na tela inicial', () => {
   const texts = [
     { str: profile.name, key: 'big' },
     { str: profile.title, key: 'small' },
+    { str: profileFor('en').title, key: 'small' },
   ];
 
   it('ficam inteiros na tela (margem >= 8 px nativos) para viewports de 256 nativos até telas largas', () => {

@@ -1,0 +1,8 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["ES2024", "WebWorker"],
+    "tsBuildInfoFile": "./node_modules/.cache/tsc/worker.tsbuildinfo"
+  },
+  "files": ["src/offline/sw.js", "src/offline/sw-off.js", "src/offline/worker.d.ts"]
+}

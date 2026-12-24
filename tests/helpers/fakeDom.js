@@ -17,6 +17,7 @@ class FakeNode {
     for (const n of nodes) this.children.push(typeof n === 'string' ? text(n) : n);
   }
   replaceChildren(...nodes) {
+    this.textContent = '';
     this.children = [];
     this.append(...nodes);
   }
@@ -45,6 +46,10 @@ class FakeNode {
           .filter((x) => x !== c)
           .join(' ')),
       contains: (c) => list().includes(c),
+      toggle(c, on = !list().includes(c)) {
+        if (on) this.add(c);
+        else this.remove(c);
+      },
     };
   }
   get text() {
@@ -66,7 +71,12 @@ class FakeNode {
     walk(this);
     return out;
   }
-  focus() {}
+  focus() {
+    globalThis.document.activeElement = this;
+  }
+  contains(node) {
+    return node === this || this.children.some((c) => c.contains(node));
+  }
 }
 
 const text = (t) => {

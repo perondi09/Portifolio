@@ -1,4 +1,8 @@
-/** Limita dt (segundos) para evitar saltos após abas em segundo plano ou travadas. */
+/**
+ * Limita dt (segundos) para evitar saltos após abas em segundo plano ou travadas.
+ * @param {number} dtMs
+ * @param {number} [maxSeconds]
+ */
 export function clampDt(dtMs, maxSeconds = 0.05) {
   return Math.min(Math.max(dtMs, 0) / 1000, maxSeconds);
 }
@@ -6,13 +10,16 @@ export function clampDt(dtMs, maxSeconds = 0.05) {
 /**
  * Loop de jogo com requestAnimationFrame. Pausa com a aba oculta.
  * `update(dt)` e `render(dt)` recebem segundos.
+ * @param {{ update: (dt: number) => void, render: (dt: number) => void, maxDt?: number }} options
  */
 export function createLoop({ update, render, maxDt = 0.05 }) {
   let raf = 0;
+  /** @type {number | null} */
   let last = null;
   let running = false;
   let paused = false;
 
+  /** @param {number} now */
   function frame(now) {
     raf = 0;
     if (!running) return;
@@ -50,7 +57,10 @@ export function createLoop({ update, render, maxDt = 0.05 }) {
       cancel();
       document.removeEventListener('visibilitychange', onVisibility);
     },
-    /** Pausa/retoma (ex.: modo lista aberto). */
+    /**
+     * Pausa/retoma (ex.: modo lista aberto).
+     * @param {boolean} value
+     */
     setPaused(value) {
       paused = value;
       if (paused) cancel();

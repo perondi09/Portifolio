@@ -1,14 +1,14 @@
 # Pixel art do portfólio
 
-Arte 8-bit original, em estilo dark fantasy, feita com código para o portfólio de Guilherme Perondi. Cada sprite é uma grade de caracteres com uma paleta fixa de 25 cores e cada cena é pintada proceduralmente em 320×180. Abaixo estão todos os frames, props, relíquias e cenas separados para você ver e reutilizar. Para cada animação há os frames individuais (`frame-N.png`, 1x e `frame-N@4x.png`) e um spritesheet horizontal (`sheet.png` e `sheet@4x.png`).
+Arte 8-bit original, em estilo dark fantasy, feita com código para o portfólio de Guilherme Perondi. Cada sprite é uma grade de caracteres com uma paleta fixa de 24 cores e cada cena é pintada proceduralmente em 320×180. Abaixo estão todos os frames, props, relíquias e cenas separados para você ver e reutilizar. Para cada animação há os frames individuais (`frame-N.png`, 1x e `frame-N@4x.png`) e um spritesheet horizontal (`sheet.png` e `sheet@4x.png`).
 
 ## Cavaleiro
 
 ### Cavaleiro
 
 - Tamanho: 32×40 px por frame
-- Frames: 12
-- Animações: `idle` (4 frames, 3 fps), `walk` (6 frames, 9 fps), `interact` (2 frames, 3 fps)
+- Frames: 34
+- Animações: `idle` (6 frames, 5 fps), `walk` (6 frames, 9 fps), `interact` (2 frames, 3 fps), `rest` (4 frames, 2 fps), `jog` (8 frames, 14 fps), `run` (8 frames, 16 fps)
 - Frames individuais (1x e @4x): [`knight/`](knight/)
 
 ![Cavaleiro - idle](knight/idle/sheet@4x.png)
@@ -16,6 +16,12 @@ Arte 8-bit original, em estilo dark fantasy, feita com código para o portfólio
 ![Cavaleiro - walk](knight/walk/sheet@4x.png)
 
 ![Cavaleiro - interact](knight/interact/sheet@4x.png)
+
+![Cavaleiro - rest](knight/rest/sheet@4x.png)
+
+![Cavaleiro - jog](knight/jog/sheet@4x.png)
+
+![Cavaleiro - run](knight/run/sheet@4x.png)
 
 ## Retrato
 
@@ -92,8 +98,8 @@ Retrato frontal do cavaleiro (elmo com penacho), em 32×32 e em 16×16 (versão 
 ### Corvo
 
 - Tamanho: 18×15 px por frame
-- Frames: 2
-- Animações: `idle` (4 frames, 2 fps)
+- Frames: 4
+- Animações: `idle` (20 frames, 4 fps)
 - Frames individuais (1x e @4x): [`props/crow/`](props/crow/)
 
 ![Corvo - idle](props/crow/idle/sheet@4x.png)
@@ -110,6 +116,17 @@ Retrato frontal do cavaleiro (elmo com penacho), em 32×32 e em 16×16 (versão 
 ![Corvo em voo - fly](props/crow_fly/fly/sheet@4x.png)
 
 <sub>Spritesheet: `props/crow_fly/fly/sheet@4x.png`</sub>
+
+### Corvo levantando voo
+
+- Tamanho: 22×18 px por frame
+- Frames: 3
+- Animações: `fly` (4 frames, 11 fps)
+- Frames individuais (1x e @4x): [`props/crow_takeoff/`](props/crow_takeoff/)
+
+![Corvo levantando voo - fly](props/crow_takeoff/fly/sheet@4x.png)
+
+<sub>Spritesheet: `props/crow_takeoff/fly/sheet@4x.png`</sub>
 
 ### Carta
 
@@ -267,13 +284,39 @@ Retrato frontal do cavaleiro (elmo com penacho), em 32×32 e em 16×16 (versão 
 
 <sub>Spritesheet: `relics/aws/glow/sheet@4x.png`</sub>
 
-## Janela
+## Capturas dos projetos
 
-Peças da janela de informação (túmulos, relíquias, contatos e grimório): moldura de pedra 9-slice (44×44, canto de 10 px), tile de pedra escura, botões de pedra e de brasa (24×16, com versão em foco), botão fechar, réguas gravadas, vela de 2 quadros e a gema dos tópicos. O jogo as aplica por `border-image` em escala inteira.
+Miniaturas em pixel art dos projetos em destaque, usadas na página de detalhes de cada um.
+
+### Captura: BeShuffle
+
+- Tamanho: 96×60 px por frame
+- Frames: 1
+- Animações: `estatico` (1 frame)
+- Frames individuais (1x e @4x): [`captures/beshuffle/`](captures/beshuffle/)
+
+![Captura: BeShuffle - estatico](captures/beshuffle/estatico/sheet@4x.png)
+
+<sub>Spritesheet: `captures/beshuffle/estatico/sheet@4x.png`</sub>
+
+### Captura: Portifolio
+
+- Tamanho: 96×60 px por frame
+- Frames: 1
+- Animações: `estatico` (1 frame)
+- Frames individuais (1x e @4x): [`captures/portifolio/`](captures/portifolio/)
+
+![Captura: Portifolio - estatico](captures/portifolio/estatico/sheet@4x.png)
+
+<sub>Spritesheet: `captures/portifolio/estatico/sheet@4x.png`</sub>
+
+## Janela e botões
+
+Peças da janela de informação (túmulos, relíquias, contatos e grimório): moldura de pedra 9-slice (60×60, canto de 18 px), tile de pedra escura, botões de pedra e de brasa (24×16, com versão em foco), botão fechar, réguas gravadas, vela de 2 quadros (e apagada) e a gema dos tópicos. O jogo as aplica por `border-image` em escala inteira. No fim, a manopla do botão de ação e os ícones de som e de movimento.
 
 ### Janela: moldura de pedra (9-slice)
 
-- Tamanho: 44×44 px por frame
+- Tamanho: 60×60 px por frame
 - Frames: 1
 - Animações: `estatico` (1 frame)
 - Frames individuais (1x e @4x): [`ui/panel_frame/`](ui/panel_frame/)
@@ -284,7 +327,7 @@ Peças da janela de informação (túmulos, relíquias, contatos e grimório): m
 
 ### Janela: pedra escura (tile)
 
-- Tamanho: 16×16 px por frame
+- Tamanho: 32×32 px por frame
 - Frames: 1
 - Animações: `estatico` (1 frame)
 - Frames individuais (1x e @4x): [`ui/panel_fill/`](ui/panel_fill/)
@@ -293,14 +336,14 @@ Peças da janela de informação (túmulos, relíquias, contatos e grimório): m
 
 <sub>Spritesheet: `ui/panel_fill/estatico/sheet@4x.png`</sub>
 
-### Janela: botão secundário (pedra e ferro)
+### Janela: botão secundário (pedra)
 
 - Tamanho: 24×16 px por frame
 - Frames: 1
 - Animações: `estatico` (1 frame)
 - Frames individuais (1x e @4x): [`ui/panel_btn_stone/`](ui/panel_btn_stone/)
 
-![Janela: botão secundário (pedra e ferro) - estatico](ui/panel_btn_stone/estatico/sheet@4x.png)
+![Janela: botão secundário (pedra) - estatico](ui/panel_btn_stone/estatico/sheet@4x.png)
 
 <sub>Spritesheet: `ui/panel_btn_stone/estatico/sheet@4x.png`</sub>
 
@@ -348,16 +391,16 @@ Peças da janela de informação (túmulos, relíquias, contatos e grimório): m
 
 ![Janela: botão fechar (repouso e foco) - focus](ui/panel_close/focus/sheet@4x.png)
 
-### Janela: régua gravada, ponta com losango
+### Janela: régua gravada, florão central
 
-- Tamanho: 11×7 px por frame
+- Tamanho: 27×7 px por frame
 - Frames: 1
 - Animações: `estatico` (1 frame)
-- Frames individuais (1x e @4x): [`ui/panel_rule_cap/`](ui/panel_rule_cap/)
+- Frames individuais (1x e @4x): [`ui/panel_rule_center/`](ui/panel_rule_center/)
 
-![Janela: régua gravada, ponta com losango - estatico](ui/panel_rule_cap/estatico/sheet@4x.png)
+![Janela: régua gravada, florão central - estatico](ui/panel_rule_center/estatico/sheet@4x.png)
 
-<sub>Spritesheet: `ui/panel_rule_cap/estatico/sheet@4x.png`</sub>
+<sub>Spritesheet: `ui/panel_rule_center/estatico/sheet@4x.png`</sub>
 
 ### Janela: régua gravada, trecho repetido
 
@@ -370,16 +413,27 @@ Peças da janela de informação (túmulos, relíquias, contatos e grimório): m
 
 <sub>Spritesheet: `ui/panel_rule_mid/estatico/sheet@4x.png`</sub>
 
-### Janela: vela do canto (2 quadros)
+### Janela: vela do altar (2 quadros)
 
 - Tamanho: 7×14 px por frame
 - Frames: 2
 - Animações: `flicker` (2 frames, 3 fps)
 - Frames individuais (1x e @4x): [`ui/panel_candle/`](ui/panel_candle/)
 
-![Janela: vela do canto (2 quadros) - flicker](ui/panel_candle/flicker/sheet@4x.png)
+![Janela: vela do altar (2 quadros) - flicker](ui/panel_candle/flicker/sheet@4x.png)
 
 <sub>Spritesheet: `ui/panel_candle/flicker/sheet@4x.png`</sub>
+
+### Janela: vela apagada
+
+- Tamanho: 7×14 px por frame
+- Frames: 1
+- Animações: `estatico` (1 frame)
+- Frames individuais (1x e @4x): [`ui/panel_candle_out/`](ui/panel_candle_out/)
+
+![Janela: vela apagada - estatico](ui/panel_candle_out/estatico/sheet@4x.png)
+
+<sub>Spritesheet: `ui/panel_candle_out/estatico/sheet@4x.png`</sub>
 
 ### Janela: gema rúnica dos tópicos
 
@@ -391,6 +445,83 @@ Peças da janela de informação (túmulos, relíquias, contatos e grimório): m
 ![Janela: gema rúnica dos tópicos - estatico](ui/panel_gem/estatico/sheet@4x.png)
 
 <sub>Spritesheet: `ui/panel_gem/estatico/sheet@4x.png`</sub>
+
+### HUD: manopla (interagir)
+
+- Tamanho: 16×16 px por frame
+- Frames: 1
+- Animações: `estatico` (1 frame)
+- Frames individuais (1x e @4x): [`ui/hud_gauntlet/`](ui/hud_gauntlet/)
+
+![HUD: manopla (interagir) - estatico](ui/hud_gauntlet/estatico/sheet@4x.png)
+
+<sub>Spritesheet: `ui/hud_gauntlet/estatico/sheet@4x.png`</sub>
+
+### HUD: seta da dica
+
+- Tamanho: 7×7 px por frame
+- Frames: 1
+- Animações: `estatico` (1 frame)
+- Frames individuais (1x e @4x): [`ui/hud_icon_arrow/`](ui/hud_icon_arrow/)
+
+![HUD: seta da dica - estatico](ui/hud_icon_arrow/estatico/sheet@4x.png)
+
+<sub>Spritesheet: `ui/hud_icon_arrow/estatico/sheet@4x.png`</sub>
+
+### HUD: andar (toque)
+
+- Tamanho: 7×7 px por frame
+- Frames: 1
+- Animações: `estatico` (1 frame)
+- Frames individuais (1x e @4x): [`ui/hud_icon_walk/`](ui/hud_icon_walk/)
+
+![HUD: andar (toque) - estatico](ui/hud_icon_walk/estatico/sheet@4x.png)
+
+<sub>Spritesheet: `ui/hud_icon_walk/estatico/sheet@4x.png`</sub>
+
+### HUD: parar animações
+
+- Tamanho: 11×11 px por frame
+- Frames: 1
+- Animações: `estatico` (1 frame)
+- Frames individuais (1x e @4x): [`ui/hud_icon_pause/`](ui/hud_icon_pause/)
+
+![HUD: parar animações - estatico](ui/hud_icon_pause/estatico/sheet@4x.png)
+
+<sub>Spritesheet: `ui/hud_icon_pause/estatico/sheet@4x.png`</sub>
+
+### HUD: ligar animações
+
+- Tamanho: 11×11 px por frame
+- Frames: 1
+- Animações: `estatico` (1 frame)
+- Frames individuais (1x e @4x): [`ui/hud_icon_play/`](ui/hud_icon_play/)
+
+![HUD: ligar animações - estatico](ui/hud_icon_play/estatico/sheet@4x.png)
+
+<sub>Spritesheet: `ui/hud_icon_play/estatico/sheet@4x.png`</sub>
+
+### HUD: som desligado
+
+- Tamanho: 11×11 px por frame
+- Frames: 1
+- Animações: `estatico` (1 frame)
+- Frames individuais (1x e @4x): [`ui/hud_icon_sound_off/`](ui/hud_icon_sound_off/)
+
+![HUD: som desligado - estatico](ui/hud_icon_sound_off/estatico/sheet@4x.png)
+
+<sub>Spritesheet: `ui/hud_icon_sound_off/estatico/sheet@4x.png`</sub>
+
+### HUD: som ligado
+
+- Tamanho: 11×11 px por frame
+- Frames: 1
+- Animações: `estatico` (1 frame)
+- Frames individuais (1x e @4x): [`ui/hud_icon_sound_on/`](ui/hud_icon_sound_on/)
+
+![HUD: som ligado - estatico](ui/hud_icon_sound_on/estatico/sheet@4x.png)
+
+<sub>Spritesheet: `ui/hud_icon_sound_on/estatico/sheet@4x.png`</sub>
 
 ## Cenas
 

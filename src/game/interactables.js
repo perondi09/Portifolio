@@ -1,6 +1,9 @@
-import { TILE_W, RELIC_X, CONTACT_X } from '../engine/world.js';
-import { safeWebUrl } from '../engine/interactions.js';
-import { Gravestone, Grimoire, Relic, Tomb, contactClass } from './entities/index.js';
+import { CAMPFIRE_X, TILE_W, RELIC_X, CONTACT_X } from '../engine/world.js';
+import { t } from '../i18n/index.js';
+import { Bonfire, Gravestone, Grimoire, Relic, Tomb, contactClass } from './entities/index.js';
+
+/** @import { Layout, Profile, Repo } from '../types.js' */
+/** @import { Interactable } from './entities/Interactable.js' */
 
 /**
  * Posição da lápide com o nome, dentro do 1º tile das ruínas: logo à direita de quem nasce ao lado da
@@ -9,19 +12,28 @@ import { Gravestone, Grimoire, Relic, Tomb, contactClass } from './entities/inde
 export const GRAVESTONE_X = 232;
 
 /**
- * Monta a lista de objetos interativos a partir do layout, do perfil e dos repositórios em destaque.
- * Função pura (sem DOM), usada pelo jogo e testável em Node.
- * @returns {import('./entities/Interactable.js').Interactable[]}
+ * Monta a lista de objetos interativos a partir do layout, do perfil e dos repositórios em destaque, com
+ * os rótulos no idioma atual. Sem DOM: usada pelo jogo e testável em Node.
+ * @param {Layout} layout
+ * @param {Profile} profile
+ * @param {Repo[]} [featured]
+ * @returns {Interactable[]}
  */
 export function buildInteractables(layout, profile, featured = []) {
   const [ruinas, , torre] = layout.zones;
+  /** @type {Interactable[]} */
   const list = [
     new Gravestone({
       id: 'about',
       zone: 'ruinas',
       x: ruinas.x + GRAVESTONE_X,
-      label: profile.name,
-      payload: { type: 'about' },
+      label: t('about.label'),
+    }),
+    new Bonfire({
+      id: 'bonfire',
+      zone: 'ruinas',
+      x: ruinas.x + CAMPFIRE_X,
+      label: t('world.bonfire'),
     }),
   ];
 
@@ -32,7 +44,7 @@ export function buildInteractables(layout, profile, featured = []) {
         zone: 'ruinas',
         x: ruinas.x + TILE_W + RELIC_X[i],
         label: stack.name,
-        payload: { type: 'relic', stack },
+        payload: { stack },
       }),
     );
   });
@@ -40,11 +52,11 @@ export function buildInteractables(layout, profile, featured = []) {
   featured.forEach((repo, i) => {
     list.push(
       new Tomb({
-        id: `repo-${i}`,
+        id: `repo-${repo.name.toLowerCase()}`, // pelo nome: não muda com a ordem
         zone: 'catacumbas',
         x: layout.gateX[i],
         label: repo.name,
-        payload: { type: 'repo', repo },
+        payload: { repo },
       }),
     );
   });
@@ -55,8 +67,7 @@ export function buildInteractables(layout, profile, featured = []) {
       id: 'more',
       zone: 'catacumbas',
       x: layout.cryptX,
-      label: 'Mais projetos',
-      payload: { type: 'more' },
+      label: t('world.more'),
     }),
   );
 
@@ -68,31 +79,10 @@ export function buildInteractables(layout, profile, featured = []) {
         zone: 'torre',
         x: torre.x + CONTACT_X[i],
         label: contact.name,
-        payload: { type: 'contact', contact },
+        payload: { contact },
       }),
     );
   });
 
   return list;
-}
-
-const STRING_FIELDS = ['name', 'description', 'language', 'url', 'homepage', 'pushedAt'];
-
-/** Normaliza a lista vinda da API: descarta entradas inválidas e garante tipos simples. */
-export function normalizeRepos(list) {
-  if (!Array.isArray(list)) return [];
-  return list
-    .filter((r) => r && typeof r === 'object' && typeof r.name === 'string' && r.name.trim() !== '')
-    .map((r) => {
-      const out = {
-        stars: Number.isFinite(Number(r.stars)) ? Number(r.stars) : 0,
-        fork: Boolean(r.fork),
-        topics: Array.isArray(r.topics) ? r.topics.filter((t) => typeof t === 'string') : [],
-      };
-      for (const key of STRING_FIELDS) out[key] = typeof r[key] === 'string' ? r[key] : '';
-      // links de repositório só podem ser http(s): vale também para o modo lista
-      out.url = safeWebUrl(out.url) ?? '';
-      out.homepage = safeWebUrl(out.homepage) ?? '';
-      return out;
-    });
 }

@@ -5,6 +5,8 @@ import {
   fogLayer, blitScroll, vignetteLayer, fillStyle, defineScene,
 } from './common.js';
 
+/** @import { Bolt, Color, PaintLayer, PixelCtx, Rng } from '../../types.js' */
+
 /** "Torre do mensageiro": torre alta numa encosta rochosa com estrada de pedras irregulares, corvos e céu de tempestade. */
 const TOWER_CX = 252;
 const BASE_Y = 114; // topo do platô onde a torre se apoia
@@ -15,16 +17,24 @@ const WINDOWS = [
   [TOWER_CX - 12, 88, 3, 8], [TOWER_CX + 9, 88, 3, 8],
 ];
 
+// poças no chão da trilha [centro x, y, meia-largura]
+export const PUDDLES = [[22, 172, 13], [76, 174, 17], [112, 171, 9], [148, 173, 14]];
+const SPLASHES = 16;
+
 const CLIFF_X0 = 160; // primeira coluna da encosta (começa escondida atrás do chão próximo)
 const TOWER_HALF = 21; // meia-largura da base da torre + folga
 
+/** @type {(ix: number, iy: number, s: number) => number} */
 function hash2(ix, iy, s) {
   let h = Math.imul(ix, 374761393) ^ Math.imul(iy, 668265263) ^ Math.imul(s, 1274126177);
   h = Math.imul(h ^ (h >>> 13), 1274126177);
   return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
 }
 
-/** Ruído de valor 2D suave (determinístico, sem estado). */
+/**
+ * Ruído de valor 2D suave (determinístico, sem estado).
+ * @type {(x: number, y: number, s: number) => number}
+ */
 function vnoise(x, y, s) {
   const x0 = Math.floor(x);
   const y0 = Math.floor(y);
@@ -37,6 +47,7 @@ function vnoise(x, y, s) {
   return a * (1 - v) + b * v;
 }
 
+/** @type {(x: number, y: number, s: number) => number} */
 const fbm = (x, y, s) => 0.6 * vnoise(x, y, s) + 0.3 * vnoise(x * 2, y * 2, s + 1) + 0.1 * vnoise(x * 4, y * 4, s + 2);
 
 /**
@@ -68,6 +79,7 @@ function roadCurve() {
   for (let i = 1; i < P.length - 2; i++) {
     for (let k = 0; k < 30; k++) {
       const t = k / 30;
+      /** @type {(a: number, b: number, c: number, d: number) => number} */
       const f = (a, b, c, d) => 0.5 * (2 * b + (-a + c) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (-a + 3 * b - 3 * c + d) * t * t * t);
       out.push([f(P[i - 1][0], P[i][0], P[i + 1][0], P[i + 2][0]), f(P[i - 1][1], P[i][1], P[i + 1][1], P[i + 2][1]), 0]);
     }
@@ -76,7 +88,10 @@ function roadCurve() {
   return out;
 }
 
-/** Máscara da estrada: faixa de largura variável com bordas gastas. */
+/**
+ * Máscara da estrada: faixa de largura variável com bordas gastas.
+ * @type {(top: number[], rng: Rng) => Grid}
+ */
 function roadMask(top, rng) {
   const curve = roadCurve();
   const mask = new Grid(W, H);
@@ -106,9 +121,11 @@ function roadMask(top, rng) {
   return mask;
 }
 
+/** @type {(g: Grid, cx: number, cy: number, r: number, rng: Rng, mossy: boolean) => void} */
 function paintBoulder(g, cx, cy, r, rng, mossy) {
   const p1 = rng() * 6.28;
   const p2 = rng() * 6.28;
+  /** @type {(x: number, y: number) => boolean} */
   const inside = (x, y) => {
     const dx = x + 0.5 - cx;
     const dy = (y + 0.5 - cy) / 0.8;
@@ -137,6 +154,8 @@ function paintBoulder(g, cx, cy, r, rng, mossy) {
 /**
  * Encosta rochosa orgânica com uma estrada de pedras irregulares que serpenteia até a porta.
  * Retorna { grid, top, road } (road = máscara '#').
+ * @param {number} sceneSeed
+ * @param {Rng} rng
  */
 export function buildCliff(sceneSeed, rng) {
   const top = cliffProfile(sceneSeed);
@@ -174,6 +193,7 @@ export function buildCliff(sceneSeed, rng) {
   }
   // 3) estrada (máscara primeiro, para os blocos soltos evitarem a trilha)
   const road = roadMask(top, rng);
+  /** @type {(cx: number, cy: number, r: number) => boolean} */
   const nearRoad = (cx, cy, r) => {
     for (let y = Math.floor(cy - r - 3); y <= cy + r + 3; y++) for (let x = Math.floor(cx - r - 3); x <= cx + r + 3; x++) if (road.get(x, y) === '#') return true;
     return false;
@@ -195,6 +215,7 @@ export function buildCliff(sceneSeed, rng) {
     }
   }
   const owner = new Array(W * H).fill(-1);
+  /** @type {(x: number, y: number) => number} */
   const idx = (x, y) => y * W + x;
   for (let y = 0; y < H; y++) {
     for (let x = 0; x < W; x++) {
@@ -211,6 +232,7 @@ export function buildCliff(sceneSeed, rng) {
       owner[idx(x, y)] = m2 - m1 < 0.85 ? -2 : b; // -2 = junta
     }
   }
+  /** @type {(x: number, y: number) => number} */
   const own = (x, y) => (x < 0 || y < 0 || x >= W || y >= H ? -1 : owner[idx(x, y)]);
   const TONES = [['h', 'g', 'a'], ['a', 'h', 'd'], ['g', 'w', 'h']];
   for (let y = 0; y < H; y++) {
@@ -260,6 +282,7 @@ export function buildCliff(sceneSeed, rng) {
   return { grid: g, top, road };
 }
 
+/** @param {number} seed */
 function buildFar(seed) {
   const rng = mulberry32(seed);
   const g = new Grid(W, H);
@@ -271,6 +294,7 @@ function buildFar(seed) {
   return g;
 }
 
+/** @param {number} seed */
 function buildMid(seed) {
   const rng = mulberry32(seed);
   const mask = new Grid(W, H);
@@ -320,6 +344,7 @@ function buildMid(seed) {
   return g;
 }
 
+/** @param {number} seed */
 function buildNear(seed) {
   const rng = mulberry32(seed);
   const g = new Grid(W, H);
@@ -344,6 +369,13 @@ function buildNear(seed) {
       g.set(x, y, tree.get(x - 1, y) !== 'k' || tree.get(x, y - 1) !== 'k' ? 'a' : 'k');
     }
   }
+  // poças: fundo escuro, céu refletido e um fio de luz na borda de cima
+  for (const [x, y, half] of PUDDLES) {
+    g.ellipse(x, y, half, 3, 'k');
+    g.ellipse(x, y, half - 1, 2.2, 'n');
+    g.ellipse(x + 1, y, half - 4, 1.2, 's');
+    g.rect(x - half + 4, y - 3, half, 1, 'b');
+  }
   // marcos de pedra ao longo da trilha
   for (const x of [96, 130]) {
     g.rect(x, 146, 5, 14, 'a'); g.rect(x, 146, 5, 1, 'h'); g.rect(x + 4, 147, 1, 13, 'd');
@@ -351,6 +383,7 @@ function buildNear(seed) {
   return g;
 }
 
+/** @param {number} seed */
 function buildFg(seed) {
   const rng = mulberry32(seed);
   const g = new Grid(W, H);
@@ -371,6 +404,34 @@ const DROPS = (() => {
  * Retorna { x, age, k } do raio ativo em t (age em segundos desde a descarga) ou null.
  */
 const CYCLE = 7;
+
+/**
+ * Brilho que corre nas poças e respingos da chuva no chão da trilha (determinístico em t).
+ * @type {(ctx: PixelCtx, t: number) => void}
+ */
+function paintWetGround(ctx, t) {
+  fillStyle(ctx, 'u');
+  for (const [x, y, half] of PUDDLES) {
+    const drift = Math.round(Math.sin(t * 1.4 + x) * 2);
+    ctx.fillRect(x - (half >> 1) + drift, y - 1, half >> 1, 1);
+    ctx.fillRect(x + 2 - drift, y + 1, half >> 2, 1);
+  }
+  fillStyle(ctx, 'l');
+  for (let i = 0; i < SPLASHES; i++) {
+    const beat = t * 2.6 + i * 0.37;
+    const age = beat - Math.floor(beat);
+    if (age > 0.45) continue;
+    const rng = mulberry32(Math.floor(beat) * 97 + i * 13);
+    const x = Math.floor(rng() * 180);
+    const y = 168 + Math.floor(rng() * 8);
+    const spread = age < 0.2 ? 1 : 2;
+    ctx.fillRect(x - spread, y - spread, 1, 1);
+    ctx.fillRect(x + spread, y - spread, 1, 1);
+    if (spread === 1) ctx.fillRect(x, y, 1, 1);
+  }
+}
+
+/** @type {(t: number, seed?: number) => Bolt | null} */
 export function lightningAt(t, seed = 3303) {
   if (t < 0) return null;
   const k = Math.floor(t / CYCLE);
@@ -387,7 +448,10 @@ export function lightningAt(t, seed = 3303) {
   return null;
 }
 
-/** Raio ramificado (halo claro + núcleo osso), do céu até o horizonte. */
+/**
+ * Raio ramificado (halo claro + núcleo osso), do céu até o horizonte.
+ * @type {(ctx: PixelCtx, bolt: Bolt, seed: number) => void}
+ */
 function paintBolt(ctx, bolt, seed) {
   const rng = mulberry32(seed + bolt.k * 31 + Math.round(bolt.x));
   const fade = 1 - bolt.age / bolt.dur;
@@ -402,6 +466,7 @@ function paintBolt(ctx, bolt, seed) {
     if (rng() < 0.35) branches.push([nx, ny, nx + (rng() < 0.5 ? -1 : 1) * (10 + Math.floor(rng() * 14)), ny + 12 + Math.floor(rng() * 12)]);
     x = nx; y = ny;
   }
+  /** @type {(list: number[][], ch: Color, wid: number) => void} */
   const strokes = (list, ch, wid) => {
     fillStyle(ctx, ch);
     for (const [x0, y0, x1, y1] of list) {
@@ -428,6 +493,7 @@ export function createTorreScene(seed = 3303) {
   const cloudB = fogLayer(54, 'b', 0.75, seed * 0.017 + 1);
   const cloudC = fogLayer(40, 'u', 0.3, seed * 0.023 + 2);
 
+  /** @type {PaintLayer} */
   function paintFar(ctx, t) {
     const bolt = lightningAt(t, seed);
     far.blit(ctx);
@@ -437,7 +503,10 @@ export function createTorreScene(seed = 3303) {
     if (bolt) paintBolt(ctx, bolt, seed);
   }
 
-  /** Torre, encosta e tudo o que se apoia nela (janelas, bandeira, corvos). */
+  /**
+   * Torre, encosta e tudo o que se apoia nela (janelas, bandeira, corvos).
+   * @type {PaintLayer}
+   */
   function paintMid(ctx, t) {
     mid.blit(ctx);
     // janelas acesas (tremeluzem; apagam por instantes)
@@ -471,12 +540,15 @@ export function createTorreScene(seed = 3303) {
     }
   }
 
+  /** @type {PaintLayer} */
   function paintNear(ctx, t) {
     near.blit(ctx);
+    paintWetGround(ctx, t);
     // corvo na trilha
     renderSprite(ctx, crow, animFrame(crow, 'idle', t + 0.4), 96 - 6, 133, 1, false);
   }
 
+  /** @type {(ctx: PixelCtx, t: number, withVignette?: boolean) => void} */
   function paintFront(ctx, t, withVignette = false) {
     // chuva
     fillStyle(ctx, 'l');

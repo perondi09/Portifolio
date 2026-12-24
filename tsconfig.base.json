@@ -1,0 +1,14 @@
+{
+  // O código é JavaScript: o TypeScript só confere, pelos comentários JSDoc, e não gera arquivos.
+  "compilerOptions": {
+    "allowJs": true,
+    "checkJs": true,
+    "noEmit": true,
+    "strict": true,
+    "target": "ES2024",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "types": [],
+    "skipLibCheck": true
+  }
+}

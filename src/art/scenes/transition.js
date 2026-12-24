@@ -2,6 +2,8 @@ import { Grid } from '../builder.js';
 import { createLayerCache, mulberry32 } from '../render.js';
 import { SCENE_H as H, stoneShade } from './common.js';
 
+/** @import { PixelCtx } from '../../types.js' */
+
 /**
  * Passagem Catacumbas -> Torre: pedras e capim do descampado depois da porta de saída. É uma peça de mundo
  * opcional, desenhada pelo jogo sobre a fronteira entre as duas zonas (a porta em si é o sprite `exitDoor`);
@@ -13,6 +15,7 @@ export const TRANSITION_W = 160;
 export const TRANSITION_SEAM_X = 80;
 const GROUND = 168; // última linha de chão (GROUND_Y do mundo)
 
+/** @param {number} seed */
 function buildGround(seed) {
   const base = new Grid(TRANSITION_W, H);
   const rng = mulberry32(seed + 1);
@@ -60,6 +63,7 @@ export function createExitTransition(seed = 4404) {
   return {
     width: TRANSITION_W,
     seamX: TRANSITION_SEAM_X,
+    /** @type {(ctx: PixelCtx, seamX: number) => void} */
     paintGround(ctx, seamX) {
       ground.blit(ctx, seamX - TRANSITION_SEAM_X, 0);
     },

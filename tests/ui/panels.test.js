@@ -1,12 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import {
   aboutContent,
+  restContent,
   contactContent,
   helpHints,
   moreContent,
   relicContent,
   repoContent,
-} from '../../src/ui/panels.js';
+} from '../../src/ui/panelContent.js';
 import { profile } from '../../src/data/profile.js';
 
 const repo = {
@@ -62,9 +63,14 @@ describe('repoContent', () => {
   it('usa singular para 1 estrela', () => {
     expect(repoContent({ ...repo, stars: 1 }).header.aria).toBe('1 estrela');
   });
+
+  it('sem estrelas, a contagem não aparece', () => {
+    expect(repoContent({ ...repo, stars: 0 }).header).toBeNull();
+    expect(repoContent({ ...repo, stars: undefined }).header).toBeNull();
+  });
 });
 
-describe('relicContent / aboutContent', () => {
+describe('relicContent / aboutContent / restContent', () => {
   it('relíquia: cabeçalho Stack, nome como mensagem e sem botões', () => {
     const stack = profile.stacks.find((s) => s.id === 'aws');
     const c = relicContent(stack);
@@ -73,11 +79,41 @@ describe('relicContent / aboutContent', () => {
     expect(c.buttons).toEqual([]);
   });
 
-  it('sobre mim: ofício e descrição', () => {
-    const c = aboutContent(profile);
-    expect(c.title).toBe(profile.name);
-    expect(c.meta).toBe(profile.title);
-    expect(c.description).toBe(profile.summary);
+  it('lápide: descreve o portfólio, sem pergunta nem botão', () => {
+    const c = aboutContent();
+    expect(c.header.label).toBe('Projeto');
+    expect(c.title).toBe('Sobre este portfólio');
+    expect(c.description).toBe(
+      'Este é o meu portfólio em forma de jogo. Ande pelo mundo e abra os objetos para conhecer minhas stacks, meus projetos e meus contatos.',
+    );
+    expect(c.prompt).toBe('');
+    expect(c.buttons).toEqual([]);
+  });
+
+  it('fogueira: o resumo, o convite logo abaixo e o LinkedIn em nova aba', () => {
+    const c = restContent(profile);
+    expect(c.header.label).toBe('Fogueira');
+    expect(c.title).toBe('Descanso na fogueira');
+    expect(c.prompt).toBe('Ver o perfil?');
+    expect(buttonLabels(c)).toEqual(['Abrir LinkedIn']);
+    expect(c.buttons[0]).toMatchObject({ variant: 'primary', external: true });
+    expect(c.buttons[0].url).toBe('https://www.linkedin.com/in/guilherme-perondi/');
+    expect(c.description).toEqual([
+      'Engenheiro de Software com 2 anos de experiência. Atuo com C#, .NET, AWS, Node.js, TypeScript e React.',
+      'Quer me conhecer melhor? Estou no LinkedIn.',
+    ]);
+    expect(c.description[0]).toBe(profile.summary);
+    expect(c.meta).toBe('');
+    expect(c.tags).toEqual([]);
+  });
+
+  it('fogueira: sem link válido, sem botão e sem pergunta', () => {
+    const unsafe = profile.contacts.map((x) => ({ ...x, url: 'javascript:alert(1)' }));
+    for (const contacts of [unsafe, []]) {
+      const c = restContent({ ...profile, contacts });
+      expect(c.buttons).toEqual([]);
+      expect(c.prompt).toBe('');
+    }
   });
 });
 
@@ -99,6 +135,13 @@ describe('contactContent', () => {
 });
 
 describe('moreContent (grimório)', () => {
+  it('sem nenhum projeto, diz que não encontrou', () => {
+    const c = moreContent({ status: 'ready', remaining: 0, total: 0 });
+    expect(c.description).toBe('Nenhum projeto encontrado');
+    expect(c.header.value).toBe('0');
+    expect(moreContent({ status: 'ready', remaining: 0, total: 2 }).description).toMatch(/já estão à mostra/);
+  });
+
   it('mostra total de repositórios e o botão para o GitHub', () => {
     const c = moreContent({ status: 'ready', remaining: 17, total: 23 });
     expect(c.header).toMatchObject({ label: 'Repositórios', value: '23' });

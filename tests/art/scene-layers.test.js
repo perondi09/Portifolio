@@ -18,20 +18,19 @@ const rgb = (ch) => {
 };
 
 /**
- * Hashes da imagem final de cada cena com o desenho ANTERIOR à separação em camadas
- * (paint monolítico: background + foreground). Garantem que o visual aprovado não mudou.
+ * Hashes da imagem final de cada cena (névoa em véus, lustre e nichos variados, poças)
+ * pintada de uma vez e por camadas. Mudam só quando a arte muda de propósito.
  */
 const GOLDEN = {
-  'ruinas@0': 876660682,
-  'ruinas@1.5': 2516617686,
-  'ruinas@3.3': 1927241515,
-  // catacumbas: névoa do chão mais rala (densidade 0.34 -> 0.2); antes: 1326816459 / 4046597822 / 126946034
-  'catacumbas@0': 1521845463,
-  'catacumbas@1.5': 147178430,
-  'catacumbas@3.3': 3996659649,
-  'torre@0': 2365726447,
-  'torre@1.5': 1568709517,
-  'torre@3.3': 3375738332,
+  'ruinas@0': 3706496505,
+  'ruinas@1.5': 1003497375,
+  'ruinas@3.3': 842984799,
+  'catacumbas@0': 2604037372,
+  'catacumbas@1.5': 3782933203,
+  'catacumbas@3.3': 1282363012,
+  'torre@0': 3206603298,
+  'torre@1.5': 2092519612,
+  'torre@3.3': 2828157174,
 };
 const makers = { ruinas: createRuinasScene, catacumbas: createCatacumbasScene, torre: createTorreScene };
 
@@ -46,13 +45,13 @@ describe('camadas das cenas (parallax)', () => {
       });
 
       for (const t of [0, 1.5, 3.3]) {
-        it(`paint() é pixel-idêntico ao desenho original (t=${t})`, () => {
+        it(`paint() é pixel-idêntico ao desenho de referência (t=${t})`, () => {
           const fb = framebuffer();
           make().paint(fb.ctx, SCENE_W, SCENE_H, t);
           expect(fbHash(fb)).toBe(GOLDEN[`${id}@${t}`]);
         });
 
-        it(`far+mid+near+front compostas em fator 1 igual ao desenho original (t=${t})`, () => {
+        it(`far+mid+near+front compostas em fator 1 igual ao desenho de referência (t=${t})`, () => {
           const s = make();
           const fb = framebuffer();
           for (const layer of ['far', 'mid', 'near', 'front']) s.layers[layer](fb.ctx, t);

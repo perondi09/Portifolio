@@ -9,13 +9,3 @@ export function detectTouchDevice(win = window) {
     forced: new URLSearchParams(win.location.search).has('touch'),
   });
 }
-
-/** Preferência por menos movimento, sempre atual. Use `.reduced`. */
-export function watchReducedMotion(win = window) {
-  const query = win.matchMedia('(prefers-reduced-motion: reduce)');
-  const state = { reduced: query.matches };
-  query.addEventListener('change', (e) => {
-    state.reduced = e.matches;
-  });
-  return state;
-}

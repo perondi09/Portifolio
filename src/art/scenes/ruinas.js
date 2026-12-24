@@ -2,9 +2,11 @@ import { createLayerCache, mulberry32, renderSprite, animFrame } from '../render
 import { campfire } from '../sprites/props.js';
 import {
   Grid, SCENE_W as W, SCENE_H as H, ditherRect, skyBands, fillDisc, ditherDisc, ridge,
-  stoneShade, gothicArch, ruinWall, deadTree, fogLayer, blitScroll, glowLayer, vignetteLayer,
+  stoneShade, gothicArch, ruinWall, deadTree, mistLayer, blitScroll, glowLayer, vignetteLayer,
   fillStyle, defineScene,
 } from './common.js';
+
+/** @import { PaintLayer, Rng } from '../../types.js' */
 
 /**
  * "Santuário das relíquias": arcos góticos em ruínas, castelo distante, névoa, lua e uma fogueira de descanso.
@@ -19,7 +21,12 @@ const WINDOWS = [[167, 60], [167, 66], [156, 92], [176, 92], [133, 100], [201, 9
 const WINDOWS_B = [[88, 94], [88, 101], [96, 108]];
 const EDGE = 4;
 
-/** Copia as colunas das bordas esquerda/direita de `src` para `dst` (emendas espelhadas contínuas). */
+/** @typedef {'a' | 'b'} Variant */
+
+/**
+ * Copia as colunas das bordas esquerda/direita de `src` para `dst` (emendas espelhadas contínuas).
+ * @type {(dst: Grid, src: Grid) => Grid}
+ */
 function copyEdges(dst, src) {
   for (let y = 0; y < H; y++) {
     for (let x = 0; x < W; x++) {
@@ -29,6 +36,7 @@ function copyEdges(dst, src) {
   return dst;
 }
 
+/** @type {(m: Grid, cx: number, baseY: number, halfW: number, h: number) => void} */
 function cone(m, cx, baseY, halfW, h) {
   for (let r = 0; r < h; r++) {
     const half = halfW * (1 - r / h);
@@ -36,6 +44,7 @@ function cone(m, cx, baseY, halfW, h) {
   }
 }
 
+/** @type {(seed: number) => Grid} */
 function buildFarB(seed) {
   const rng = mulberry32(seed + 31);
   const g = new Grid(W, H);
@@ -62,10 +71,10 @@ function buildFarB(seed) {
     }
   }
   ridge(g, 128, [[4, 0.05, 2.1], [2, 0.14, 0.2]], 'd');
-  ditherRect(g, 0, 120, W, 8, 'u', 0.1);
   return copyEdges(g, buildFar(seed));
 }
 
+/** @type {(seed: number, variant?: Variant) => Grid} */
 function buildFar(seed, variant = 'a') {
   if (variant === 'b') return buildFarB(seed);
   const rng = mulberry32(seed);
@@ -106,11 +115,10 @@ function buildFar(seed, variant = 'a') {
     }
   }
   ridge(g, 128, [[4, 0.05, 2.1], [2, 0.14, 0.2]], 'd');
-  // bruma no horizonte
-  ditherRect(g, 0, 120, W, 8, 'u', 0.1);
   return g;
 }
 
+/** @type {(seed: number) => Grid} */
 function buildMidB(seed) {
   const mask = new Grid(W, H);
   const scratch = new Grid(W, H);
@@ -146,6 +154,7 @@ function buildMidB(seed) {
   return copyEdges(g, buildMid(seed));
 }
 
+/** @type {(seed: number, variant?: Variant) => Grid} */
 function buildMid(seed, variant = 'a') {
   if (variant === 'b') return buildMidB(seed);
   const rng = mulberry32(seed);
@@ -180,7 +189,10 @@ function buildMid(seed, variant = 'a') {
   return g;
 }
 
-/** Pedrinhas e tufos de musgo espalhados pelo chão. */
+/**
+ * Pedrinhas e tufos de musgo espalhados pelo chão.
+ * @type {(g: Grid, rng: Rng) => void}
+ */
 function scatterGround(g, rng) {
   for (let i = 0; i < 90; i++) {
     const x = Math.floor(rng() * W);
@@ -194,6 +206,7 @@ function scatterGround(g, rng) {
   }
 }
 
+/** @type {(seed: number, variant?: Variant) => Grid} */
 function buildNear(seed, variant = 'a') {
   const isB = variant === 'b';
   const rng = mulberry32(seed);
@@ -236,6 +249,7 @@ function buildNear(seed, variant = 'a') {
   return isB ? copyEdges(g, buildNear(seed)) : g;
 }
 
+/** @param {number} seed */
 function buildFg(seed) {
   const rng = mulberry32(seed);
   const g = new Grid(W, H);
@@ -250,7 +264,7 @@ function buildFg(seed) {
 
 /**
  * @param {number} seed
- * @param {{variant?: 'a'|'b'}} [opts] 'b' = metade sem lua nem fogueira (ver cabeçalho)
+ * @param {{ variant?: Variant }} [opts] 'b' = metade sem lua nem fogueira (ver cabeçalho)
  */
 export function createRuinasScene(seed = 1101, { variant = 'a' } = {}) {
   const isB = variant === 'b';
@@ -259,13 +273,14 @@ export function createRuinasScene(seed = 1101, { variant = 'a' } = {}) {
   const near = createLayerCache(W, H, (ctx) => buildNear(seed + 2, variant).paint(ctx));
   const fg = createLayerCache(W, H, (ctx) => buildFg(seed + 3).paint(ctx));
   const vig = vignetteLayer(W, H, 'k', 22, 8, 22, 0.3);
-  const fogBack = fogLayer(44, 'u', 0.24, seed * 0.01, true);
-  const fogFront = fogLayer(30, 'u', 0.18, seed * 0.013 + 2, true);
+  const fogBack = mistLayer(44, 'b', 'n', 0.5, seed * 0.01);
+  const fogFront = mistLayer(26, 'b', 'n', 0.26, seed * 0.013 + 2);
   const glows = [glowLayer(38), glowLayer(42), glowLayer(40)];
   const starRng = mulberry32(seed + 9 + (isB ? 10 : 0));
   const stars = Array.from({ length: isB ? 7 : 9 }, () => [Math.floor(starRng() * W), Math.floor(starRng() * 70), starRng() * 6]);
   const windows = isB ? WINDOWS_B : WINDOWS;
 
+  /** @type {PaintLayer} */
   function paintFar(ctx, t) {
     far.blit(ctx);
     for (const [x, y, ph] of stars) {
@@ -282,11 +297,13 @@ export function createRuinasScene(seed = 1101, { variant = 'a' } = {}) {
     });
   }
 
+  /** @type {PaintLayer} */
   function paintMid(ctx, t) {
     mid.blit(ctx);
     blitScroll(ctx, fogBack, 108, t, 5);
   }
 
+  /** @type {PaintLayer} */
   function paintNear(ctx, t) {
     near.blit(ctx);
     if (isB) return;
@@ -296,6 +313,7 @@ export function createRuinasScene(seed = 1101, { variant = 'a' } = {}) {
     renderSprite(ctx, campfire, animFrame(campfire, 'burn', t), RUINAS_FIRE.x - 12, RUINAS_FIRE.y - 27, 1, false);
   }
 
+  /** @type {PaintLayer} */
   function paintFront(ctx, t) {
     blitScroll(ctx, fogFront, 150, t, 11);
     fg.blit(ctx);
@@ -305,7 +323,7 @@ export function createRuinasScene(seed = 1101, { variant = 'a' } = {}) {
     id: isB ? 'ruinas-b' : 'ruinas',
     name: 'Santuário das relíquias',
     seed,
-    meta: { groundY: 168, campfire: isB ? null : RUINAS_FIRE, variant, anchor: 194 },
+    meta: { groundY: 168, campfire: isB ? null : RUINAS_FIRE, moonX: 252, variant, anchor: 194 },
     layers: { far: paintFar, mid: paintMid, near: paintNear, front: paintFront },
     vignette: (ctx) => vig.blit(ctx),
   });

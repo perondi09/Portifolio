@@ -8,43 +8,54 @@ import { labelSizes } from '../engine/labels.js';
 import { promptText } from '../engine/interactions.js';
 import { FLOOR } from './entities/Interactable.js';
 
-export { FLOOR };
+/** @import { Box, Layout } from '../types.js' */
+/** @import { Interactable } from './entities/Interactable.js' */
 
 /** Placa atrás do texto do mundo e piscar do aviso: texto sempre legível (contraste ≥ 4,5:1). */
 export const PLATE_ALPHA = 0.94;
 export const PROMPT_BLINK_MIN = 0.75;
-export const promptAlpha = (t) => 0.875 + 0.125 * Math.sin(t * 6);
+const BLINK_HALF = (1 - PROMPT_BLINK_MIN) / 2;
+/** @type {(t: number) => number} */
+export const promptAlpha = (t) => 1 - BLINK_HALF + BLINK_HALF * Math.sin(t * 6);
 
 /** Distância (px nativos) do topo do objeto à linha-base do rótulo e à do aviso. */
 export const LABEL_DY = 14;
 export const PROMPT_DY = 5;
 
-/** Topo visual (y) do objeto. */
-export const topOf = (it) => it.top;
+/** Folga (px nativos) entre o texto e a borda da placa; menor na horizontal, para não invadir as portas. */
+export const PLATE_PAD_X = 2;
+export const PLATE_PAD_Y = 3;
 
-/** Caixa do sprite (com pedestal, quando houver). */
-export const spriteBox = (it) => it.box;
-
-/** Texto do rótulo como desenhado (túmulos truncam ao espaço entre vizinhos). */
-export const labelText = (it, small, scale, gateStep) => it.labelText(small, scale, gateStep);
-
-/** Caixa do rótulo + aviso, incluindo a placa escura atrás do texto (1px). */
+/**
+ * Caixa do rótulo + aviso, incluindo a placa atrás do texto.
+ * @param {Interactable} it
+ * @param {{ scale: number, dpr?: number, touch?: boolean, gateStep?: number }} view
+ * @returns {Box}
+ */
 export function calloutBox(it, { scale, dpr = 1, touch = false, gateStep = 64 }) {
   const { small } = labelSizes(scale, dpr);
   const cw = small / scale;
-  const chars = Math.max(labelText(it, small, scale, gateStep).length, promptText(touch).length);
-  const half = (chars * cw) / 2 + 1;
+  const chars = Math.max(
+    it.labelText(small, scale, gateStep).length,
+    promptText(touch, it.verb).length,
+  );
+  const half = (chars * cw) / 2 + PLATE_PAD_X;
   return {
     l: it.x - half,
     r: it.x + half,
-    t: it.top - LABEL_DY - cw - 1,
-    b: it.top - PROMPT_DY + 1,
+    t: it.top - LABEL_DY - cw - PLATE_PAD_Y,
+    b: it.top - PROMPT_DY + PLATE_PAD_Y,
   };
 }
 
+/** @type {(a: Box, b: Box) => boolean} */
 export const overlaps = (a, b) => a.l < b.r && b.l < a.r && a.t < b.b && b.t < a.b;
 
-/** Faixas vazias de interagíveis em volta de cada emenda (as portas ficam dentro delas). */
+/**
+ * Faixas vazias de interagíveis em volta de cada emenda (as portas ficam dentro delas).
+ * @param {Pick<Layout, 'seams'>} layout
+ * @returns {Box[]}
+ */
 export function keepoutBoxes(layout) {
   return layout.seams.map((s) => ({ l: s - DOOR_KEEPOUT, r: s + DOOR_KEEPOUT, t: 0, b: FLOOR }));
 }

@@ -82,12 +82,13 @@ describe('sprites', () => {
     });
   }
 
-  it('cavaleiro: 32x40 com idle(4) walk(6) interact(2)', () => {
+  it('cavaleiro: 32x40 com idle(6) walk(6) interact(2)', () => {
     const k = sprites.knight;
     expect([k.width, k.height]).toEqual([32, 40]);
-    expect(k.animations.idle.frames).toHaveLength(4);
+    expect(k.animations.idle.frames).toHaveLength(6);
     expect(k.animations.walk.frames).toHaveLength(6);
     expect(k.animations.interact.frames).toHaveLength(2);
+    expect(k.animations.rest.frames.length).toBeGreaterThan(1);
   });
 
   it('cavaleiro: o corpo sobe e desce 1px no ciclo de caminhada', () => {

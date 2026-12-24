@@ -5,86 +5,90 @@
  * Textos: família e escala tipográfica globais (--font, --fs-*, --lh-* em style.css), cores da paleta (palette.css).
  */
 
-/* ---------- botões ---------- */
+/* pixels de CSS por pixel de arte; a janela, o modo lista e as telas pequenas redefinem */
+:root {
+  --px: 3px;
+}
+
+/* ---------- botões: placas gravadas (9-slice 24x16, laterais de 8) ---------- */
 .btn {
-  display: inline-block;
-  margin: 3px;
-  padding: 12px 16px;
-  border: 0;
-  background: var(--s);
-  box-shadow:
-    0 0 0 3px var(--k),
-    inset 3px 3px 0 rgb(255 255 255 / 22%),
-    inset -3px -3px 0 rgb(0 0 0 / 40%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: max(44px, calc(var(--px) * 16));
+  margin: 0;
+  padding: 0;
+  border: solid transparent;
+  border-width: calc(var(--px) * 5) calc(var(--px) * 8);
+  border-image: var(--art-btn-stone) 5 8 fill / calc(var(--px) * 5) calc(var(--px) * 8) / 0 stretch;
+  background: none;
+  image-rendering: pixelated;
   color: var(--x);
   font: inherit;
   font-size: var(--fs-sm);
+  line-height: var(--lh-ui);
   text-align: center;
   text-decoration: none;
   cursor: pointer;
 }
 
-.btn-primary {
-  background: var(--o);
-  color: var(--k);
-}
-
-.btn-secondary {
-  background: var(--s);
-  color: var(--x);
-}
-
-.btn:hover {
-  filter: brightness(1.15);
-}
-
-.btn:active {
-  transform: translateY(2px);
+.btn:hover,
+.btn:focus-visible {
+  border-image-source: var(--art-btn-stone-hover);
 }
 
 .btn:focus-visible {
-  outline-offset: 6px;
+  outline: var(--px) solid var(--f);
+  outline-offset: var(--px);
 }
 
-/* ---------- etiquetas: pequenas tábuas rúnicas ---------- */
-.badge,
-.tag {
+.btn:active {
+  transform: translateY(var(--px));
+}
+
+.btn-primary {
+  border-image-source: var(--art-btn-ember);
+  color: var(--f);
+}
+
+.btn-primary:hover,
+.btn-primary:focus-visible {
+  border-image-source: var(--art-btn-ember-hover);
+}
+
+/* a ação principal é marcada por gemas de brasa, como o cursor de um menu */
+.btn-primary::before,
+.btn-primary::after {
+  content: "";
+  flex: none;
+  width: calc(var(--px) * 5);
+  height: calc(var(--px) * 5);
+  background: var(--art-gem) 0 0 / 100% 100% no-repeat;
+}
+
+.btn-label {
+  min-width: 0;
+  padding: 0 calc(var(--px) * 3);
+  overflow-wrap: anywhere;
+}
+
+/* ---------- etiquetas: plaquetas de bronze e de brasa ---------- */
+.badge {
   display: inline-block;
-  padding: 4px 10px;
-  background: var(--n);
-  box-shadow:
-    0 0 0 2px var(--k),
-    inset 2px 2px 0 var(--s),
-    inset -2px -2px 0 var(--d);
+  margin-left: 8px;
+  padding: 3px 8px;
+  border: 2px solid var(--t);
+  outline: 2px solid var(--k);
+  background: var(--k);
   color: var(--l);
   font-size: var(--fs-xs);
   line-height: var(--lh-ui);
 }
 
-.badge::before,
-.tag::before {
-  content: "";
-  display: inline-block;
-  width: 4px;
-  height: 4px;
-  margin-right: 6px;
-  background: currentcolor;
-  vertical-align: middle;
-}
-
-.badge-stars {
-  color: var(--y);
-}
-
-.badge-fork {
-  margin-left: 8px;
-  color: var(--c);
-}
-
 .badge-featured {
-  margin-left: 8px;
+  border-color: var(--o);
   background: var(--r);
-  color: var(--x);
+  color: var(--f);
 }
 
 /* ---------- janela ---------- */
@@ -94,8 +98,8 @@
   z-index: 30;
   display: grid;
   place-items: center;
-  padding: 44px 28px 32px;
-  background: rgb(13 11 18 / 82%);
+  padding: 24px 28px;
+  background: rgb(13 11 18 / 78%);
   opacity: 0;
   transition: opacity 0.2s steps(4);
 }
@@ -105,22 +109,30 @@
 }
 
 /*
- * Laje de pedra: a borda é o 9-slice `--art-frame` (44x44, canto 10) e o miolo é o tile `--art-fill` (16x16).
+ * Laje de pedra: a borda é o 9-slice `--art-frame` (60x60, fatia 18 sobre borda de 10: as cantoneiras avançam no
+ * miolo) e o miolo é o tile liso `--art-fill` (32x32). `--altar` é a altura do objeto em pé sobre ela.
  * Todas as medidas de arte são múltiplos de --px (pixels de CSS por pixel de arte).
  */
 .panel {
   --px: 3px;
+  --altar: 0;
+  --altar-h: calc(var(--px) * var(--altar));
+
+  /* respiro da mensagem: igual entre régua e texto e entre texto e pergunta; maior entre pergunta e botões */
+  --gap-text: calc(var(--px) * 10);
+  --gap-action: calc(var(--px) * 16);
 
   position: relative;
   display: flex;
   flex-direction: column;
   width: min(calc(var(--px) * 224), 100%);
-  max-height: calc(100dvh - 88px);
+  max-height: calc(100dvh - 48px - var(--altar-h));
+  margin-top: var(--altar-h);
   border: solid transparent;
   border-width: calc(var(--px) * 10);
-  border-image: var(--art-frame) 10 / calc(var(--px) * 10) / 0 repeat;
-  padding: calc(var(--px) * 2) calc(var(--px) * 3) calc(var(--px) * 3);
-  background: var(--art-fill) 0 0 / calc(var(--px) * 16) calc(var(--px) * 16) repeat;
+  border-image: var(--art-frame) 18 / calc(var(--px) * 18) / 0 repeat;
+  padding: calc(var(--px) * 3) calc(var(--px) * 9) calc(var(--px) * 5);
+  background: var(--art-fill) 0 0 / calc(var(--px) * 32) calc(var(--px) * 32) repeat;
   background-clip: padding-box;
   image-rendering: pixelated;
   color: var(--w);
@@ -143,7 +155,25 @@
   outline: none;
 }
 
-/* faixa superior: vela e linguagem à esquerda, par rótulo/valor e fechar à direita */
+/* altar: o objeto aberto em pé sobre a laje, entre duas velas */
+.panel-altar {
+  position: absolute;
+  bottom: calc(100% + var(--px) * 9);
+  left: 50%;
+  display: flex;
+  gap: calc(var(--px) * 12);
+  align-items: flex-end;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.panel-emblem {
+  width: calc(var(--px) * var(--emblem-w));
+  height: var(--altar-h);
+  image-rendering: pixelated;
+}
+
+/* faixa superior: linguagem à esquerda, par rótulo/valor e fechar à direita */
 .panel-head {
   display: flex;
   flex: none;
@@ -160,6 +190,10 @@
   animation: candle 0.8s step-end infinite;
 }
 
+.panel-candle-r {
+  animation-delay: -0.3s;
+}
+
 @keyframes candle {
   0% {
     background-image: var(--art-candle0);
@@ -170,12 +204,47 @@
   }
 }
 
+/* abertura: a laje sobe em passos, as velas acendem uma depois da outra e o texto é escrito */
+.panel.is-opening {
+  animation: slab-rise 0.35s steps(6);
+}
+
+@keyframes slab-rise {
+  from {
+    transform: translateY(calc(var(--px) * 30));
+  }
+}
+
+.is-opening .panel-candle {
+  animation:
+    candle-unlit 0.45s step-end,
+    candle 0.8s step-end 0.45s infinite;
+}
+
+.is-opening .panel-candle-r {
+  animation:
+    candle-unlit 0.8s step-end,
+    candle 0.8s step-end 0.8s infinite;
+}
+
+@keyframes candle-unlit {
+  0%,
+  100% {
+    background-image: var(--art-candle-out);
+  }
+}
+
+.is-untyped {
+  color: transparent;
+  text-shadow: none;
+}
+
 .panel-kicker {
   flex: 1;
   min-width: 0;
   overflow: hidden;
   color: var(--g);
-  font-size: var(--fs-xs);
+  font-size: var(--fs-sm);
   text-overflow: ellipsis;
   text-transform: uppercase;
   white-space: nowrap;
@@ -186,7 +255,7 @@
   flex: none;
   gap: calc(var(--px) * 6);
   color: var(--w);
-  font-size: var(--fs-xs);
+  font-size: var(--fs-sm);
   white-space: nowrap;
 }
 
@@ -215,24 +284,21 @@
   outline-offset: var(--px);
 }
 
-/* réguas gravadas: losango, sulco, losango (pixel art) */
+/* régua gravada: fio de bronze com florão no meio (pixel art) */
 .panel-rule {
   display: flex;
   flex: none;
   align-items: center;
+  width: min(100%, calc(var(--px) * 110));
   height: calc(var(--px) * 7);
-  margin: calc(var(--px) * 2) 0;
+  margin-bottom: calc(var(--gap-text) - var(--px) * 6); /* 4 do gap do corpo + 2 vazios da própria régua */
 }
 
-.rule-cap {
+.rule-center {
   flex: none;
-  width: calc(var(--px) * 11);
+  width: calc(var(--px) * 27);
   height: 100%;
-  background: var(--art-rule-cap) 0 0 / 100% 100% no-repeat;
-}
-
-.rule-cap-r {
-  transform: scaleX(-1);
+  background: var(--art-rule-center) 0 0 / 100% 100% no-repeat;
 }
 
 .rule-line {
@@ -241,20 +307,22 @@
   background: var(--art-rule-mid) 0 0 / calc(var(--px) * 8) 100% repeat-x;
 }
 
-/* faixa da mensagem */
+/* faixa da mensagem, centrada como uma inscrição */
 .panel-body {
   display: grid;
   flex: 1;
   gap: calc(var(--px) * 4);
   align-content: start;
+  justify-items: center;
   min-height: 0;
-  padding: calc(var(--px) * 3) calc(var(--px) * 2);
+  padding: calc(var(--px) * 2) calc(var(--px) * 2) calc(var(--px) * 4);
+  text-align: center;
   overflow: auto;
   scrollbar-color: var(--h) var(--d);
 }
 
 .panel-title {
-  color: var(--x);
+  color: var(--f);
   font-size: var(--fs-lg);
   line-height: var(--lh-tight);
   overflow-wrap: anywhere;
@@ -269,9 +337,14 @@
   overflow-wrap: anywhere;
 }
 
+/* segundo parágrafo da mensagem: respiro visível, menor que o da pergunta */
+.panel-desc + .panel-desc {
+  margin-top: calc(var(--gap-text) / 2);
+}
+
 .panel-meta {
   color: var(--g);
-  font-size: var(--fs-xs);
+  font-size: var(--fs-sm);
   line-height: var(--lh-body);
   overflow-wrap: anywhere;
 }
@@ -280,6 +353,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: calc(var(--px) * 2) calc(var(--px) * 5);
+  justify-content: center;
 }
 
 .panel-tag {
@@ -287,7 +361,7 @@
   gap: calc(var(--px) * 2);
   align-items: center;
   color: var(--g);
-  font-size: var(--fs-xs);
+  font-size: var(--fs-sm);
   line-height: var(--lh-body);
 }
 
@@ -299,12 +373,38 @@
   background: var(--art-gem) 0 0 / 100% 100% no-repeat;
 }
 
-/* faixa inferior: pergunta centralizada e botões */
+/* projetos da stack: links com 44px de toque, que já dão o respiro entre as linhas */
+.panel-tags.has-links {
+  row-gap: 0;
+  margin-bottom: calc(var(--px) * -4); /* a folga do toque entra no respiro de baixo */
+}
+
+.panel-tag-link {
+  display: inline-flex;
+  align-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  color: var(--c);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  overflow-wrap: anywhere;
+}
+
+.panel-tag-link:hover,
+.panel-tag-link:focus-visible {
+  color: var(--f);
+}
+
+.panel-tag-link:focus-visible {
+  outline: var(--px) solid var(--f);
+}
+
+/* faixa inferior: pergunta e ação; os 4 pixels que faltam em --gap-text são o respiro de baixo do corpo */
 .panel-foot {
   display: grid;
   flex: none;
-  gap: calc(var(--px) * 4);
-  padding: calc(var(--px) * 2) 0 env(safe-area-inset-bottom);
+  gap: var(--gap-action);
+  padding: calc(var(--gap-text) - var(--px) * 4) 0 env(safe-area-inset-bottom);
 }
 
 .panel-prompt {
@@ -314,13 +414,9 @@
   align-items: center;
   justify-content: center;
   color: var(--w);
-  font-size: var(--fs-xs);
+  font-size: var(--fs-sm);
   line-height: var(--lh-body);
   text-align: center;
-}
-
-.panel-prompt .prompt-q {
-  font-size: var(--fs-sm);
 }
 
 .prompt-keys,
@@ -353,60 +449,8 @@
   justify-content: center;
 }
 
-/* botões largos: placas de pedra e ferro com ponteiras rebitadas (9-slice 24x16, laterais de 8) */
-.panel .btn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: max(44px, calc(var(--px) * 16));
-  margin: 0;
-  padding: 0;
-  border: solid transparent;
-  border-width: calc(var(--px) * 5) calc(var(--px) * 8);
-  border-image: var(--art-btn-stone) 5 8 fill / calc(var(--px) * 5) calc(var(--px) * 8) / 0 stretch;
-  background: none;
-  box-shadow: none;
-  color: var(--x);
-  font-size: var(--fs-sm);
-  line-height: var(--lh-ui);
-  text-align: center;
-}
-
-.panel .btn-primary {
-  border-image-source: var(--art-btn-ember);
-  color: var(--k);
-}
-
-.panel .btn-secondary:hover,
-.panel .btn-secondary:focus-visible {
-  border-image-source: var(--art-btn-stone-hover);
-}
-
-.panel .btn-primary:hover,
-.panel .btn-primary:focus-visible {
-  border-image-source: var(--art-btn-ember-hover);
-}
-
-.panel .btn:hover {
-  filter: none;
-}
-
-.panel .btn:focus-visible {
-  outline: var(--px) solid var(--f);
-  outline-offset: var(--px);
-}
-
-.panel .btn:active {
-  transform: translateY(var(--px));
-}
-
-.btn-label {
-  min-width: 0;
-  padding: 0 calc(var(--px) * 2);
-  overflow-wrap: anywhere;
-}
-
-@media (prefers-reduced-motion: reduce) {
+/* menos movimento: preferência do sistema ou botão do HUD (src/engine/motion.js) */
+:root:is([data-motion='calm'], [data-motion='still']) {
   .panel-backdrop {
     transition: none;
   }
@@ -415,24 +459,57 @@
     animation: none;
   }
 
-  .btn:active,
-  .panel .btn:active {
+  .btn:active {
     transform: none;
   }
 }
 
-/* celular: folha inferior de largura total, rolagem interna; pixels de 2px e texto menor */
+/*
+ * celular e tablet em pé: a laje fica no meio da tela. O contrapeso embaixo tem a altura do objeto em cima, para o
+ * centro ser o da própria laje; quando a mensagem é alta, ele encolhe até sumir. `--altar` vem de panels.js.
+ */
+@media (width <= 640px), (orientation: portrait) {
+  .panel-backdrop {
+    --px: 3px;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .panel-backdrop::after {
+    content: "";
+    flex: 0 1 calc(var(--px) * var(--altar, 0));
+    min-height: 0;
+  }
+
+  .panel {
+    flex: none;
+  }
+}
+
+/* celular: margem igual dos lados, rolagem por dentro com os botões à vista; pixels de 2px e texto menor */
 @media (width <= 640px) {
   .panel-backdrop {
-    place-items: end center;
-    padding: 36px 0 0;
+    --px: 2px;
+    --edge-top: max(10px, env(safe-area-inset-top));
+    --edge-bottom: max(10px, env(safe-area-inset-bottom));
+
+    padding: var(--edge-top) 10px var(--edge-bottom);
   }
 
   .panel {
     --px: 2px;
 
     width: 100%;
-    max-height: calc(100dvh - 44px);
+    max-height: calc(100dvh - var(--edge-top) - var(--edge-bottom) - var(--altar-h));
+    padding-right: calc(var(--px) * 6);
+    padding-left: calc(var(--px) * 6);
+  }
+
+  .panel-foot {
+    padding-bottom: 0;
   }
 }
 
@@ -448,6 +525,14 @@
   }
 }
 
+/* janela mais baixa: respiro menor, para a mensagem caber sem rolar */
+@media (height <= 640px) {
+  .panel {
+    --gap-text: calc(var(--px) * 6);
+    --gap-action: calc(var(--px) * 7);
+  }
+}
+
 /* celular deitado / janela baixa (largura > 640px): arte em 2px, margens mínimas e corpo com altura garantida */
 @media (height <= 500px) and (width > 640px) {
   .panel-backdrop {
@@ -458,19 +543,25 @@
     --px: 2px;
 
     max-height: calc(100dvh - 16px);
+    margin-top: 0;
     overflow-y: auto;
   }
 
-  .panel-rule {
-    margin: 0;
+  .panel-altar {
+    display: none;
   }
 
   .panel-prompt {
     display: none;
   }
 
+  .panel-rule {
+    margin-bottom: 0;
+  }
+
   .panel-foot {
     gap: 0;
+    padding-top: calc(var(--px) * 2);
   }
 
   .panel-body {
