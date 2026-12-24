@@ -1,10 +1,13 @@
 // @vitest-environment node
-import { describe, it, expect } from 'vitest';
+import { afterAll, beforeAll, describe, it, expect } from 'vitest';
+import { profileFor } from '../../src/data/localize.js';
 import { profile } from '../../src/data/profile.js';
 import { centeredSpan, labelSizes, maxLabelChars, wrapText } from '../../src/engine/labels.js';
 import { truncate } from '../../src/engine/interactions.js';
+import { setLang } from '../../src/i18n/index.js';
 import { DOOR_HALF, TILE_W, catacombTiles, layoutWorld } from '../../src/engine/world.js';
-import { buildInteractables, normalizeRepos } from '../../src/game/interactables.js';
+import { normalizeRepos } from '../../src/data/normalizeRepos.js';
+import { buildInteractables } from '../../src/game/interactables.js';
 import {
   orderWithFeatured,
   remainingCount,
@@ -12,7 +15,7 @@ import {
   selectFeatured,
 } from '../../src/game/featured.js';
 import { REPOS_URL } from '../../src/game/repoStatus.js';
-import { calloutBox, keepoutBoxes, overlaps, spriteBox } from '../../src/game/spacing.js';
+import { calloutBox, keepoutBoxes, overlaps } from '../../src/game/spacing.js';
 
 const NAMES = [
   'Portifolio',
@@ -124,7 +127,7 @@ describe('catacumbas com 2 destaques + grimório', () => {
     expect(layout.cryptX).toBeGreaterThan(layout.gateX[1]);
     expect(layout.cryptX).toBeLessThan(cat.x + cat.width);
     const gates = buildInteractables(layout, profile, featured);
-    expect(gates.filter((i) => i.payload.type === 'repo').map((g) => g.label)).toEqual([
+    expect(gates.filter((i) => i.kind === 'tomb').map((g) => g.label)).toEqual([
       'beshuffle',
       'Portifolio',
     ]);
@@ -157,10 +160,18 @@ describe('espaçamento: nada de sprite, rótulo ou aviso sobre as portas ou sobr
     'sem destaques (erro/vazio)': [],
   };
 
-  for (const [name, featured] of Object.entries(scenarios)) {
-    describe(name, () => {
+  const cases = Object.entries(scenarios).flatMap(([name, featured]) =>
+    ['pt', 'en'].map((lang) => [name, featured, lang]),
+  );
+  for (const [name, featured, lang] of cases) {
+    describe(`${name} (${lang})`, () => {
       const layout = layoutWorld(featured.length);
-      const items = buildInteractables(layout, profile, featured);
+      let items;
+      beforeAll(() => {
+        setLang(lang);
+        items = buildInteractables(layout, profileFor(lang), featured);
+      });
+      afterAll(() => setLang('pt'));
       const keepouts = keepoutBoxes(layout);
 
       for (const touch of [false, true]) {
@@ -169,7 +180,7 @@ describe('espaçamento: nada de sprite, rótulo ou aviso sobre as portas ou sobr
             const opts = { scale, touch, gateStep: layout.gateStep };
             const boxes = items.map((it) => ({
               it,
-              sprite: spriteBox(it),
+              sprite: it.box,
               callout: calloutBox(it, opts),
             }));
             for (const { it, sprite, callout } of boxes) {
@@ -204,7 +215,7 @@ describe('espaçamento: nada de sprite, rótulo ou aviso sobre as portas ou sobr
     const doorLeft = layout.doors[0].x - DOOR_HALF;
     for (let scale = 2; scale <= 8; scale++) {
       for (const touch of [false, true]) {
-        expect(doorLeft - spriteBox(aws).r).toBeGreaterThanOrEqual(40);
+        expect(doorLeft - aws.box.r).toBeGreaterThanOrEqual(40);
         expect(doorLeft - calloutBox(aws, { scale, touch }).r).toBeGreaterThanOrEqual(40);
       }
     }
@@ -215,7 +226,7 @@ describe('espaçamento: nada de sprite, rótulo ou aviso sobre as portas ou sobr
     const items = buildInteractables(layout, profile, []);
     for (const d of layout.doors) {
       const door = { l: d.x - DOOR_HALF, r: d.x + DOOR_HALF, t: 0, b: 999 };
-      for (const it of items) expect(overlaps(spriteBox(it), door), it.id).toBe(false);
+      for (const it of items) expect(overlaps(it.box, door), it.id).toBe(false);
     }
   });
 });

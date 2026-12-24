@@ -1,26 +1,48 @@
 /**
  * Small dependency-free GitHub API client for the portfolio.
  *
- * - `fetchRepos()`  raw network call, returns `Repo[]`, throws `GitHubError`.
+ * - `fetchRepos()`  raw network call, returns `GitHubRepo[]`, throws `GitHubError`.
  * - `loadRepos()`   cached wrapper, returns `{ repos, source, error? }`.
  */
 
 const CACHE_VERSION = 1;
 const CACHE_PREFIX = 'portfolio:github:repos:v' + CACHE_VERSION + ':';
 const MAX_PAGES = 10;
+const API_ORIGIN = 'https://api.github.com';
+/** Folga para pequenos ajustes do relógio; além dela, um cache "do futuro" é recusado. */
+const CLOCK_TOLERANCE_MS = 60 * 1000;
+
+/** @import { GitHubRepo } from '../types.js' */
+
+/** @typedef {'rate-limit' | 'http' | 'network' | 'timeout' | 'invalid'} GitHubErrorKind */
 
 /**
- * @typedef {Object} Repo
+ * The fields read from GitHub's response.
+ * @typedef {Object} ApiRepo
  * @property {string} name
- * @property {string|null} description
- * @property {string|null} language
- * @property {number} stars
- * @property {string} url
- * @property {string|null} homepage
- * @property {boolean} fork
- * @property {string[]} topics
- * @property {string|null} pushedAt ISO date string
+ * @property {string | null} [description]
+ * @property {string | null} [language]
+ * @property {number} [stargazers_count]
+ * @property {string} html_url
+ * @property {string | null} [homepage]
+ * @property {boolean} [fork]
+ * @property {boolean} [archived]
+ * @property {string[]} [topics]
+ * @property {string | null} [pushed_at]
  */
+
+/** @typedef {{ ts: number, repos: GitHubRepo[] }} RepoCache */
+/** @typedef {Pick<Storage, 'getItem' | 'setItem'> | null} CacheStorageLike */
+
+/**
+ * @typedef {Object} FetchOptions
+ * @property {string} [user]
+ * @property {typeof fetch} [fetchImpl]
+ * @property {AbortSignal} [signal]
+ * @property {number} [timeoutMs]
+ */
+
+/** @typedef {{ repos: GitHubRepo[], source: 'network' | 'cache' | 'stale-cache', error?: GitHubError }} LoadResult */
 
 /**
  * Typed error. `kind`: 'rate-limit' | 'http' | 'network' | 'timeout' | 'invalid'.
@@ -28,6 +50,11 @@ const MAX_PAGES = 10;
  * An abort through the caller's own signal is reported as 'network'.
  */
 export class GitHubError extends Error {
+  /**
+   * @param {GitHubErrorKind} kind
+   * @param {string} message
+   * @param {{ status?: number | null, resetAt?: Date | null, cause?: unknown }} [details]
+   */
   constructor(kind, message, { status = null, resetAt = null, cause } = {}) {
     super(message, cause ? { cause } : undefined);
     this.name = 'GitHubError';
@@ -37,10 +64,10 @@ export class GitHubError extends Error {
   }
 }
 
-/** sessionStorage if usable, otherwise null. Never throws. */
-export function safeSessionStorage() {
+/** localStorage if usable, otherwise null: the last good list also serves visits without internet. Never throws. */
+export function safeLocalStorage() {
   try {
-    const s = globalThis.sessionStorage;
+    const s = globalThis.localStorage;
     if (!s) return null;
     const probe = '__portfolio_probe__';
     s.setItem(probe, '1');
@@ -51,6 +78,10 @@ export function safeSessionStorage() {
   }
 }
 
+/**
+ * @param {ApiRepo} r
+ * @returns {GitHubRepo}
+ */
 function normalize(r) {
   return {
     name: String(r.name),
@@ -65,15 +96,29 @@ function normalize(r) {
   };
 }
 
+/**
+ * Só páginas da própria API do GitHub são seguidas.
+ * @param {string} url
+ */
+function isApiUrl(url) {
+  try {
+    return new URL(url).origin === API_ORIGIN;
+  } catch {
+    return false;
+  }
+}
+
+/** @param {string | null} header */
 function nextLink(header) {
   if (!header) return null;
   for (const part of header.split(',')) {
     const m = part.match(/<([^>]+)>\s*;\s*rel="next"/);
-    if (m) return m[1];
+    if (m) return isApiUrl(m[1]) ? m[1] : null;
   }
   return null;
 }
 
+/** @param {Response} res */
 function rateLimitError(res) {
   const remaining = res.headers.get('x-ratelimit-remaining');
   if (res.status === 429 || (res.status === 403 && remaining === '0')) {
@@ -89,7 +134,8 @@ function rateLimitError(res) {
 /**
  * Raw network call: all public, non-archived repos of `user` except the
  * profile repo, forks included (flagged), newest push first.
- * @returns {Promise<Repo[]>}
+ * @param {FetchOptions} [options]
+ * @returns {Promise<GitHubRepo[]>}
  * @throws {GitHubError}
  */
 export async function fetchRepos({
@@ -111,9 +157,12 @@ export async function fetchRepos({
   }
 
   try {
-    let url = `https://api.github.com/users/${encodeURIComponent(user)}/repos?per_page=100&sort=pushed`;
+    /** @type {string | null} */
+    let url = `${API_ORIGIN}/users/${encodeURIComponent(user)}/repos?per_page=100&sort=pushed`;
+    /** @type {ApiRepo[]} */
     const raw = [];
     for (let page = 0; url && page < MAX_PAGES; page++) {
+      /** @type {Response} */
       let res;
       try {
         res = await fetchImpl(url, {
@@ -122,7 +171,7 @@ export async function fetchRepos({
         });
       } catch (err) {
         if (timedOut) throw new GitHubError('timeout', `Request timed out after ${timeoutMs}ms`, { cause: err });
-        throw new GitHubError('network', err?.message || 'Network error', { cause: err });
+        throw new GitHubError('network', /** @type {Error} */ (err)?.message || 'Network error', { cause: err });
       }
       if (!res.ok) {
         throw (
@@ -146,23 +195,51 @@ export async function fetchRepos({
     return raw
       .filter((r) => r && !r.archived && String(r.name).toLowerCase() !== profile)
       .map(normalize)
-      .sort((a, b) => (Date.parse(b.pushedAt) || 0) - (Date.parse(a.pushedAt) || 0));
+      .sort((a, b) => (Date.parse(/** @type {string} */ (b.pushedAt)) || 0) -
+          (Date.parse(/** @type {string} */ (a.pushedAt)) || 0));
   } finally {
     clearTimeout(timer);
     signal?.removeEventListener('abort', onAbort);
   }
 }
 
+/** @param {Partial<GitHubRepo> | null} r */
+function isCachedRepo(r) {
+  return Boolean(r && typeof r.name === 'string' && r.name && typeof r.url === 'string' && Array.isArray(r.topics));
+}
+
+/**
+ * @param {RepoCache} cache what the storage held: may be anything, so every field is checked
+ * @returns {boolean}
+ */
+function isValidCache(cache) {
+  return (
+    Number.isFinite(cache?.ts) &&
+    cache.ts <= Date.now() + CLOCK_TOLERANCE_MS &&
+    Array.isArray(cache.repos) &&
+    cache.repos.every(isCachedRepo)
+  );
+}
+
+/**
+ * @param {CacheStorageLike} storage
+ * @param {string} key
+ */
 function readCache(storage, key) {
   try {
-    const parsed = JSON.parse(storage?.getItem(key));
-    if (parsed && Array.isArray(parsed.repos) && Number.isFinite(parsed.ts)) return parsed;
+    const parsed = JSON.parse(/** @type {string} */ (storage?.getItem(key)));
+    if (isValidCache(parsed)) return parsed;
   } catch {
     /* ignore corrupt cache */
   }
   return null;
 }
 
+/**
+ * @param {CacheStorageLike} storage
+ * @param {string} key
+ * @param {GitHubRepo[]} repos
+ */
 function writeCache(storage, key, repos) {
   try {
     storage?.setItem(key, JSON.stringify({ ts: Date.now(), repos }));
@@ -173,9 +250,9 @@ function writeCache(storage, key, repos) {
 
 /**
  * Cached loader.
- * @param {Object} [opts] same as fetchRepos plus `storage` (Storage-like or null)
+ * @param {FetchOptions & { storage?: CacheStorageLike, ttlMs?: number }} [opts] same as fetchRepos plus `storage` (Storage-like or null)
  *   and `ttlMs` (default 10 min).
- * @returns {Promise<{ repos: Repo[], source: 'network'|'cache'|'stale-cache', error?: GitHubError }>}
+ * @returns {Promise<LoadResult>}
  *   `cache` = fresh within ttl; `stale-cache` = network failed, older cache served
  *   (the failure is in `error`). Throws GitHubError when the network fails and no cache exists.
  */
@@ -184,7 +261,7 @@ export async function loadRepos({
   fetchImpl = globalThis.fetch,
   signal,
   timeoutMs = 8000,
-  storage = safeSessionStorage(),
+  storage = safeLocalStorage(),
   ttlMs = 10 * 60 * 1000,
 } = {}) {
   const key = CACHE_PREFIX + user.toLowerCase();
@@ -197,7 +274,7 @@ export async function loadRepos({
     return { repos, source: 'network' };
   } catch (err) {
     if (cached) {
-      const error = err instanceof GitHubError ? err : new GitHubError('network', String(err?.message || err), { cause: err });
+      const error = err instanceof GitHubError ? err : new GitHubError('network', String(/** @type {Error} */ (err)?.message || err), { cause: err });
       return { repos: cached.repos, source: 'stale-cache', error };
     }
     throw err;
