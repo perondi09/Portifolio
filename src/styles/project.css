@@ -1,0 +1,41 @@
+/*
+ * Página de detalhes de um projeto em destaque, dentro da mesma janela de pedra (panel.css): captura em
+ * pixel art acima do texto. Carregar depois de panel.css.
+ * `.panel-project` é a janela inteira (renderPanel usa `panel-<kind>`): não use essa classe no miolo.
+ */
+
+/* a captura (96x60) aparece sempre em 2x, com um fio de bronze */
+.panel-capture {
+  box-sizing: content-box;
+  width: 192px;
+  height: 120px;
+  border: 2px solid var(--t);
+  outline: 2px solid var(--k);
+  image-rendering: pixelated;
+}
+
+/* três ações: lado a lado só onde a placa cabe inteira; antes disso, a primeira ocupa a linha toda */
+.panel-actions.is-triple > :first-child {
+  grid-column: 1 / -1;
+}
+
+@media (width >= 760px) and (height > 500px) {
+  .panel-actions.is-triple {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .panel-actions.is-triple > :first-child {
+    grid-column: auto;
+  }
+}
+
+/* janela baixa: menos respiro em volta da captura, para a caixa caber sem rolagem em 1280x720 */
+@media (height <= 800px) {
+  .panel-project .panel-body {
+    gap: calc(var(--px) * 3);
+  }
+
+  .panel-project .panel-rule {
+    margin-bottom: 0;
+  }
+}

@@ -13,6 +13,8 @@
 import { Grid, defineSprite } from '../builder.js';
 import { mulberry32 } from '../render.js';
 
+/** @import { Rng } from '../../types.js' */
+
 export const FRAME_SIZE = 60;
 export const FRAME_EDGE = 10; // espessura opaca da borda
 export const FRAME_SLICE = 18; // fatia do 9-slice: a cantoneira avança sobre o miolo
@@ -30,7 +32,10 @@ export const CANDLE_H = 14;
 export const GEM_SIZE = 5;
 
 /* ------------------------------ moldura de pedra ------------------------------ */
-/** Perfil da borda, de fora para dentro: laje lisa, sulco e filete de bronze. */
+/**
+ * Perfil da borda, de fora para dentro: laje lisa, sulco e filete de bronze.
+ * @type {(depth: number, t: number, side: 'top' | 'bottom' | 'left' | 'right', rnd: Rng) => string}
+ */
 function edgeCell(depth, t, side, rnd) {
   const lit = side === 'top' || side === 'left';
   switch (depth) {
@@ -96,7 +101,7 @@ function buildFrame() {
     }),
   );
   // desgaste: musgo no pé esquerdo e uma rachadura no alto direito
-  [[2, 6, 'm'], [2, 5, 'e'], [3, 4, 'e'], [2, 4, 'm'], [4, 3, 'm'], [3, 3, 'e'], [5, 3, 'e']]
+  /** @type {[number, number, string][]} */ ([[2, 6, 'm'], [2, 5, 'e'], [3, 4, 'e'], [2, 4, 'm'], [4, 3, 'm'], [3, 3, 'e'], [5, 3, 'e']])
     .forEach(([x, up, ch]) => g.set(x, N - up, ch));
   [[4, 3], [5, 4], [4, 5], [4, 6]].forEach(([x, y]) => g.set(N - x, y, 'k'));
   return g;
@@ -143,11 +148,15 @@ const BTN_VARIANTS = {
   emberHover: { outline: 'f', hi: 'o', body: 'r', shade: 'd', inlay: 'y' },
 };
 
+/** @param {Record<'outline' | 'hi' | 'body' | 'shade' | 'inlay', string>} colors */
 function buildButton({ outline, hi, body, shade, inlay }) {
   const g = new Grid(BTN_W, BTN_H);
   const R = BTN_W - 1;
   const B = BTN_H - 1;
-  /** Mesmo pixel nas quatro quinas. */
+  /**
+   * Mesmo pixel nas quatro quinas.
+   * @type {(x: number, y: number, ch: string) => void}
+   */
   const corners = (x, y, ch) => {
     for (const px of [x, R - x]) for (const py of [y, B - y]) g.set(px, py, ch);
   };
@@ -169,6 +178,10 @@ function buildButton({ outline, hi, body, shade, inlay }) {
   return g;
 }
 
+/**
+ * @param {keyof typeof BTN_VARIANTS} key
+ * @param {string} label
+ */
 function makeButton(key, label) {
   return defineSprite({
     name: `panel_btn_${key}`,
@@ -186,6 +199,7 @@ export const panelButtonEmber = makeButton('ember', 'Janela: botão principal (b
 export const panelButtonEmberHover = makeButton('emberHover', 'Janela: botão principal em foco');
 
 /* ------------------------------ botão fechar (X) ------------------------------ */
+/** @param {boolean} active */
 function buildClose(active) {
   const S = CLOSE_SIZE;
   const g = new Grid(S, S);
@@ -262,6 +276,7 @@ export const panelRuleMid = defineSprite({
 });
 
 /* ------------------------------ vela e gema rúnica ------------------------------ */
+/** @param {number} i */
 function buildCandle(i) {
   const g = new Grid(CANDLE_W, CANDLE_H);
   g.stamp(
@@ -287,6 +302,25 @@ export const panelCandle = defineSprite({
   animations: { flicker: { frames: [0, 1], fps: 3 } },
 });
 
+/** A mesma vela antes de acender: pavio com um fio de fumaça. */
+export const panelCandleOut = defineSprite({
+  name: 'panel_candle_out',
+  label: 'Janela: vela apagada',
+  width: CANDLE_W,
+  height: CANDLE_H,
+  frames: [
+    [
+      '...h...',
+      '..h....',
+      '...h...',
+      '.......',
+      '...k...',
+      ...panelCandle.frames[0].slice(5),
+    ],
+  ],
+  animations: {},
+});
+
 export const panelGem = defineSprite({
   name: 'panel_gem',
   label: 'Janela: gema rúnica dos tópicos',
@@ -310,6 +344,7 @@ export const PANEL_ART = Object.freeze({
   ruleMid: [panelRuleMid, 0],
   candle0: [panelCandle, 0],
   candle1: [panelCandle, 1],
+  candleOut: [panelCandleOut, 0],
   gem: [panelGem, 0],
 });
 
@@ -324,6 +359,7 @@ export const panelSprites = [
   panelRuleCenter,
   panelRuleMid,
   panelCandle,
+  panelCandleOut,
   panelGem,
 ];
 
