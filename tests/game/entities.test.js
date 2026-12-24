@@ -64,7 +64,17 @@ describe('tipos de interagível', () => {
   it('cada tipo expõe kind, caixa coerente e painel próprio', () => {
     const kinds = new Set(list.map((i) => i.kind));
     expect(kinds).toEqual(
-      new Set(['gravestone', 'relic', 'tomb', 'grimoire', 'scroll', 'banner', 'crow', 'gate']),
+      new Set([
+        'gravestone',
+        'bonfire',
+        'relic',
+        'tomb',
+        'grimoire',
+        'scroll',
+        'banner',
+        'crow',
+        'gate',
+      ]),
     );
     for (const it of list) {
       expect(it.box.b).toBe(FLOOR);
@@ -72,6 +82,7 @@ describe('tipos de interagível', () => {
       expect(it.panelContent(env)?.kind, it.id).toBeTruthy();
     }
     expect(by('gravestone')[0].panelContent(env).kind).toBe('about');
+    expect(by('bonfire')[0].panelContent(env).kind).toBe('rest');
     expect(by('relic')[0].panelContent(env).kind).toBe('relic');
     expect(by('tomb')[0].panelContent(env).kind).toBe('repo');
     expect(by('grimoire')[0].panelContent(env).kind).toBe('more');
