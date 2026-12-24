@@ -1,13 +1,11 @@
 import { otherLang, tIn } from '../../i18n/index.ts';
-import { buttonEl } from './dom.js';
+import { buttonEl } from './dom.ts';
 
-/**
- * Botão de idioma: mostra a sigla do idioma para o qual muda e se descreve nele.
- * @returns {{button: HTMLButtonElement, relabel: () => void}}
- * @param {string} className
- * @param {() => void} [onClick]
- */
-export function createLangButton(className, onClick) {
+/** Botão de idioma: mostra a sigla do idioma para o qual muda e se descreve nele. */
+export function createLangButton(
+  className: string,
+  onClick?: () => void,
+): { button: HTMLButtonElement; relabel: () => void } {
   const button = buttonEl(className);
   button.addEventListener('click', () => onClick?.());
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { COLLAPSED_PROJECTS, listSections } from '../../../../src/ui/list/listSections.js';
-import { NO_LANGUAGE } from '../../../../src/ui/list/repoFilter.js';
+import { COLLAPSED_PROJECTS, listSections } from '../../../../src/ui/list/listSections.ts';
+import { NO_LANGUAGE } from '../../../../src/ui/list/repoFilter.ts';
 
 const make = (n, extra = {}, prefix = 'p') =>
   Array.from({ length: n }, (_, i) => ({ name: `${prefix}${i}`, language: 'Java', ...extra }));

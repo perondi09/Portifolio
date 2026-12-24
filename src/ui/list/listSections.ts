@@ -1,6 +1,5 @@
-import { ALL_LANGUAGES, filterByLanguage, splitFeatured } from './repoFilter.js';
-
-/** @import { Repo } from '../../types.ts' */
+import { ALL_LANGUAGES, filterByLanguage, splitFeatured } from './repoFilter.ts';
+import type { Repo } from '../../types.ts';
 
 /** Projetos próprios visíveis antes de "Ver mais". */
 export const COLLAPSED_PROJECTS = 6;
@@ -9,11 +8,12 @@ export const COLLAPSED_PROJECTS = 6;
  * Divide os repositórios nas partes do modo lista. Função pura.
  * Sem filtro: destaques, projetos próprios (cortados até "Ver mais") e forks à parte.
  * Com filtro de linguagem: todos os resultados, sem corte nem grupo de forks.
- * @param {Repo[]} repos já ordenados
- * @param {{language?:string, expanded?:boolean}} [state]
- * @returns {{ featured: Repo[], projects: Repo[], hidden: number, forks: Repo[], total: number }}
+ * @param repos já ordenados
  */
-export function listSections(repos, { language = ALL_LANGUAGES, expanded = false } = {}) {
+export function listSections(
+  repos: Repo[],
+  { language = ALL_LANGUAGES, expanded = false }: { language?: string; expanded?: boolean } = {},
+): { featured: Repo[]; projects: Repo[]; hidden: number; forks: Repo[]; total: number } {
   const shown = filterByLanguage(repos, language);
   const { featured, others } = splitFeatured(shown);
   const all = { featured, projects: others, hidden: 0, forks: [], total: shown.length };

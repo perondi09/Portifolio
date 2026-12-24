@@ -14,7 +14,7 @@ let dom;
 let createPanels;
 beforeAll(async () => {
   dom = installDialogDom();
-  ({ createPanels } = await import('../../../../src/ui/panel/panels.js'));
+  ({ createPanels } = await import('../../../../src/ui/panel/panels.ts'));
 });
 
 describe('toques nos botões da caixa', () => {

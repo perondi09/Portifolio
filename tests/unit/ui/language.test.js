@@ -10,9 +10,9 @@ let contentOf;
 
 beforeAll(async () => {
   installFakeDom();
-  ({ createHud } = await import('../../../src/ui/hud/hud.js'));
-  ({ createListMode } = await import('../../../src/ui/list/listMode.js'));
-  contentOf = await import('../../../src/ui/panel/panelContent.js');
+  ({ createHud } = await import('../../../src/ui/hud/hud.ts'));
+  ({ createListMode } = await import('../../../src/ui/list/listMode.ts'));
+  contentOf = await import('../../../src/ui/panel/panelContent.ts');
 });
 afterEach(() => setLang('pt'));
 

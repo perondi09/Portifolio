@@ -1,38 +1,32 @@
 import { statusMessage } from '../../game/projects/repoStatus.ts';
 import { t } from '../../i18n/index.ts';
-import { buttonEl, el } from '../shared/dom.js';
-import { compactItem, featuredItem, linkRow, listLink } from './listItems.js';
-import { listSections } from './listSections.js';
-import { ALL_LANGUAGES, languageOptions, resultsLabel } from './repoFilter.js';
+import { buttonEl, el } from '../shared/dom.ts';
+import { compactItem, featuredItem, linkRow, listLink } from './listItems.ts';
+import { listSections } from './listSections.ts';
+import { ALL_LANGUAGES, languageOptions, resultsLabel } from './repoFilter.ts';
+import type { Repo, RepoStatus, StatusDetail } from '../../types.ts';
 
-/** @import { Repo, RepoStatus, StatusDetail } from '../../types.ts' */
-
-/**
- * @param {string} className
- * @param {HTMLElement[]} items
- */
-function repoList(className, items) {
+function repoList(className: string, items: HTMLElement[]) {
   const ul = el('ul', `list-repos ${className}`);
   ul.append(...items);
   return ul;
 }
 
-/** @typedef {{ repos: Repo[], status: RepoStatus, detail: StatusDetail | null }} RepoSectionState */
+export type RepoSectionState = { repos: Repo[]; status: RepoStatus; detail: StatusDetail | null };
 
 /**
  * Seção "Projetos" do modo lista: filtro por linguagem, destaques, cartões, "Ver mais" e forks. Guarda o
  * filtro e o que está aberto, que sobrevivem à troca de idioma.
- * @param {{onRender?: ()=>void}} [deps] `onRender` roda depois de cada redesenho
- * @returns {{section: HTMLElement, update: (changes: Partial<RepoSectionState>)=>void}} `update` troca
- *  `repos`, `status` e/ou `detail` e redesenha
+ * @param deps `onRender` roda depois de cada redesenho
+ * @returns `update` troca `repos`, `status` e/ou `detail` e redesenha
  */
-export function createRepoSection({ onRender = () => {} } = {}) {
-  /** @type {Repo[]} */
-  let repos = [];
-  /** @type {RepoStatus} */
-  let status = 'loading';
-  /** @type {StatusDetail | null} */
-  let detail = null;
+export function createRepoSection({ onRender = () => {} }: { onRender?: () => void } = {}): {
+  section: HTMLElement;
+  update: (changes: Partial<RepoSectionState>) => void;
+} {
+  let repos: Repo[] = [];
+  let status: RepoStatus = 'loading';
+  let detail: StatusDetail | null = null;
   let language = ALL_LANGUAGES;
   let expanded = false;
 
@@ -44,17 +38,15 @@ export function createRepoSection({ onRender = () => {} } = {}) {
   resultsStatus.setAttribute('role', 'status');
   resultsStatus.setAttribute('aria-live', 'polite');
   const results = el('div', 'list-results');
-  /** @type {Map<string, HTMLButtonElement>} */
-  const filterButtons = new Map();
+  const filterButtons: Map<string, HTMLButtonElement> = new Map();
 
-  /** @type {HTMLElement[]} */
-  let compactCards = [];
+  let compactCards: HTMLElement[] = [];
   const moreBtn = buttonEl('btn btn-secondary list-more');
   moreBtn.addEventListener('click', () => {
     const firstHidden = compactCards.length;
     expanded = true;
     renderResults();
-    const title = /** @type {HTMLElement} */ (compactCards[firstHidden].children[0]);
+    const title = compactCards[firstHidden].children[0] as HTMLElement;
     title.tabIndex = -1;
     title.focus();
   });
@@ -126,7 +118,7 @@ export function createRepoSection({ onRender = () => {} } = {}) {
   }
 
   function render() {
-    const focused = /** @type {HTMLElement | null} */ (document.activeElement);
+    const focused = document.activeElement as HTMLElement | null;
     const hadFocus = focused && section.contains(focused);
     const heading = el('h2', null, t('list.projects'));
     heading.id = 'list-repos-title';

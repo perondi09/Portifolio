@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { MAX_TYPE_MS, TYPE_DELAY_MS, typeDuration, typedChars } from '../../../../src/ui/panel/typewriter.js';
+import { MAX_TYPE_MS, TYPE_DELAY_MS, typeDuration, typedChars } from '../../../../src/ui/panel/typewriter.ts';
 
 describe('texto letra por letra', () => {
   it('espera a laje subir, avança e termina com o texto inteiro', () => {

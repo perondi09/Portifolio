@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { PALETTE } from '../../../../src/art/palette.ts';
-import { kebab } from '../../../../src/ui/shared/panelArt.js';
+import { kebab } from '../../../../src/ui/shared/panelArt.ts';
 import {
   BTN_H,
   BTN_SLICE_X,

@@ -7,7 +7,7 @@ import {
   moreContent,
   relicContent,
   repoContent,
-} from '../../../../src/ui/panel/panelContent.js';
+} from '../../../../src/ui/panel/panelContent.ts';
 import { profile } from '../../../../src/data/profile.ts';
 
 const repo = {

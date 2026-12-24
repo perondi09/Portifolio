@@ -20,10 +20,10 @@ import {
   setLang,
   t,
 } from '../i18n/index.ts';
-import { createPanels } from '../ui/panel/panels.js';
-import { createHud } from '../ui/hud/hud.js';
-import { createListMode } from '../ui/list/listMode.js';
-import { spriteIcon } from '../ui/shared/spriteIcon.js';
+import { createPanels } from '../ui/panel/panels.ts';
+import { createHud } from '../ui/hud/hud.ts';
+import { createListMode } from '../ui/list/listMode.ts';
+import { spriteIcon } from '../ui/shared/spriteIcon.ts';
 import { FootDust } from './knight/FootDust.ts';
 import { InteractionTimer } from './world/InteractionTimer.ts';
 import { Knight } from './knight/Knight.ts';

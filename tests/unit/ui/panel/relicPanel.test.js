@@ -11,8 +11,8 @@ let panelTag;
 let Game;
 beforeAll(async () => {
   installFakeDom();
-  ({ relicContent } = await import('../../../../src/ui/panel/panelContent.js'));
-  ({ panelTag } = await import('../../../../src/ui/panel/panelView.js'));
+  ({ relicContent } = await import('../../../../src/ui/panel/panelContent.ts'));
+  ({ panelTag } = await import('../../../../src/ui/panel/panelView.ts'));
   ({ Game } = await import('../../../../src/game/Game.ts'));
 });
 afterEach(() => setLang('pt'));

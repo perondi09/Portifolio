@@ -1,27 +1,20 @@
 import { t } from '../../i18n/index.ts';
-import { buttonEl, el } from '../shared/dom.js';
-import { createLangButton } from '../shared/langButton.js';
-
-/** @import { TextKey } from '../../types.ts' */
+import { buttonEl, el } from '../shared/dom.ts';
+import { createLangButton } from '../shared/langButton.ts';
+import type { TextKey } from '../../types.ts';
 
 const BANNER_MS = 2800; // tempo do título da zona na tela
 const HINT_FADE_DELAY_MS = 1200;
 
-/**
- * Desenhos que entram no meio da dica: classe do CSS e nome para leitor de tela.
- * @type {Record<string, [className: string, label: TextKey]>}
- */
-const HINT_ICONS = {
+/** Desenhos que entram no meio da dica: classe do CSS e nome para leitor de tela. */
+const HINT_ICONS: Record<string, [className: string, label: TextKey]> = {
   left: ['hint-arrow is-left', 'hud.arrowLeft'],
   right: ['hint-arrow', 'hud.arrowRight'],
   hand: ['hint-hand', 'hud.hand'],
 };
 
-/**
- * Texto com `{left}`, `{right}` e `{hand}` trocados por ícones: a fonte pixel não tem setas.
- * @param {string} text
- */
-function withIcons(text) {
+/** Texto com `{left}`, `{right}` e `{hand}` trocados por ícones: a fonte pixel não tem setas. */
+function withIcons(text: string) {
   return text.split(/\{(\w+)\}/).map((part, i) => {
     if (i % 2 === 0) return part;
     const [className, label] = HINT_ICONS[part];
@@ -32,14 +25,9 @@ function withIcons(text) {
   });
 }
 
-/**
- * Segura enquanto o ponteiro estiver pressionado (teclas virtuais).
- * @param {HTMLElement} btn
- * @param {(down: boolean) => void} onChange
- */
-function holdButton(btn, onChange) {
-  /** @type {(e: PointerEvent) => void} */
-  const release = (e) => {
+/** Segura enquanto o ponteiro estiver pressionado (teclas virtuais). */
+function holdButton(btn: HTMLElement, onChange: (down: boolean) => void) {
+  const release = (e: PointerEvent): void => {
     if (btn.hasPointerCapture?.(e.pointerId)) btn.releasePointerCapture(e.pointerId);
     btn.classList.remove('is-down');
     onChange(false);
@@ -59,23 +47,15 @@ function holdButton(btn, onChange) {
   btn.addEventListener('contextmenu', (e) => e.preventDefault());
 }
 
-/**
- * Botão quadrado só com ícone (a imagem vem do CSS); `aria-pressed` diz se está ligado.
- * @param {string} className
- * @param {(() => void) | null} onClick
- */
-function iconButton(className, onClick) {
+/** Botão quadrado só com ícone (a imagem vem do CSS); `aria-pressed` diz se está ligado. */
+function iconButton(className: string, onClick: (() => void) | null) {
   const btn = buttonEl(`btn-icon ${className}`);
   btn.setAttribute('aria-pressed', 'false');
-  btn.addEventListener('click', /** @type {() => void} */ (onClick));
+  btn.addEventListener('click', onClick as () => void);
   return btn;
 }
 
-/**
- * @param {HTMLElement} btn
- * @param {string} label
- */
-function nameButton(btn, label) {
+function nameButton(btn: HTMLElement, label: string) {
   btn.title = label;
   btn.setAttribute('aria-label', label);
 }
@@ -83,13 +63,23 @@ function nameButton(btn, label) {
 /**
  * HUD em HTML sobre o canvas: título da zona, dica inicial, botões (som, parar animações, idioma
  * e "Modo lista") e controles de toque. Guarda o estado de cada parte para reescrever tudo em `relabel()`.
- * @param {HTMLElement} root
- * @param {{input: import('../../engine/input.ts').InputManager, onToggleList: ()=>void,
- *  onToggleMotion: ()=>void, onToggleLang: ()=>void, onToggleSound: (()=>void)|null}} deps `null` = navegador sem áudio
+ * @param deps `null` = navegador sem áudio
  */
 export function createHud(
-  root,
-  { input, onToggleList, onToggleMotion, onToggleLang, onToggleSound },
+  root: HTMLElement,
+  {
+    input,
+    onToggleList,
+    onToggleMotion,
+    onToggleLang,
+    onToggleSound,
+  }: {
+    input: import('../../engine/input.ts').InputManager;
+    onToggleList: () => void;
+    onToggleMotion: () => void;
+    onToggleLang: () => void;
+    onToggleSound: (() => void) | null;
+  },
 ) {
   const banner = el('div', 'zone-banner');
   banner.setAttribute('role', 'status');
@@ -162,19 +152,13 @@ export function createHud(
 
   return {
     relabel,
-    /**
-     * O nome da zona atual em outro idioma, sem mostrar o banner de novo.
-     * @param {string} name
-     */
-    renameZone(name) {
+    /** O nome da zona atual em outro idioma, sem mostrar o banner de novo. */
+    renameZone(name: string) {
       lastZone = name;
       banner.textContent = name;
     },
-    /**
-     * Mostra o título da zona (fade in/out). Ignora repetições.
-     * @param {string} name
-     */
-    showZone(name) {
+    /** Mostra o título da zona (fade in/out). Ignora repetições. */
+    showZone(name: string) {
       if (name === lastZone) return;
       lastZone = name;
       banner.textContent = name;
@@ -184,11 +168,8 @@ export function createHud(
       clearTimeout(bannerTimer);
       bannerTimer = setTimeout(() => banner.classList.remove('is-visible'), BANNER_MS);
     },
-    /**
-     * Aviso pequeno e não bloqueante (ex.: dados em cache). `null` limpa.
-     * @param {string | null} text
-     */
-    setNotice(text) {
+    /** Aviso pequeno e não bloqueante (ex.: dados em cache). `null` limpa. */
+    setNotice(text: string | null) {
       notice.textContent = text ?? '';
       notice.hidden = !text;
     },
@@ -197,25 +178,19 @@ export function createHud(
       if (hintTimer || hint.classList.contains('is-gone')) return;
       hintTimer = setTimeout(() => hint.classList.add('is-gone'), HINT_FADE_DELAY_MS);
     },
-    /** @param {boolean} open */
-    setListOpen(open) {
+    setListOpen(open: boolean) {
       listOpen = open;
       listBtn.setAttribute('aria-pressed', String(open));
       showListLabel();
     },
-    /**
-     * O mundo está parado pelo botão de movimento.
-     * @param {boolean} still
-     */
-    setStill(still) {
+    /** O mundo está parado pelo botão de movimento. */
+    setStill(still: boolean) {
       motionBtn.setAttribute('aria-pressed', String(still));
     },
-    /** @param {boolean} on */
-    setSound(on) {
+    setSound(on: boolean) {
       soundBtn.setAttribute('aria-pressed', String(on));
     },
-    /** @param {boolean} on */
-    setTouch(on) {
+    setTouch(on: boolean) {
       isTouch = on;
       root.classList.toggle('is-touch', on);
       showHint();

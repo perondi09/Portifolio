@@ -1,13 +1,18 @@
 import { t } from '../../i18n/index.ts';
-import { buttonEl, el, openInNewTab } from '../shared/dom.js';
-import { installPanelArt } from '../shared/panelArt.js';
-import { helpHints } from './panelContent.js';
-import { spriteIcon } from '../shared/spriteIcon.js';
+import { buttonEl, el, openInNewTab } from '../shared/dom.ts';
+import { installPanelArt } from '../shared/panelArt.ts';
+import { helpHints } from './panelContent.ts';
+import { spriteIcon } from '../shared/spriteIcon.ts';
+import type {
+  ButtonVariant,
+  LinkButton,
+  PanelContent,
+  PanelHeader,
+  PanelTag,
+  Sprite,
+} from '../../types.ts';
 
-/** @import { ButtonVariant, LinkButton, PanelContent, PanelHeader, PanelTag, Sprite } from '../../types.ts' */
-
-/** @param {LinkButton} button */
-function actionLink({ label, url, variant, external }) {
+function actionLink({ label, url, variant, external }: LinkButton) {
   const link = el('a', `btn btn-${variant}`);
   link.append(el('span', 'btn-label', label));
   link.href = url;
@@ -15,24 +20,16 @@ function actionLink({ label, url, variant, external }) {
   return link;
 }
 
-/**
- * Botão sem link: `data-close` fecha a caixa e `data-page` vira a página (ligados em `createPanels`).
- * @param {string} label
- * @param {ButtonVariant} variant
- * @param {'close' | 'page'} role
- */
-function actionButton(label, variant, role) {
+/** Botão sem link: `data-close` fecha a caixa e `data-page` vira a página (ligados em `createPanels`). */
+function actionButton(label: string, variant: ButtonVariant, role: 'close' | 'page') {
   const button = buttonEl(`btn btn-${variant}`);
   button.dataset[role] = '';
   button.append(el('span', 'btn-label', label));
   return button;
 }
 
-/**
- * Captura do projeto, com texto alternativo.
- * @param {{ sprite: Sprite, alt: string }} image
- */
-function capture({ sprite, alt }) {
+/** Captura do projeto, com texto alternativo. */
+function capture({ sprite, alt }: { sprite: Sprite; alt: string }) {
   const canvas = spriteIcon(sprite, 'panel-capture');
   canvas.removeAttribute('aria-hidden');
   canvas.setAttribute('role', 'img');
@@ -40,11 +37,8 @@ function capture({ sprite, alt }) {
   return canvas;
 }
 
-/**
- * Etiqueta da caixa: tópico em texto ou, com `{label, url}`, link que abre em nova aba.
- * @param {PanelTag} tag
- */
-export function panelTag(tag) {
+/** Etiqueta da caixa: tópico em texto ou, com `{label, url}`, link que abre em nova aba. */
+export function panelTag(tag: PanelTag) {
   if (typeof tag === 'string') return el('li', 'panel-tag', tag);
   const li = el('li', 'panel-tag');
   const link = el('a', 'panel-tag-link', tag.label);
@@ -62,11 +56,8 @@ function rule() {
   return r;
 }
 
-/**
- * Altar sobre a laje: o objeto que foi aberto, entre duas velas. Decorativo.
- * @param {Sprite} sprite
- */
-function altar(sprite) {
+/** Altar sobre a laje: o objeto que foi aberto, entre duas velas. Decorativo. */
+function altar(sprite: Sprite) {
   const node = el('div', 'panel-altar');
   node.setAttribute('aria-hidden', 'true');
   const emblem = spriteIcon(sprite, 'panel-emblem');
@@ -75,8 +66,7 @@ function altar(sprite) {
   return node;
 }
 
-/** @param {PanelHeader} header */
-function headerPair({ label, value, aria }) {
+function headerPair({ label, value, aria }: PanelHeader) {
   const pair = el('p', 'panel-pair');
   if (aria) pair.setAttribute('aria-label', aria);
   pair.append(el('span', 'panel-pair-label', label));
@@ -84,11 +74,8 @@ function headerPair({ label, value, aria }) {
   return pair;
 }
 
-/**
- * Faixa superior: texto pequeno, par rótulo/valor (se houver) e o botão de fechar.
- * @param {Pick<PanelContent, 'kicker' | 'header'>} content
- */
-function renderHead({ kicker = '', header }) {
+/** Faixa superior: texto pequeno, par rótulo/valor (se houver) e o botão de fechar. */
+function renderHead({ kicker = '', header }: Pick<PanelContent, 'kicker' | 'header'>) {
   const closeBtn = buttonEl('panel-close');
   closeBtn.setAttribute('aria-label', t('panel.close'));
   const head = el('header', 'panel-head');
@@ -98,20 +85,18 @@ function renderHead({ kicker = '', header }) {
   return { head, closeBtn };
 }
 
-/** @param {PanelTag[]} tags */
-function tagList(tags) {
+function tagList(tags: PanelTag[]) {
   const list = el('ul', 'panel-tags');
   if (tags.some((tag) => typeof tag !== 'string' && tag.url)) list.classList.add('has-links');
   list.append(...tags.map(panelTag));
   return list;
 }
 
-/**
- * Faixa da mensagem: título, captura, parágrafos, linha discreta e etiquetas, com o que houver.
- * @param {PanelContent} content
- * @param {string} titleId
- */
-function renderBody({ title, image, description = [], meta, tags = [] }, titleId) {
+/** Faixa da mensagem: título, captura, parágrafos, linha discreta e etiquetas, com o que houver. */
+function renderBody(
+  { title, image, description = [], meta, tags = [] }: PanelContent,
+  titleId: string,
+) {
   const body = el('div', 'panel-body');
   const heading = el('h2', 'panel-title', title);
   heading.id = titleId;
@@ -123,11 +108,8 @@ function renderBody({ title, image, description = [], meta, tags = [] }, titleId
   return body;
 }
 
-/**
- * Faixa inferior: pergunta, dica de teclado ou toque e os botões; sem nenhum, o de fechar.
- * @param {PanelContent} content
- */
-function renderFoot(content) {
+/** Faixa inferior: pergunta, dica de teclado ou toque e os botões; sem nenhum, o de fechar. */
+function renderFoot(content: PanelContent) {
   const { prompt: question, buttons = [] } = content;
   const hints = helpHints(content);
   const prompt = el('p', 'panel-prompt');
@@ -149,12 +131,12 @@ function renderFoot(content) {
 /**
  * Monta o DOM da janela: laje de pedra em pixel art (a moldura e as texturas vêm de src/art/ui/panel.ts)
  * com o objeto aberto em pé sobre ela e três faixas (cabeçalho, mensagem, confirmação). É o mesmo código
- * usado pelo jogo e pela página de preview da arte. `content` vem de `panelContent.js`.
- * @returns {{dialog: HTMLElement, closeBtn: HTMLButtonElement}}
- * @param {PanelContent} content
- * @param {string} [id]
+ * usado pelo jogo e pela página de preview da arte. `content` vem de `panelContent.ts`.
  */
-export function renderPanel(content, id = 'panel') {
+export function renderPanel(
+  content: PanelContent,
+  id = 'panel',
+): { dialog: HTMLElement; closeBtn: HTMLButtonElement } {
   installPanelArt();
   const titleId = `${id}-title`;
   const dialog = el('div', `panel panel-${content.kind}`);

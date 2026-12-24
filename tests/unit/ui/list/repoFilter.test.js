@@ -7,7 +7,7 @@ import {
   languageOptions,
   resultsLabel,
   splitFeatured,
-} from '../../../../src/ui/list/repoFilter.js';
+} from '../../../../src/ui/list/repoFilter.ts';
 
 const r = (name, language, featured = false) => ({ name, language, featured });
 const repos = [

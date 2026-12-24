@@ -5,7 +5,7 @@ let createListMode;
 
 beforeAll(async () => {
   installFakeDom();
-  ({ createListMode } = await import('../../../../src/ui/list/listMode.js'));
+  ({ createListMode } = await import('../../../../src/ui/list/listMode.ts'));
 });
 
 const profile = { name: 'N', title: 'T', summary: 'S', stacks: [], contacts: [] };

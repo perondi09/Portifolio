@@ -14,9 +14,9 @@ let Tomb;
 let renderPanel;
 beforeAll(async () => {
   dom = installDialogDom();
-  ({ createPanels } = await import('../../../../src/ui/panel/panels.js'));
-  ({ helpHints, repoContent } = await import('../../../../src/ui/panel/panelContent.js'));
-  ({ renderPanel } = await import('../../../../src/ui/panel/panelView.js'));
+  ({ createPanels } = await import('../../../../src/ui/panel/panels.ts'));
+  ({ helpHints, repoContent } = await import('../../../../src/ui/panel/panelContent.ts'));
+  ({ renderPanel } = await import('../../../../src/ui/panel/panelView.ts'));
   ({ Tomb } = await import('../../../../src/game/entities/index.ts'));
 });
 afterEach(() => setLang('pt'));

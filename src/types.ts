@@ -336,7 +336,7 @@ interface TagLink {
 }
 export type PanelTag = string | TagLink;
 
-/** Conteúdo de uma caixa: dados puros, montados em `panelContent.js` e desenhados em `panelView.js`. */
+/** Conteúdo de uma caixa: dados puros, montados em `panelContent.ts` e desenhados em `panelView.ts`. */
 export interface PanelContent {
   kind: PanelKind;
   /** Texto pequeno à esquerda da faixa superior (ex.: linguagem), ou ''. */

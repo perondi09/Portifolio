@@ -6,11 +6,12 @@ const ACTIONS = '.btn, .panel-tag-link';
  * Um toque só aciona botões e links de `container` se começou nele, com o texto já completo e a caixa
  * assentada; senão, apenas completa o texto. Fora da caixa (no próprio `container`), o toque só conta depois
  * de ela assentar. Teclado e leitor de tela (`detail` 0) passam direto.
- * @param {HTMLElement} container
- * @param {{finishText: () => boolean, onOutside: () => void}} actions `finishText` completa o texto e diz se
- *  ainda faltava escrever; `onOutside` recebe o toque fora da caixa
+ * @param actions `finishText` completa o texto e diz se ainda faltava escrever; `onOutside` recebe o toque fora da caixa
  */
-export function guardPresses(container, { finishText, onOutside }) {
+export function guardPresses(
+  container: HTMLElement,
+  { finishText, onOutside }: { finishText: () => boolean; onOutside: () => void },
+) {
   const openedAt = performance.now();
   let accepted = false;
 
@@ -32,7 +33,7 @@ export function guardPresses(container, { finishText, onOutside }) {
     (e) => {
       const allowed = accepted || e.detail === 0;
       accepted = false;
-      if (allowed || !(/** @type {Element} */ (e.target).closest(ACTIONS))) return;
+      if (allowed || !(e.target as Element).closest(ACTIONS)) return;
       e.preventDefault();
       e.stopPropagation();
     },

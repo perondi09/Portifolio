@@ -9,7 +9,7 @@ const CORS = {
   'access-control-expose-headers': 'x-ratelimit-remaining, x-ratelimit-reset, link',
 };
 const FRAME_STEP_MS = 250;
-const SETTLE_MS = 400; // a caixa ignora cliques nos primeiros instantes (src/ui/panel/pressGuard.js)
+const SETTLE_MS = 400; // a caixa ignora cliques nos primeiros instantes (src/ui/panel/pressGuard.ts)
 const LONGEST_REACH_MS = 10_000; // a fogueira é a mais demorada: ele anda até ela e senta
 
 /** O site visto por um visitante: teclas, cliques, toques e links; nada do código do jogo. */

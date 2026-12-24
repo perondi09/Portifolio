@@ -1,6 +1,6 @@
 import { animFrame } from '../../art/render.ts';
 import { bannerSprite, crow, runeGate, scrollSprite } from '../../art/sprites/index.ts';
-import { contactContent } from '../../ui/panel/panelContent.js';
+import { contactContent } from '../../ui/panel/panelContent.ts';
 import { blit } from '../rendering/drawing.ts';
 import { Interactable } from './Interactable.ts';
 import { PedestalObject } from './PedestalObject.ts';

@@ -1,7 +1,7 @@
 import { PALETTE } from '../../art/palette.ts';
 import { glowLayer } from '../../art/scenes/common.ts';
 import { relics } from '../../art/sprites/index.ts';
-import { relicContent } from '../../ui/panel/panelContent.js';
+import { relicContent } from '../../ui/panel/panelContent.ts';
 import { blit } from '../rendering/drawing.ts';
 import { PEDESTAL_TOP, PedestalObject } from './PedestalObject.ts';
 import type { Color, Ctx2D, LayerCache, PanelBuilder, RelicId, Stack } from '../../types.ts';

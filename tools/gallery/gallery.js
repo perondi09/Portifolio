@@ -26,8 +26,8 @@ import {
 } from '../../src/art/sprites/index.ts';
 import { captures } from '../../src/art/captures.ts';
 import { portrait, portraitSmall } from '../../src/art/sprites/portrait.ts';
-import { relicContent, repoContent, moreContent, contactContent } from '../../src/ui/panel/panelContent.js';
-import { renderPanel } from '../../src/ui/panel/panelView.js';
+import { relicContent, repoContent, moreContent, contactContent } from '../../src/ui/panel/panelContent.ts';
+import { renderPanel } from '../../src/ui/panel/panelView.ts';
 import { profile } from '../../src/data/profile.ts';
 import { PALETTE, PALETTE_NAMES } from '../../src/art/palette.ts';
 import { panelSprites } from '../../src/art/ui/panel.ts';

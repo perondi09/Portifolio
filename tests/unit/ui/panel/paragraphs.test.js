@@ -9,9 +9,9 @@ let aboutContent;
 let restContent;
 beforeAll(async () => {
   dom = installDialogDom();
-  ({ createPanels } = await import('../../../../src/ui/panel/panels.js'));
-  ({ renderPanel } = await import('../../../../src/ui/panel/panelView.js'));
-  ({ aboutContent, restContent } = await import('../../../../src/ui/panel/panelContent.js'));
+  ({ createPanels } = await import('../../../../src/ui/panel/panels.ts'));
+  ({ renderPanel } = await import('../../../../src/ui/panel/panelView.ts'));
+  ({ aboutContent, restContent } = await import('../../../../src/ui/panel/panelContent.ts'));
 });
 
 const paragraphs = (dialog) => dialog.querySelectorAll('.panel-desc');

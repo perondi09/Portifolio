@@ -1,34 +1,36 @@
-import { el } from '../shared/dom.js';
-import { trapTab } from './focusTrap.js';
-import { installPanelArt } from '../shared/panelArt.js';
-import { typeDescription } from './panelTyping.js';
-import { renderPanel } from './panelView.js';
-import { guardPresses } from './pressGuard.js';
-
-/** @import { PageButton, PanelContent, Sprite } from '../../types.ts' */
+import { el } from '../shared/dom.ts';
+import { trapTab } from './focusTrap.ts';
+import { installPanelArt } from '../shared/panelArt.ts';
+import { typeDescription } from './panelTyping.ts';
+import { renderPanel } from './panelView.ts';
+import { guardPresses } from './pressGuard.ts';
+import type { PageButton, PanelContent, Sprite } from '../../types.ts';
 
 /**
  * Diálogo modal acessível: role=dialog, aria-modal, foco preso, Esc/botão fechar/clique fora,
  * devolve o foco a quem o abriu e torna o fundo `inert`.
- * @param {HTMLElement} root onde o diálogo é montado
- * @param {{background?: HTMLElement[], restoreFocus?: HTMLElement, onOpen?:()=>void, onClose?:()=>void,
- *  animate?:()=>boolean}} [opts] `animate` diz se a caixa abre com animação (senão, abre pronta)
+ * @param root onde o diálogo é montado
+ * @param opts `animate` diz se a caixa abre com animação (senão, abre pronta)
  */
-export function createPanels(root, opts = {}) {
+export function createPanels(
+  root: HTMLElement,
+  opts: {
+    background?: HTMLElement[];
+    restoreFocus?: HTMLElement;
+    onOpen?: () => void;
+    onClose?: () => void;
+    animate?: () => boolean;
+  } = {},
+) {
   installPanelArt();
-  /** @type {HTMLElement | null} */
-  let backdrop = null;
-  /** @type {Sprite | null | undefined} */
-  let emblem = null;
-  /** @type {HTMLElement | null} */
-  let lastFocus = null;
+  let backdrop: HTMLElement | null = null;
+  let emblem: Sprite | null | undefined = null;
+  let lastFocus: HTMLElement | null = null;
   let uid = 0;
-  /** @type {(() => boolean) | null} */
-  let finishTyping = null;
+  let finishTyping: (() => boolean) | null = null;
   let swallowSpace = false;
 
-  /** @param {boolean} value */
-  function setBackgroundInert(value) {
+  function setBackgroundInert(value: boolean) {
     for (const node of opts.background ?? []) node.inert = value;
   }
 
@@ -40,27 +42,22 @@ export function createPanels(root, opts = {}) {
   /**
    * Espaço completa o texto; sem isto ele acionaria o botão em foco (fechar, nas caixas sem link). A tecla
    * ainda segurada desde a interação que abriu a caixa também não conta.
-   * @param {KeyboardEvent} e
    */
-  function swallowsKey(e) {
+  function swallowsKey(e: KeyboardEvent) {
     const held = e.repeat && (e.key === ' ' || e.key === 'Enter');
     return held || (e.key === ' ' && Boolean(finishTyping?.()));
   }
 
-  /**
-   * Enter com o foco na própria caixa aciona o botão principal.
-   * @param {KeyboardEvent} e
-   */
-  function confirm(e) {
+  /** Enter com o foco na própria caixa aciona o botão principal. */
+  function confirm(e: KeyboardEvent) {
     if (document.activeElement !== backdrop?.firstElementChild) return;
-    const primary = /** @type {HTMLElement | null} */ (backdrop?.querySelector('.btn-primary'));
+    const primary = backdrop?.querySelector('.btn-primary') as HTMLElement | null;
     if (!primary) return;
     e.preventDefault();
     primary.click();
   }
 
-  /** @param {KeyboardEvent} e */
-  function onKeyDown(e) {
+  function onKeyDown(e: KeyboardEvent) {
     if (!backdrop) return;
     if (e.key === 'Escape') {
       e.preventDefault();
@@ -76,50 +73,40 @@ export function createPanels(root, opts = {}) {
     }
   }
 
-  /**
-   * Alguns navegadores acionam o botão ao soltar o Espaço: o que pulou o texto não conta.
-   * @param {KeyboardEvent} e
-   */
-  function onKeyUp(e) {
+  /** Alguns navegadores acionam o botão ao soltar o Espaço: o que pulou o texto não conta. */
+  function onKeyUp(e: KeyboardEvent) {
     if (e.key !== ' ' || !swallowSpace) return;
     swallowSpace = false;
     e.preventDefault();
   }
 
-  /**
-   * Monta a janela de `content` dentro do fundo, no lugar da que estiver lá.
-   * @param {PanelContent} content
-   */
-  function mount(content) {
+  /** Monta a janela de `content` dentro do fundo, no lugar da que estiver lá. */
+  function mount(content: PanelContent) {
     const { dialog, closeBtn } = renderPanel(content, `panel-${++uid}`);
     closeBtn.addEventListener('click', () => close());
     dialog
       .querySelectorAll('[data-close]')
       .forEach((b) => b.addEventListener('click', () => close()));
-    const pages = /** @type {PageButton[]} */ ((content.buttons ?? []).filter((b) => b.page));
+    const pages = (content.buttons ?? []).filter((b) => b.page) as PageButton[];
     dialog
       .querySelectorAll('[data-page]')
       .forEach((b, i) => b.addEventListener('click', () => turnPage(pages[i].page())));
-    const back = /** @type {HTMLElement} */ (backdrop);
+    const back = backdrop as HTMLElement;
     back.style.setProperty('--altar', String(content.emblem?.height ?? 0)); // contrapeso que centra a laje
     back.replaceChildren(dialog);
     return { dialog, closeBtn };
   }
 
-  /**
-   * Vira a página na mesma caixa: não reescreve o texto e não conta como abrir de novo.
-   * @param {PanelContent} content
-   */
-  function turnPage(content) {
+  /** Vira a página na mesma caixa: não reescreve o texto e não conta como abrir de novo. */
+  function turnPage(content: PanelContent) {
     completeText();
     const { dialog, closeBtn } = mount({ ...content, emblem });
-    /** @type {HTMLElement} */ (dialog.querySelector('[data-page]') ?? closeBtn).focus({
+    ((dialog.querySelector('[data-page]') ?? closeBtn) as HTMLElement).focus({
       preventScroll: true,
     });
   }
 
-  /** @param {PanelContent} content */
-  function open(content) {
+  function open(content: PanelContent) {
     close(false);
     lastFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
 
@@ -136,13 +123,12 @@ export function createPanels(root, opts = {}) {
     document.addEventListener('keyup', onKeyUp, true);
     if (opts.animate?.()) finishTyping = typeDescription(dialog);
     requestAnimationFrame(() => backdrop?.classList.add('is-open'));
-    /** @type {HTMLElement} */ (dialog.querySelector('.btn-primary') ?? closeBtn).focus({
+    ((dialog.querySelector('.btn-primary') ?? closeBtn) as HTMLElement).focus({
       preventScroll: true,
     });
     opts.onOpen?.();
   }
 
-  /** @param {boolean} [notify] */
   function close(notify = true) {
     if (!backdrop) return;
     completeText();

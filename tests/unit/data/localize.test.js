@@ -3,7 +3,7 @@ import { localizeRepo, profileFor, projectDetails } from '../../../src/data/loca
 import { profile } from '../../../src/data/profile.ts';
 import { profileEn } from '../../../src/data/profile.en.ts';
 import { safeUrl } from '../../../src/engine/interactions.ts';
-import { contactContent, restContent } from '../../../src/ui/panel/panelContent.js';
+import { contactContent, restContent } from '../../../src/ui/panel/panelContent.ts';
 
 describe('profileFor', () => {
   it('português é o próprio perfil', () => {

@@ -8,11 +8,11 @@ import { loadRepos } from './data/github.ts';
 import { loadIntoGame } from './game/projects/repoStatus.ts';
 import { registerOffline } from './offline/register.js';
 
-/** @param {string} id elemento que está sempre no index.html */
-const byId = (id) => /** @type {HTMLElement} */ (document.getElementById(id));
+/** @param id elemento que está sempre no index.html */
+const byId = (id: string) => document.getElementById(id) as HTMLElement;
 
 const game = new Game({
-  canvas: /** @type {HTMLCanvasElement} */ (byId('stage')),
+  canvas: byId('stage') as HTMLCanvasElement,
   gameRoot: byId('game'),
   hudRoot: byId('hud'),
   listRoot: byId('list-mode'),

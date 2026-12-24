@@ -12,7 +12,7 @@ import {
   moreContent,
   repoContent,
   restContent,
-} from '../../ui/panel/panelContent.js';
+} from '../../ui/panel/panelContent.ts';
 import { blit, forkRune, sparkles } from '../rendering/drawing.ts';
 import { Interactable } from './Interactable.ts';
 import type { Ctx2D, PanelBuilder, Repo } from '../../types.ts';
