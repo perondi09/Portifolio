@@ -1,7 +1,17 @@
 import { PALETTE } from '../art/palette.js';
 import { getSpriteCanvas } from '../art/render.js';
 
-/** Desenha um frame de sprite (em px nativos, arredondados) no contexto. */
+/** @import { Ctx2D, PixelCtx, Sprite } from '../types.js' */
+
+/**
+ * Desenha um frame de sprite (em px nativos, arredondados) no contexto.
+ * @param {Ctx2D} ctx
+ * @param {Sprite} sprite
+ * @param {number} frame
+ * @param {number} x
+ * @param {number} y
+ * @param {boolean} [flip]
+ */
 export function blit(ctx, sprite, frame, x, y, flip = false) {
   ctx.drawImage(getSpriteCanvas(sprite, frame, 1, flip), Math.round(x), Math.round(y));
 }
@@ -9,6 +19,10 @@ export function blit(ctx, sprite, frame, x, y, flip = false) {
 /**
  * Sombra de contato: elipse achatada de borda pontilhada sob os pés/base, centrada em `cx`.
  * `floor` = linha logo abaixo dos pés.
+ * @param {PixelCtx} ctx
+ * @param {number} cx
+ * @param {number} floor
+ * @param {number} width
  */
 export function groundShadow(ctx, cx, floor, width) {
   ctx.fillStyle = PALETTE.k;
@@ -33,7 +47,13 @@ const SPARKLES = [
   [8, 0, 4.4],
 ];
 
-/** Pontinhos de brilho para objetos sem frame de destaque. */
+/**
+ * Pontinhos de brilho para objetos sem frame de destaque.
+ * @param {PixelCtx} ctx
+ * @param {number} cx
+ * @param {number} top
+ * @param {number} t
+ */
 export function sparkles(ctx, cx, top, t) {
   ctx.fillStyle = PALETTE.f;
   for (const [dx, dy, ph] of SPARKLES) {
@@ -48,9 +68,15 @@ export function sparkles(ctx, cx, top, t) {
 /** Runa de bifurcação (fork): pequeno "Y" ciano com contorno, sobre o portal, na paleta da arte. */
 const FORK_RUNE = ['x.x', 'x.x', 'xxx', '.x.', '.x.'];
 
+/**
+ * @param {PixelCtx} ctx
+ * @param {number} cx
+ * @param {number} top
+ */
 export function forkRune(ctx, cx, top) {
   const x0 = Math.round(cx) - 1;
   const y0 = Math.round(top) - FORK_RUNE.length - 2;
+  /** @type {(fn: (x: number, y: number) => void) => void} */
   const eachPixel = (fn) => {
     for (let j = 0; j < FORK_RUNE.length; j++)
       for (let i = 0; i < 3; i++) if (FORK_RUNE[j][i] !== '.') fn(x0 + i, y0 + j);

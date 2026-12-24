@@ -2,7 +2,7 @@
  * Paleta única da arte 8-bit (fonte única de verdade).
  * Cada sprite/cena usa APENAS estes caracteres. '.' = transparente.
  *
- * 20 cores de cenário (cinzas de cinza, azuis frios, osso, ferrugem, brasa, musgo)
+ * 19 cores de cenário (cinzas de cinza, azuis frios, osso, ferrugem, brasa, musgo)
  * + 5 cores de acento exclusivas dos relicários (Node, TS, React, C#/.NET).
  */
 export const TRANSPARENT = '.';
@@ -51,5 +51,3 @@ export const PALETTE_NAMES = Object.freeze({
   m: 'musgo escuro', e: 'musgo',
   v: 'verde node', p: 'roxo', q: 'roxo claro', c: 'ciano', i: 'azul ts',
 });
-
-export const PALETTE_CHARS = Object.freeze(Object.keys(PALETTE));

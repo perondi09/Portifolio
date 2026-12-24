@@ -1,6 +1,11 @@
 import { paintRows } from './render.js';
 
-/** Fonte 3xN mínima para letras dos relicários. Base alinhada embaixo. */
+/** @import { Animation, PixelCtx, Sprite } from '../types.js' */
+
+/**
+ * Fonte 3xN mínima para letras dos relicários. Base alinhada embaixo.
+ * @type {Record<string, string[]>}
+ */
 const FONT = {
   T: ['###', '.#.', '.#.', '.#.', '.#.'],
   S: ['.##', '#..', '.#.', '..#', '##.'],
@@ -17,16 +22,24 @@ const FONT = {
 
 /** Grade de pixels (um caractere por pixel). Ferramenta de autoria de sprites e cenas. */
 export class Grid {
+  /**
+   * @param {number} w
+   * @param {number} h
+   * @param {string} [fill]
+   */
   constructor(w, h, fill = '.') {
     this.w = w;
     this.h = h;
+    /** @type {string[][]} */
     this.cells = Array.from({ length: h }, () => new Array(w).fill(fill));
   }
 
+  /** @type {(x: number, y: number) => boolean} */
   inside(x, y) {
     return x >= 0 && y >= 0 && x < this.w && y < this.h;
   }
 
+  /** @type {(x: number, y: number, ch: string) => this} */
   set(x, y, ch) {
     x = Math.round(x);
     y = Math.round(y);
@@ -34,15 +47,18 @@ export class Grid {
     return this;
   }
 
+  /** @type {(x: number, y: number) => string} */
   get(x, y) {
     return this.inside(x, y) ? this.cells[y][x] : '.';
   }
 
+  /** @type {(x: number, y: number, w: number, h: number, ch: string) => this} */
   rect(x, y, w, h, ch) {
     for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) this.set(x + i, y + j, ch);
     return this;
   }
 
+  /** @type {(x0: number, y0: number, x1: number, y1: number, ch: string) => this} */
   line(x0, y0, x1, y1, ch) {
     x0 = Math.round(x0); y0 = Math.round(y0); x1 = Math.round(x1); y1 = Math.round(y1);
     const dx = Math.abs(x1 - x0);
@@ -60,7 +76,10 @@ export class Grid {
     return this;
   }
 
-  /** Linha grossa (quadrados de lado `wid` centrados na linha). */
+  /**
+   * Linha grossa (quadrados de lado `wid` centrados na linha).
+   * @type {(x0: number, y0: number, x1: number, y1: number, wid: number, ch: string) => this}
+   */
   thick(x0, y0, x1, y1, wid, ch) {
     x0 = Math.round(x0); y0 = Math.round(y0); x1 = Math.round(x1); y1 = Math.round(y1);
     const off = wid >> 1;
@@ -79,6 +98,7 @@ export class Grid {
     return this;
   }
 
+  /** @type {(cx: number, cy: number, rx: number, ry: number, ch: string) => this} */
   ellipse(cx, cy, rx, ry, ch) {
     for (let y = Math.floor(cy - ry); y <= Math.ceil(cy + ry); y++) {
       for (let x = Math.floor(cx - rx); x <= Math.ceil(cx + rx); x++) {
@@ -90,7 +110,10 @@ export class Grid {
     return this;
   }
 
-  /** Estampa linhas de caracteres; '.' e ' ' são transparentes. */
+  /**
+   * Estampa linhas de caracteres; '.' e ' ' são transparentes.
+   * @type {(rows: string[], x: number, y: number, flip?: boolean) => this}
+   */
   stamp(rows, x, y, flip = false) {
     rows.forEach((row, j) => {
       for (let i = 0; i < row.length; i++) {
@@ -101,7 +124,10 @@ export class Grid {
     return this;
   }
 
-  /** Texto com a mini fonte, alinhado pela base. Retorna a largura usada. */
+  /**
+   * Texto com a mini fonte, alinhado pela base. Retorna a largura usada.
+   * @type {(str: string, x: number, y: number, ch: string, scale?: number, gap?: number) => number}
+   */
   text(str, x, y, ch, scale = 1, gap = 1) {
     let cx = x;
     for (const c of str) {
@@ -119,7 +145,10 @@ export class Grid {
     return cx - x - gap * scale;
   }
 
-  /** Contorno de 1px (vizinhança 4) em volta de tudo que não é transparente. */
+  /**
+   * Contorno de 1px (vizinhança 4) em volta de tudo que não é transparente.
+   * @param {string} [ch]
+   */
   outline(ch = 'k') {
     const marks = [];
     for (let y = 0; y < this.h; y++) {
@@ -141,13 +170,19 @@ export class Grid {
     return this.cells.map((r) => r.join(''));
   }
 
+  /** @type {(ctx: PixelCtx, x?: number, y?: number, scale?: number, flip?: boolean) => void} */
   paint(ctx, x = 0, y = 0, scale = 1, flip = false) {
     paintRows(ctx, this.rows(), x, y, scale, flip);
   }
 }
 
-/** Monta um objeto de sprite (dados puros). `frames` = array de Grid ou de arrays de strings. */
-export function defineSprite({ name, width, height, frames, animations = {}, label = name }) {
+/**
+ * Monta um objeto de sprite (dados puros). `frames` = array de Grid ou de arrays de strings.
+ * @template {string} [A=never]
+ * @param {{ name: string, width: number, height: number, frames: (Grid | string[])[], animations?: Record<A, Animation>, label?: string }} drawing
+ * @returns {Sprite<A>}
+ */
+export function defineSprite({ name, width, height, frames, animations = /** @type {Record<A, Animation>} */ ({}), label = name }) {
   return {
     name,
     label,

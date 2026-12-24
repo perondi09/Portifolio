@@ -29,8 +29,8 @@ const GOLDEN = {
   'catacumbas@1.5': 3782933203,
   'catacumbas@3.3': 1282363012,
   'torre@0': 3206603298,
-  'torre@1.5': 2682193166,
-  'torre@3.3': 3872547227,
+  'torre@1.5': 2092519612,
+  'torre@3.3': 2828157174,
 };
 const makers = { ruinas: createRuinasScene, catacumbas: createCatacumbasScene, torre: createTorreScene };
 

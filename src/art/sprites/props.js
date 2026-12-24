@@ -1,6 +1,9 @@
 import { Grid, defineSprite } from '../builder.js';
 
-/** Chama procedural: base larga que afina até a ponta, com miolo mais quente. */
+/**
+ * Chama procedural: base larga que afina até a ponta, com miolo mais quente.
+ * @type {(g: Grid, cx: number, baseY: number, hgt: number, wid: number, sway: number, ph: number) => void}
+ */
 function flame(g, cx, baseY, hgt, wid, sway, ph) {
   for (let r = 0; r < hgt; r++) {
     const t = r / hgt;
@@ -20,6 +23,7 @@ function flame(g, cx, baseY, hgt, wid, sway, ph) {
 
 /* ------------------------------ fogueira ------------------------------ */
 // Ponto de descanso: anel de pedras + braseiro de ferro com toras. 24x28, 4 frames.
+/** @param {number} i */
 function campfireFrame(i) {
   const g = new Grid(24, 28);
   const stones = [];
@@ -27,6 +31,7 @@ function campfireFrame(i) {
     const a = (k / 9) * Math.PI * 2;
     stones.push({ x: 12 + Math.cos(a) * 9.5, y: 24 + Math.sin(a) * 2.6, back: Math.sin(a) < 0 });
   }
+  /** @type {(s: { x: number, y: number }) => void} */
   const drawStone = (s) => {
     const x = Math.round(s.x) - 1;
     const y = Math.round(s.y) - 1;
@@ -75,6 +80,7 @@ export const campfire = defineSprite({
 /* ------------------------------- tocha -------------------------------- */
 // Tocha de parede: placa de ferro rebitada na parede + braço com escoras + copo que segura a tocha.
 // 16x34, 3 frames. A chama nasce em (7.5, 9).
+/** @param {number} i */
 function torchFrame(i) {
   const g = new Grid(16, 34);
   // placa de ferro fixada na parede (rebitada)
@@ -125,6 +131,7 @@ const RUNES = [
   ['.#.', '#.#', '.#.'],
 ];
 
+/** @param {boolean} active */
 function gateFrame(active) {
   const g = new Grid(28, 36);
   const rowsX = [
@@ -242,16 +249,33 @@ export const pedestalSprite = defineSprite({
 
 /* -------------------------------- corvo -------------------------------- */
 // Corvo parado, olhando para a direita. 16x14, 2 frames (cabeça/rabo).
-function crowIdle(i) {
+/** Poses do corvo pousado: parado, cabeça baixa, asa aberta e grasnando. */
+const CROW_POSES = [{}, { bow: 1 }, { wing: true }, { caw: true }];
+
+/** @param {{ bow?: number, wing?: boolean, caw?: boolean }} pose */
+function crowIdle({ bow = 0, wing = false, caw = false }) {
+  const i = bow;
   const g = new Grid(16, 14);
   g.ellipse(7.5, 8, 6.5, 3.6, 'n');
   g.ellipse(7.5, 6.8, 5.5, 2.2, 's');
   g.ellipse(12, 5 + i, 2.6, 2.6, 'n'); // cabeça
   g.set(11, 4 + i, 's');
   g.thick(2, 9, 0, 11 + i, 2, 'n'); // rabo
-  g.line(2, 9, 8, 8, 'b'); // asa
-  g.rect(14, 5 + i, 3, 2, 'w'); // bico
-  g.set(14, 6 + i, 'g');
+  if (wing) {
+    // asa erguida para trás, com as pontas das penas separadas
+    g.thick(8, 7, 4, 2, 3, 'n');
+    g.line(7, 5, 2, 1, 's');
+    g.line(6, 6, 1, 4, 'n');
+    g.line(5, 5, 1, 2, 'b');
+  } else g.line(2, 9, 8, 8, 'b'); // asa
+  if (caw) {
+    g.rect(14, 3, 2, 1, 'w'); // bico aberto
+    g.rect(14, 6, 2, 1, 'g');
+    g.set(14, 5, 'r');
+  } else {
+    g.rect(14, 5 + i, 3, 2, 'w'); // bico
+    g.set(14, 6 + i, 'g');
+  }
   g.set(12, 4 + i, 'f'); // olho
   g.set(6, 12, 'a'); g.set(9, 12, 'a'); // patas
   g.set(6, 13, 'a'); g.set(9, 13, 'a');
@@ -264,15 +288,18 @@ export const crow = defineSprite({
   label: 'Corvo',
   width: 18,
   height: 15,
-  frames: [0, 1].map((i) => {
+  frames: CROW_POSES.map((pose) => {
     const out = new Grid(18, 15);
-    out.stamp(crowIdle(i).rows(), 1, 0);
+    out.stamp(crowIdle(pose).rows(), 1, 0);
     return out.outline('k');
   }),
-  animations: { idle: { frames: [0, 0, 0, 1], fps: 2 } },
+  animations: {
+    idle: { frames: [0, 0, 1, 0, 0, 0, 2, 0, 2, 0, 0, 1, 1, 0, 0, 3, 0, 3, 0, 0], fps: 4 },
+  },
 });
 
 // Corvo em voo (silhueta pequena para cenas). 14x10, 2 frames.
+/** @param {number} i */
 function crowFly(i) {
   const g = new Grid(14, 10);
   g.ellipse(7, 5, 3, 1.6, 'n');
@@ -297,8 +324,38 @@ export const crowFlying = defineSprite({
   animations: { fly: { frames: [0, 1], fps: 5 } },
 });
 
+// Corvo do primeiro plano em voo, do tamanho do pousado. 22x18, 3 quadros (asa no alto, aberta, embaixo).
+const WING_TIPS = [[[4, 1], [7, 0], [10, 2]], [[1, 6], [3, 4], [6, 4]], [[5, 16], [8, 16], [11, 14]]];
+
+/** @param {number} i */
+function crowWings(i) {
+  const g = new Grid(22, 18);
+  g.thick(5, 9, 1, 10, 2, 'n'); // rabo
+  g.ellipse(10, 9, 5, 2.4, 'n');
+  g.ellipse(10, 8.4, 3.6, 1.2, 's');
+  g.ellipse(15, 7.5, 2.6, 2.4, 'n'); // cabeça
+  g.rect(13, 6, 3, 1, 's'); g.rect(14, 5, 2, 1, 'b');
+  g.set(16, 7, 'f'); // olho
+  g.rect(18, 7, 2, 1, 'w'); g.set(18, 8, 'g'); // bico
+  for (const [x, y] of WING_TIPS[i]) g.thick(11, 9, x, y, 2, i === 2 ? 'n' : 's');
+  const [[x0, y0], , [x1, y1]] = WING_TIPS[i];
+  g.line(11, 8, x1, y1, 'b'); // fio de luz na frente da asa
+  g.set(x0, y0, 'b');
+  return g.outline('k');
+}
+
+export const crowTakeoff = defineSprite({
+  name: 'crow_takeoff',
+  label: 'Corvo levantando voo',
+  width: 22,
+  height: 18,
+  frames: [crowWings(0), crowWings(1), crowWings(2)],
+  animations: { fly: { frames: [0, 1, 2, 1], fps: 11 } },
+});
+
 /* -------------------------------- pergaminho --------------------------- */
 // Carta lacrada. 16x12, 2 frames (brilho do lacre).
+/** @param {number} i */
 function scroll(i) {
   const g = new Grid(16, 12);
   g.rect(2, 2, 12, 7, 'w');
@@ -372,6 +429,7 @@ const LINKEDIN_MARK = [
 ];
 
 // Estandarte esfarrapado em mastro, com o brasão do LinkedIn. 22x38, 2 frames.
+/** @param {number} i */
 function banner(i) {
   const g = new Grid(22, 38);
   g.rect(1, 0, 2, 37, 'a'); // mastro
@@ -447,6 +505,7 @@ function doorFrame() {
   const g = new Grid(32, 54);
   DOOR_TOP.forEach(([a, b], y) => g.rect(a, y, b - a + 1, 1, 'h'));
   g.rect(0, 6, 32, 48, 'h');
+  /** @type {(x: number, y: number) => boolean} */
   const inOpening = (x, y) => {
     if (x < 6 || x > 25 || y < 8 || y > 51) return false;
     if (y > 11) return true;
@@ -572,8 +631,8 @@ export const doorWall = defineSprite({
 });
 
 // Frente do muro, em duas metades (vigas): o mesmo muro com o vão da porta transparente, dividido ao meio.
-// `doorWallFrontLeft` = alvenaria + viga esquerda; `doorWallFrontRight` = viga direita + alvenaria. Só a metade
-// DISTANTE (na direção em que o cavaleiro anda) é desenhada depois dele; a outra fica atrás, e ele a atravessa.
+// `doorWallFrontLeft` = alvenaria + viga esquerda; `doorWallFrontRight` = viga direita + alvenaria. Só a direita
+// é desenhada depois do cavaleiro, nos dois sentidos; a esquerda fica atrás dele.
 // As duas metades têm o tamanho do muro (a outra metade é transparente), então o blit usa a mesma posição.
 const wallRows = doorWallFrame().rows();
 const { x: OX, y: OY, w: OW, h: OH } = DOOR_OPENING;
@@ -581,6 +640,7 @@ const HALF_X = WALL_W / 2;
 const withOpening = wallRows.map((row, y) =>
   y >= OY && y < OY + OH ? row.slice(0, OX) + '.'.repeat(OW) + row.slice(OX + OW) : row,
 );
+/** @type {(left: boolean) => string[]} */
 const halfFrame = (left) =>
   withOpening.map((row) =>
     left ? row.slice(0, HALF_X) + '.'.repeat(WALL_W - HALF_X) : '.'.repeat(HALF_X) + row.slice(HALF_X),
@@ -605,6 +665,7 @@ export const doorWallFrontRight = defineSprite({
 /* ----------------------------- túmulo de herói ---------------------------- */
 // Cada projeto em destaque: sarcófago de pedra sobre um plinto num nicho em arco da parede (arcosolium), com
 // epitáfio gravado e um grupo de velas. 44x52, 3 quadros: 0 velas apagadas, 1 e 2 acesas (chama tremulando).
+/** @param {number} step */
 function tombFrame(step) {
   const g = new Grid(42, 50);
   [[12, 29], [8, 33], [5, 36], [3, 38], [2, 39], [1, 40]].forEach(([a, b], y) => g.rect(a, y, b - a + 1, 1, 'h'));
@@ -681,6 +742,7 @@ export const heroTomb = defineSprite({
 });
 
 // Fogo-fátuo que paira sobre túmulos com projeto no ar. 7x12, 2 quadros.
+/** @param {number} i */
 function wispFrame(i) {
   const g = new Grid(7, 12);
   g.ellipse(3.5, 4.5, 2.4, 3.2, 'l');
@@ -702,6 +764,7 @@ export const soulWisp = defineSprite({
 
 /* --------------------------------- grimório ------------------------------- */
 // "Mais projetos": livro aberto com runas que pulsam, num atril de pedra. 34x44, 2 quadros (brilho das páginas).
+/** @param {boolean} glow */
 function grimoireFrame(glow) {
   const g = new Grid(34, 44);
   // atril
@@ -729,6 +792,7 @@ function grimoireFrame(glow) {
   // runas
   const rc = glow ? 'o' : 'h';
   const RS = [['.#.', '###', '#.#'], ['#.#', '.#.', '###'], ['##.', '.##', '#..'], ['###', '#.#', '.#.']];
+  /** @type {(rows: string[], x: number, y: number, ch: string) => void} */
   const put = (rows, x, y, ch) => rows.forEach((r, j) => { for (let i = 0; i < 3; i++) if (r[i] === '#') g.set(x + i, y + j, ch); });
   put(RS[0], 6, 17, rc);
   put(RS[1], 11, 20, rc);

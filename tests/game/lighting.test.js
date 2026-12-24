@@ -56,12 +56,12 @@ describe('fonte de luz do cavaleiro', () => {
 describe('poeira dos passos', () => {
   it('nasce atrás de quem anda, some depois e não aparece parado', () => {
     const dust = new FootDust();
-    dust.tick(0.016, { x: 50, facing: 1, walking: false });
+    dust.tick(0.016, { x: 50, facing: 1, stepTime: 0 });
     expect(dust.points()).toHaveLength(0);
-    dust.tick(0.016, { x: 50, facing: 1, walking: true });
+    dust.tick(0.016, { x: 50, facing: 1, stepTime: 0.33 });
     expect(dust.points().length).toBeGreaterThan(0);
     for (const p of dust.points()) expect(p.x).toBeLessThan(50);
-    dust.tick(1, { x: 50, facing: 1, walking: false });
+    dust.tick(1, { x: 50, facing: 1, stepTime: 0 });
     expect(dust.points()).toHaveLength(0);
   });
 });

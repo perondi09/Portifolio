@@ -5,6 +5,8 @@ import {
   glowLayer, vignetteLayer, fillStyle, defineScene,
 } from './common.js';
 
+/** @import { PaintLayer, PixelCtx } from '../../types.js' */
+
 /** "Catacumbas dos projetos": cofres subterrâneos, pilares, nichos com caveiras e tochas. */
 const PILLARS = [24, 104, 184, 264];
 const TORCHES = PILLARS.map((cx) => [cx - 8, 61]);
@@ -13,9 +15,13 @@ const CHANDELIER = { x: 151, y: 60 };
 const CHANDELIER_CANDLES = [-10, -4, 3, 9];
 // velas acesas em alguns nichos: [coluna de baia, coluna do nicho, linha]
 const NICHE_CANDLES = [[0, 1, 0], [1, 2, 1], [2, 0, 1], [2, 2, 0]];
+/** @type {(bay: number, col: number, row: number) => [x: number, y: number]} */
 const nicheAt = (bay, col, row) => [PILLARS[bay] + 17 + col * 19, 72 + row * 30];
 
-/** Chama pequena de vela (1x3) que tremula; `i` defasa uma da outra. */
+/**
+ * Chama pequena de vela (1x3) que tremula; `i` defasa uma da outra.
+ * @type {(ctx: PixelCtx, x: number, y: number, t: number, i: number) => void}
+ */
 function candleFlame(ctx, x, y, t, i) {
   const tall = Math.sin(t * 9 + i * 2.3) > -0.2;
   fillStyle(ctx, 'o');
@@ -31,6 +37,7 @@ function candleFlame(ctx, x, y, t, i) {
 /** Urna funerária de barro (8x10) apoiada no fundo do nicho. */
 const URN = ['..tttt..', '...rr...', '.trrrra.', 'trrrrrra', 'trtttrra', 'trrrrrra', '.rrrrra.', '..rrra..', '..aaaa..'];
 
+/** @param {number} seed */
 function buildFar(seed) {
   const rng = mulberry32(seed);
   const g = new Grid(W, H);
@@ -62,6 +69,7 @@ function buildFar(seed) {
   return g;
 }
 
+/** @param {number} seed */
 function buildMid(seed) {
   const rng = mulberry32(seed);
   const mask = new Grid(W, H);
@@ -150,6 +158,7 @@ function buildMid(seed) {
   return g;
 }
 
+/** @param {number} seed */
 function buildNear(seed) {
   const rng = mulberry32(seed);
   const g = new Grid(W, H);
@@ -179,6 +188,7 @@ function buildNear(seed) {
   return g;
 }
 
+/** @param {number} seed */
 function buildFg(seed) {
   const g = new Grid(W, H);
   ditherRect(g, 0, H - 6, W, 6, 'k', 0.8);
@@ -198,8 +208,10 @@ export function createCatacumbasScene(seed = 2202) {
   const dustRng = mulberry32(seed + 8);
   const dust = Array.from({ length: 26 }, () => [dustRng() * W, 20 + dustRng() * 120, 0.4 + dustRng() * 0.8, dustRng() * 6]);
 
+  /** @type {PaintLayer} */
   const paintFar = (ctx) => far.blit(ctx);
 
+  /** @type {PaintLayer} */
   function paintMid(ctx, t) {
     mid.blit(ctx);
     // luz das tochas (atrás dos objetos, sobre as paredes)
@@ -222,6 +234,7 @@ export function createCatacumbasScene(seed = 2202) {
     });
   }
 
+  /** @type {PaintLayer} */
   function paintNear(ctx, t) {
     near.blit(ctx);
     fillStyle(ctx, 'l');
@@ -232,6 +245,7 @@ export function createCatacumbasScene(seed = 2202) {
     }
   }
 
+  /** @type {PaintLayer} */
   function paintFront(ctx, t) {
     blitScroll(ctx, fog, 144, t, 7);
     fg.blit(ctx);
