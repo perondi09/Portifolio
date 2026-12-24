@@ -34,7 +34,7 @@ Tipos usados: `feat`, `fix`, `docs`, `chore`, `refactor`, `test`, `style`, `ci`,
 2. Faça commits pequenos e focados.
 3. Rode `npm run check` localmente.
 4. Abra o PR preenchendo o template; anexe screenshots se a mudança for visual.
-5. Aguarde o CI (lint, testes e build) ficar verde.
+5. Aguarde o CI (lint, testes, build e testes no navegador) ficar verde.
 6. Depois do merge, apague a branch.
 
 ## Rodando localmente
@@ -44,10 +44,11 @@ Requer Node.js 24 (veja `.nvmrc`).
 ```bash
 npm ci
 npm run dev        # servidor de desenvolvimento
-npm run check      # lint + testes + build
+npm run check      # lint + tipos + testes + build
+npm run test:e2e   # build + testes no navegador (usa o Edge; E2E_CHANNEL=chrome troca)
 ```
 
-Outros scripts: `npm run lint`, `npm test`, `npm run build`, `npm run preview`, `npm run format`.
+Outros scripts: `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`, `npm run preview`, `npm run format`.
 
 ## Regenerando a pixel art
 
