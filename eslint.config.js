@@ -1,7 +1,9 @@
 import js from '@eslint/js';
+import { defineConfig } from 'eslint/config';
 import globals from 'globals';
+import tseslint from 'typescript-eslint';
 
-export default [
+export default defineConfig([
   {
     ignores: [
       'dist/**',
@@ -12,8 +14,9 @@ export default [
     ],
   },
   js.configs.recommended,
+  { files: ['**/*.ts'], extends: [tseslint.configs.recommended] },
   {
-    files: ['src/**/*.js', 'tools/**/*.js'],
+    files: ['src/**/*.ts', 'tools/**/*.ts'],
     languageOptions: {
       ecmaVersion: 'latest',
       sourceType: 'module',
@@ -21,16 +24,16 @@ export default [
     },
   },
   {
-    files: ['*.js', 'config/**/*.js', 'tests/**/*.js', 'scripts/**/*.js'],
+    files: ['*.{js,ts}', '{config,tests,scripts}/**/*.ts'],
     languageOptions: { ecmaVersion: 'latest', sourceType: 'module', globals: { ...globals.node } },
   },
   {
     // rodam em Node, com trechos executados dentro da página
-    files: ['tests/e2e/**/*.js'],
+    files: ['tests/e2e/**/*.ts'],
     languageOptions: {
       ecmaVersion: 'latest',
       sourceType: 'module',
       globals: { ...globals.node, ...globals.browser },
     },
   },
-];
+]);

@@ -1,4 +1,4 @@
-import type { Game } from './game/Game.js';
+import type { Game } from './game/Game.ts';
 
 declare global {
   interface Window {

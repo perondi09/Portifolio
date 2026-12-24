@@ -82,17 +82,17 @@ Um nome no fim do endereço abre o jogo com o cavaleiro já diante do objeto, po
 
 ## Por dentro do código
 
-- **JavaScript puro e Vite**, sem framework: o jogo roda em `<canvas>`; botões, caixas e modo lista são DOM. Os tipos são conferidos pelo TypeScript em modo `strict`, a partir de JSDoc.
+- **TypeScript e Vite**, sem framework: o jogo roda em `<canvas>`; botões, caixas e modo lista são DOM. O modo é `strict`, e os scripts `.ts` rodam direto no Node, sem compilar antes.
 - **Pixel art feita por código:** sprites são grades de caracteres sobre uma paleta fixa de 24 cores, e as cenas são pintadas em 320×180, em escala inteira para manter os pixels nítidos.
 - **Movimento independente da taxa de quadros**, câmera com zona morta e parallax em camadas.
 - **API do GitHub:** paginação, cache de 10 minutos, avisos de limite e uso da última lista salva quando a rede falha.
 - **Som gerado com WebAudio**, sem arquivos de áudio.
-- **Offline:** um service worker próprio, sem biblioteca, que busca primeiro na rede para ninguém ficar preso a uma versão antiga. Para desligar, mude `OFFLINE_ENABLED` para `false` em [`src/offline/config.js`](src/offline/config.js) e publique.
+- **Offline:** um service worker próprio, sem biblioteca, que busca primeiro na rede para ninguém ficar preso a uma versão antiga. Para desligar, mude `OFFLINE_ENABLED` para `false` em [`src/offline/config.ts`](src/offline/config.ts) e publique.
 - **Acessibilidade:** foco preso na caixa e devolvido ao fechar, uso completo pelo teclado, modo lista em texto e respeito a `prefers-reduced-motion`. Sem JavaScript, a página ainda mostra perfil, stacks e contatos.
 - **Segurança:** CSP que só permite conexão com o próprio site e a API do GitHub, links externos validados e ações do GitHub fixadas por SHA.
 - **Compartilhamento:** Open Graph, sitemap, ícones e imagem social gerados da própria pixel art.
 
-O conteúdo fica em [`src/data/profile.js`](src/data/profile.js), com a versão em inglês em [`src/data/profile.en.js`](src/data/profile.en.js). Para trocar os projetos em destaque, edite `featuredRepos`.
+O conteúdo fica em [`src/data/profile.ts`](src/data/profile.ts), com a versão em inglês em [`src/data/profile.en.ts`](src/data/profile.en.ts). Para trocar os projetos em destaque, edite `featuredRepos`.
 
 ### Arquitetura
 
@@ -100,7 +100,7 @@ O `Game` orquestra o laço; cada responsabilidade tem seu módulo. Os objetos do
 
 ```text
 src/
-  game/       Game.js (orquestrador) e, por assunto:
+  game/       Game.ts (orquestrador) e, por assunto:
     knight/     movimento, corrida, poeira e descanso na fogueira
     world/      objetos em cena, reações do mundo e links diretos
     entities/   Interactable e uma subclasse por tipo de objeto
@@ -143,7 +143,7 @@ npm run dev
 | `npm test`           | Testes com Vitest                                                         |
 | `npm run test:e2e`   | Gera o site e o testa no navegador, com Playwright                        |
 | `npm run lint`       | ESLint e Stylelint                                                        |
-| `npm run typecheck`  | Confere os tipos do JavaScript (JSDoc) com o TypeScript                   |
+| `npm run typecheck`  | Confere os tipos com o TypeScript                                         |
 | `npm run format`     | Formata com Prettier                                                      |
 | `npm run check`      | Lint, tipos, testes e build                                               |
 | `npm run export:art` | Regenera os PNGs e o catálogo em `docs/pixel-art/`                        |

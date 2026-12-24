@@ -1,9 +1,10 @@
 {
-  // Um projeto por ambiente: a página, o service worker e o Node não têm as mesmas APIs.
+  // Um projeto por ambiente: a página, o service worker, o Node e os testes não têm as mesmas APIs.
   "files": [],
   "references": [
     { "path": "./config/tsconfig.app.json" },
     { "path": "./config/tsconfig.worker.json" },
-    { "path": "./config/tsconfig.node.json" }
+    { "path": "./config/tsconfig.node.json" },
+    { "path": "./config/tsconfig.tests.json" }
   ]
 }

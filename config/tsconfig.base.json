@@ -1,10 +1,11 @@
 {
-  // O código é JavaScript: o TypeScript só confere, pelos comentários JSDoc, e não gera arquivos.
+  // O TypeScript só confere: quem gera o site é o Vite, e o Node roda os scripts .ts direto, apagando os tipos.
   "compilerOptions": {
-    "allowJs": true,
-    "checkJs": true,
     "noEmit": true,
     "strict": true,
+    "allowImportingTsExtensions": true,
+    "erasableSyntaxOnly": true,
+    "verbatimModuleSyntax": true,
     "target": "ES2024",
     "module": "ESNext",
     "moduleResolution": "Bundler",

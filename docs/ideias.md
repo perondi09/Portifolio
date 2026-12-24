@@ -66,5 +66,3 @@ Em ordem de retorno para quem visita o portfólio.
 ## Para depois
 
 - Domínio próprio (perondi.dev).
-- **TypeScript:** o primeiro passo está feito. O código continua em `.js`, com os tipos em JSDoc e em
-  `src/types.d.ts`, conferidos por `npm run typecheck`. Falta renomear para `.ts`, uma pasta por vez.

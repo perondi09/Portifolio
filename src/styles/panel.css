@@ -1,6 +1,6 @@
 /*
  * Janela de informação (repositório, relíquia, contato e grimório) e botões simples.
- * A moldura, o tile de pedra, os botões, as réguas e a vela são PIXEL ART de src/art/ui/panel.js, aplicados por
+ * A moldura, o tile de pedra, os botões, as réguas e a vela são PIXEL ART de src/art/ui/panel.ts, aplicados por
  * border-image / background com image-rendering: pixelated e escala inteira (--px). Sem gradientes nem desfoque.
  * Textos: família e escala tipográfica globais (--font, --fs-*, --lh-* em style.css), cores da paleta (palette.css).
  */
@@ -449,7 +449,7 @@
   justify-content: center;
 }
 
-/* menos movimento: preferência do sistema ou botão do HUD (src/engine/motion.js) */
+/* menos movimento: preferência do sistema ou botão do HUD (src/engine/motion.ts) */
 :root:is([data-motion='calm'], [data-motion='still']) {
   .panel-backdrop {
     transition: none;
@@ -466,7 +466,7 @@
 
 /*
  * celular e tablet em pé: a laje fica no meio da tela. O contrapeso embaixo tem a altura do objeto em cima, para o
- * centro ser o da própria laje; quando a mensagem é alta, ele encolhe até sumir. `--altar` vem de panels.js.
+ * centro ser o da própria laje; quando a mensagem é alta, ele encolhe até sumir. `--altar` vem de panels.ts.
  */
 @media (width <= 640px), (orientation: portrait) {
   .panel-backdrop {

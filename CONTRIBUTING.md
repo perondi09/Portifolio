@@ -50,6 +50,8 @@ npm run test:e2e   # build + testes no navegador (usa o Edge; E2E_CHANNEL=chrome
 
 Outros scripts: `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`, `npm run preview`, `npm run format`.
 
+O pacote `@typescript/native` é o TypeScript 7, que confere os tipos (`tsc`). O `typescript` é a versão 6, que o ESLint ainda exige; troque os dois por um só quando o `typescript-eslint` aceitar a 7.
+
 ## Onde colocar cada coisa
 
 - **Código do site:** `src/`, na pasta do assunto (o mapa está em [Arquitetura](README.md#arquitetura)).

@@ -5,7 +5,7 @@
   /*
    * Escala tipografica unica do projeto (HUD, dica, modo lista, janela). Familia pixel unica, espacamento
    * normal (nunca letter-spacing), tamanhos na grade de 8px (8/16/24 nitidos; 10/12 intermediarios) e
-   * entrelinha confortavel. O texto do canvas usa a mesma familia, em 8/16/24px (src/engine/labels.js).
+   * entrelinha confortavel. O texto do canvas usa a mesma familia, em 8/16/24px (src/engine/labels.ts).
    * Cores de texto vem sempre de palette.css.
    */
   --font: 'Press Start 2P', ui-monospace, monospace;
@@ -569,7 +569,7 @@ body {
   }
 }
 
-/* menos movimento: preferência do sistema ou botão do HUD (src/engine/motion.js) */
+/* menos movimento: preferência do sistema ou botão do HUD (src/engine/motion.ts) */
 :root:is([data-motion='calm'], [data-motion='still']) :is(.zone-banner, .hint) {
   transition: none;
 }
