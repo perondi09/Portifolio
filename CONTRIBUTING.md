@@ -5,12 +5,12 @@ Obrigado por querer ajudar! Este guia descreve como trabalhar no portfólio.
 ## Modelo de branches (GitHub Flow)
 
 - `main`: produção. Protegida; só recebe mudanças via Pull Request com CI verde. Cada push em `main` publica o site no GitHub Pages.
-- Branches curtas a partir de `main` (ou de `release/v2` durante a reescrita v2):
+- Branches curtas a partir de `main`:
   - `feat/*` para funcionalidades
   - `fix/*` para correções
   - `chore/*` para tooling, dependências e manutenção
   - `docs/*` para documentação
-- `release/v2`: branch de integração da reescrita v2. Os PRs de feature entram nela e ela é mesclada em `main` no lançamento.
+- `release/*`: só em versões grandes. Junta várias branches antes de ser mesclada em `main` no lançamento.
 
 Exemplos: `feat/zona-catacumbas`, `fix/colisao-torre`, `chore/atualiza-vite`, `docs/readme-pixel-art`.
 
@@ -30,7 +30,7 @@ Tipos usados: `feat`, `fix`, `docs`, `chore`, `refactor`, `test`, `style`, `ci`,
 
 ## Fluxo de PR
 
-1. Crie a branch a partir de `main` (ou `release/v2`).
+1. Crie a branch a partir de `main`.
 2. Faça commits pequenos e focados.
 3. Rode `npm run check` localmente.
 4. Abra o PR preenchendo o template; anexe screenshots se a mudança for visual.
@@ -49,6 +49,12 @@ npm run test:e2e   # build + testes no navegador (usa o Edge; E2E_CHANNEL=chrome
 ```
 
 Outros scripts: `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`, `npm run preview`, `npm run format`.
+
+## Onde colocar cada coisa
+
+- **Código do site:** `src/`, na pasta do assunto (o mapa está em [Arquitetura](README.md#arquitetura)).
+- **Testes:** `tests/unit/`, na mesma pasta que o arquivo testado tem em `src/`; os do navegador ficam em `tests/e2e/`.
+- **Arte exportada:** `docs/pixel-art/` é gerada; não edite à mão. Para ver tudo animado, abra `/tools/gallery/` no servidor local.
 
 ## Regenerando a pixel art
 
