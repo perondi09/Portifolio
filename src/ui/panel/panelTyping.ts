@@ -23,7 +23,7 @@ export function typeDescription(dialog: HTMLElement) {
     node.replaceChildren(shown, rest);
     return { node, text, from, shown, rest };
   });
-  let timer = 0;
+  let timer: number | ReturnType<typeof setTimeout> = 0;
   let raf = 0;
   let done = false;
 

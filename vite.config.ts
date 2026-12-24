@@ -63,7 +63,7 @@ export default defineConfig(({ command, isPreview }) => ({
   },
   test: {
     environment: 'node',
-    include: ['tests/unit/**/*.test.js'],
+    include: ['tests/unit/**/*.test.ts'],
     // Procedural scene tests render many full frames; give slow CI runners headroom.
     testTimeout: 30000,
   },

@@ -1,0 +1,10 @@
+{
+  // Os testes unitários ficam de fora: passam de propósito objetos incompletos ao código do jogo.
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["ES2024", "DOM", "DOM.Iterable"],
+    "types": ["node", "vite/client"],
+    "tsBuildInfoFile": "../node_modules/.cache/tsc/tests.tsbuildinfo"
+  },
+  "include": ["../tests/e2e", "../tests/helpers"]
+}

@@ -16,7 +16,7 @@ export default defineConfig([
   js.configs.recommended,
   { files: ['**/*.ts'], extends: [tseslint.configs.recommended] },
   {
-    files: ['src/**/*.{js,ts}', 'tools/**/*.{js,ts}'],
+    files: ['src/**/*.ts', 'tools/**/*.ts'],
     languageOptions: {
       ecmaVersion: 'latest',
       sourceType: 'module',
@@ -24,12 +24,12 @@ export default defineConfig([
     },
   },
   {
-    files: ['*.{js,ts}', '{config,tests,scripts}/**/*.{js,ts}'],
+    files: ['*.{js,ts}', '{config,tests,scripts}/**/*.ts'],
     languageOptions: { ecmaVersion: 'latest', sourceType: 'module', globals: { ...globals.node } },
   },
   {
     // rodam em Node, com trechos executados dentro da página
-    files: ['tests/e2e/**/*.{js,ts}'],
+    files: ['tests/e2e/**/*.ts'],
     languageOptions: {
       ecmaVersion: 'latest',
       sourceType: 'module',

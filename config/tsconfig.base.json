@@ -1,8 +1,6 @@
 {
   // O TypeScript só confere: quem gera o site é o Vite, e o Node roda os scripts .ts direto, apagando os tipos.
   "compilerOptions": {
-    "allowJs": true,
-    "checkJs": true,
     "noEmit": true,
     "strict": true,
     "allowImportingTsExtensions": true,

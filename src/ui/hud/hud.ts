@@ -121,8 +121,8 @@ export function createHud(
 
   root.append(banner, hint, notice, bar, touch); // o aviso espera a dica sair (CSS)
 
-  let bannerTimer = 0;
-  let hintTimer = 0;
+  let bannerTimer: number | ReturnType<typeof setTimeout> = 0;
+  let hintTimer: number | ReturnType<typeof setTimeout> = 0;
   let lastZone = '';
   let listOpen = false;
   let isTouch = false;
