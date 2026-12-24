@@ -27,6 +27,18 @@ describe('Knight', () => {
     expect(k.anim).toBe('idle');
   });
 
+  it('avisa cada passo só enquanto anda: dois por ciclo de caminhada', () => {
+    const steps = (anim) => {
+      const k = new Knight(0);
+      k.setAnim(anim);
+      let n = 0;
+      for (let i = 0; i < 130; i++) if (k.tick(1 / 90)) n++;
+      return n;
+    };
+    expect(steps('walk')).toBe(4); // 13 quadros a 9 fps: 2 ciclos e um pouco
+    expect(steps('idle')).toBe(0);
+  });
+
   it('clampX prende ao mundo', () => {
     const k = new Knight(900);
     k.clampX(24, 500);

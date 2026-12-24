@@ -96,6 +96,7 @@ const PLUME_16 = [
   '......ry',
 ];
 
+/** @type {(half: string[], shade: number) => string[]} */
 function mirror(half, shade) {
   const w = half[0].length * 2;
   return half.map((row) => {
@@ -112,10 +113,15 @@ function mirror(half, shade) {
   });
 }
 
+/**
+ * @returns {string[][]}
+ * @param {number} size
+ */
 function grid(size) {
   return Array.from({ length: size }, () => Array(size).fill('.'));
 }
 
+/** @type {(g: string[][], rows: string[], x0: number, y0: number, overwrite: boolean) => void} */
 function stamp(g, rows, x0, y0, overwrite) {
   rows.forEach((row, j) => {
     [...row].forEach((ch, i) => {
@@ -130,7 +136,10 @@ const BAYER = [
   [0.875, 0.375],
 ];
 
-/** Fundo circular: degradê vertical por dithering (n -> d), anel de pedra com brilho no alto. */
+/**
+ * Fundo circular: degradê vertical por dithering (n -> d), anel de pedra com brilho no alto.
+ * @type {(size: number, half: string[], plume: string[], plumeAt: number[], shade: number, extra?: (bust: string[][]) => void) => string[]}
+ */
 function compose(size, half, plume, plumeAt, shade, extra = () => {}) {
   const bust = grid(size);
   stamp(bust, mirror(half, shade), 0, 0, false);
@@ -156,7 +165,10 @@ function compose(size, half, plume, plumeAt, shade, extra = () => {}) {
   return out.map((row) => row.join(''));
 }
 
-/** Respiradouros no lado sombreado da máscara (assimétricos de propósito). */
+/**
+ * Respiradouros no lado sombreado da máscara (assimétricos de propósito).
+ * @type {(bust: string[][]) => void}
+ */
 function breathHoles(bust) {
   for (const [x, y] of [[20, 16], [22, 16], [21, 18], [23, 18], [22, 20]]) bust[y][x] = 'k';
 }

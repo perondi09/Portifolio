@@ -88,6 +88,7 @@ describe('sprites', () => {
     expect(k.animations.idle.frames).toHaveLength(6);
     expect(k.animations.walk.frames).toHaveLength(6);
     expect(k.animations.interact.frames).toHaveLength(2);
+    expect(k.animations.rest.frames.length).toBeGreaterThan(1);
   });
 
   it('cavaleiro: o corpo sobe e desce 1px no ciclo de caminhada', () => {

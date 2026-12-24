@@ -1,5 +1,6 @@
+/** @import { DustPoint, Side } from '../types.js' */
+
 const LIFE = 0.45; // s
-const STEP = 0.33; // s entre passos (meio ciclo da caminhada)
 const PUFF = [
   [-3, 10, 9],
   [0, 5, 14],
@@ -9,25 +10,32 @@ const PUFF = [
 /** Poeira (ou respingo, na chuva) levantada pelos passos do cavaleiro. */
 export class FootDust {
   constructor() {
+    /** @type {{ x: number, dir: number, age: number }[]} */
     this.puffs = [];
-    this.sinceStep = STEP;
+    this.sinceStep = Infinity; // o primeiro passo já levanta poeira
   }
 
-  /** @param {{x:number, facing:number, walking:boolean}} knight */
-  tick(dt, { x, facing, walking }) {
+  /**
+   * @param {number} dt
+   * @param {{ x: number, facing: Side, stepTime: number }} knight `stepTime` = s entre passos; 0 = parado
+   */
+  tick(dt, { x, facing, stepTime }) {
     for (const p of this.puffs) p.age += dt;
     this.puffs = this.puffs.filter((p) => p.age < LIFE);
-    if (!walking) {
-      this.sinceStep = STEP;
+    if (stepTime === 0) {
+      this.sinceStep = Infinity;
       return;
     }
     this.sinceStep += dt;
-    if (this.sinceStep < STEP) return;
+    if (this.sinceStep < stepTime) return;
     this.sinceStep = 0;
     this.puffs.push({ x: x - facing * 6, dir: -facing, age: 0 });
   }
 
-  /** Pontos visíveis agora: `{ x, up, size }` (px nativos; `up` = altura sobre o chão). */
+  /**
+   * Pontos visíveis agora: `{ x, up, size }` (px nativos; `up` = altura sobre o chão).
+   * @returns {DustPoint[]}
+   */
   points() {
     return this.puffs.flatMap(({ x, dir, age }) =>
       PUFF.map(([dx, back, rise]) => ({
