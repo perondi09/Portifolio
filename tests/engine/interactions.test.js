@@ -10,7 +10,8 @@ import { keyToAction, axisFromHeld } from '../../src/engine/input.js';
 import { clampDt } from '../../src/engine/loop.js';
 import { layoutWorld } from '../../src/engine/world.js';
 import { profile } from '../../src/data/profile.js';
-import { buildInteractables, normalizeRepos } from '../../src/game/interactables.js';
+import { normalizeRepos } from '../../src/data/normalizeRepos.js';
+import { buildInteractables } from '../../src/game/interactables.js';
 
 describe('nearestInteractable', () => {
   const list = [
@@ -35,7 +36,9 @@ describe('nearestInteractable', () => {
 describe('helpers de texto e URL', () => {
   it('promptText por dispositivo', () => {
     expect(promptText(false)).toBe('E: abrir');
-    expect(promptText(true)).toBe('Toque ✋');
+    expect(promptText(true)).toBe('Abrir');
+    expect(promptText(false, 'descansar')).toBe('E: descansar');
+    expect(promptText(true, 'descansar')).toBe('Descansar');
   });
   it('truncate', () => {
     expect(truncate('abc', 5)).toBe('abc');
@@ -151,6 +154,6 @@ describe('buildInteractables / normalizeRepos', () => {
     expect(urls).toContain('mailto:guilhermeperondi09@gmail.com');
     expect(urls).toContain('https://www.linkedin.com/in/guilherme-perondi/');
     expect(urls).toContain('https://github.com/perondi09');
-    expect(urls).toContain('https://wa.link/wxjgpk');
+    expect(urls).toContain('https://wa.me/5511932177405');
   });
 });

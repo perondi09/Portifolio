@@ -1,4 +1,9 @@
-/** Mapeia `KeyboardEvent.key` para uma ação do jogo. */
+/** @import { Axis } from '../types.js' */
+
+/**
+ * Mapeia `KeyboardEvent.key` para uma ação do jogo.
+ * @param {string} key
+ */
 export function keyToAction(key) {
   switch (key) {
     case 'ArrowLeft':
@@ -23,54 +28,76 @@ export function keyToAction(key) {
   }
 }
 
-/** Eixo horizontal a partir dos botões segurados (ambos = parado). */
+/**
+ * Eixo horizontal a partir dos botões segurados (ambos = parado).
+ * @param {Held} held
+ * @returns {Axis}
+ */
 export function axisFromHeld(held) {
-  return (held.right ? 1 : 0) - (held.left ? 1 : 0);
+  return /** @type {Axis} */ ((held.right ? 1 : 0) - (held.left ? 1 : 0));
 }
 
-const INTERACTIVE = 'button, a, input, select, textarea, [role="dialog"]';
+/** @typedef {{ left: boolean, right: boolean }} Held botões de andar segurados */
+
+const TYPING = 'input, select, textarea, [role="dialog"]';
+const INTERACTIVE = `button, a, ${TYPING}`;
+
+/**
+ * Enter e Espaço são do botão ou link em foco; E não os aciona, então só respeita campos e caixas.
+ * @param {KeyboardEvent} e
+ */
+function belongsToTarget(e) {
+  const owners = e.key.toLowerCase() === 'e' ? TYPING : INTERACTIVE;
+  return e.target instanceof Element && e.target.closest(owners) !== null;
+}
 
 /**
  * Teclado + controles virtuais. `axis()` é o estado contínuo; `consumeInteract()` é por borda.
- * Teclas de ação ignoram eventos vindos de botões/links (para não roubar Enter/Espaço deles).
  */
 export class InputManager {
+  /** @param {Window} [target] */
   constructor(target = window) {
-    this.target = target;
     this.keys = { left: false, right: false };
     this.virtual = { left: false, right: false };
     this.interactQueued = false;
     this.enabled = true;
+    /** @type {(() => void) | null} */
     this.onFirstInput = null;
 
-    this.onKeyDown = (e) => {
-      const action = keyToAction(e.key);
-      if (!action || e.ctrlKey || e.metaKey || e.altKey) return;
-      if (action === 'left' || action === 'right') {
-        this.keys[action] = true;
-        if (this.enabled) {
-          e.preventDefault();
-          this.onFirstInput?.();
-        }
-      } else if (action === 'interact') {
-        if (e.target instanceof Element && e.target.closest(INTERACTIVE)) return;
-        if (this.enabled) {
-          if (!e.repeat) this.interactQueued = true;
-          e.preventDefault();
-        }
-      }
-    };
-    this.onKeyUp = (e) => {
-      const action = keyToAction(e.key);
-      if (action === 'left' || action === 'right') this.keys[action] = false;
-    };
-    this.onBlur = () => this.reset();
-
-    target.addEventListener('keydown', this.onKeyDown);
-    target.addEventListener('keyup', this.onKeyUp);
-    window.addEventListener('blur', this.onBlur);
+    target.addEventListener('keydown', (e) => this.onKeyDown(e));
+    target.addEventListener('keyup', (e) => this.onKeyUp(e));
+    window.addEventListener('blur', () => this.reset());
   }
 
+  /** @param {KeyboardEvent} e */
+  onKeyDown(e) {
+    const action = keyToAction(e.key);
+    if (!action || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (action === 'left' || action === 'right') {
+      this.keys[action] = true;
+      if (this.enabled) {
+        e.preventDefault();
+        this.onFirstInput?.();
+      }
+    } else if (action === 'interact') {
+      if (belongsToTarget(e)) return;
+      if (this.enabled) {
+        if (!e.repeat) this.interactQueued = true;
+        e.preventDefault();
+      }
+    }
+  }
+
+  /** @param {KeyboardEvent} e */
+  onKeyUp(e) {
+    const action = keyToAction(e.key);
+    if (action === 'left' || action === 'right') this.keys[action] = false;
+  }
+
+  /**
+   * @param {keyof Held} name
+   * @param {boolean} down
+   */
   setVirtual(name, down) {
     this.virtual[name] = down;
     if (down) this.onFirstInput?.();
@@ -100,11 +127,5 @@ export class InputManager {
     this.virtual.left = false;
     this.virtual.right = false;
     this.interactQueued = false;
-  }
-
-  destroy() {
-    this.target.removeEventListener('keydown', this.onKeyDown);
-    this.target.removeEventListener('keyup', this.onKeyUp);
-    window.removeEventListener('blur', this.onBlur);
   }
 }
