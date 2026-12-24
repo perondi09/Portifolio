@@ -13,7 +13,7 @@ export default [
   },
   js.configs.recommended,
   {
-    files: ['src/**/*.js', 'preview/**/*.js'],
+    files: ['src/**/*.js', 'tools/**/*.js'],
     languageOptions: {
       ecmaVersion: 'latest',
       sourceType: 'module',
@@ -21,12 +21,12 @@ export default [
     },
   },
   {
-    files: ['*.js', 'tests/**/*.js', 'scripts/**/*.js'],
+    files: ['*.js', 'config/**/*.js', 'tests/**/*.js', 'scripts/**/*.js'],
     languageOptions: { ecmaVersion: 'latest', sourceType: 'module', globals: { ...globals.node } },
   },
   {
     // rodam em Node, com trechos executados dentro da página
-    files: ['e2e/**/*.js'],
+    files: ['tests/e2e/**/*.js'],
     languageOptions: {
       ecmaVersion: 'latest',
       sourceType: 'module',

@@ -54,7 +54,7 @@ jobs:
 
       - name: Testes no navegador
         id: e2e
-        run: npx playwright test
+        run: npx playwright test --config config/playwright.config.js
 
       - name: Guardar o relatório dos testes no navegador
         if: failure() && steps.e2e.outcome == 'failure'

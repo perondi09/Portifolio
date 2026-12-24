@@ -18,18 +18,18 @@ import { mulberry32 } from '../render.js';
 export const FRAME_SIZE = 60;
 export const FRAME_EDGE = 10; // espessura opaca da borda
 export const FRAME_SLICE = 18; // fatia do 9-slice: a cantoneira avança sobre o miolo
-export const FILL_SIZE = 32;
+const FILL_SIZE = 32;
 export const BTN_W = 24;
 export const BTN_H = 16;
 export const BTN_SLICE_X = 8;
 export const BTN_SLICE_Y = 5;
-export const CLOSE_SIZE = 15;
-export const RULE_H = 7;
-export const RULE_CENTER_W = 27;
-export const RULE_MID_W = 8;
-export const CANDLE_W = 7;
-export const CANDLE_H = 14;
-export const GEM_SIZE = 5;
+const CLOSE_SIZE = 15;
+const RULE_H = 7;
+const RULE_CENTER_W = 27;
+const RULE_MID_W = 8;
+const CANDLE_W = 7;
+const CANDLE_H = 14;
+const GEM_SIZE = 5;
 
 /* ------------------------------ moldura de pedra ------------------------------ */
 /**
@@ -193,10 +193,10 @@ function makeButton(key, label) {
   });
 }
 
-export const panelButtonStone = makeButton('stone', 'Janela: botão secundário (pedra)');
-export const panelButtonStoneHover = makeButton('stoneHover', 'Janela: botão secundário em foco');
-export const panelButtonEmber = makeButton('ember', 'Janela: botão principal (brasa)');
-export const panelButtonEmberHover = makeButton('emberHover', 'Janela: botão principal em foco');
+const panelButtonStone = makeButton('stone', 'Janela: botão secundário (pedra)');
+const panelButtonStoneHover = makeButton('stoneHover', 'Janela: botão secundário em foco');
+const panelButtonEmber = makeButton('ember', 'Janela: botão principal (brasa)');
+const panelButtonEmberHover = makeButton('emberHover', 'Janela: botão principal em foco');
 
 /* ------------------------------ botão fechar (X) ------------------------------ */
 /** @param {boolean} active */
@@ -218,7 +218,7 @@ function buildClose(active) {
   return g;
 }
 
-export const panelClose = defineSprite({
+const panelClose = defineSprite({
   name: 'panel_close',
   label: 'Janela: botão fechar (repouso e foco)',
   width: CLOSE_SIZE,
@@ -257,7 +257,7 @@ function buildRuleMid() {
   return g;
 }
 
-export const panelRuleCenter = defineSprite({
+const panelRuleCenter = defineSprite({
   name: 'panel_rule_center',
   label: 'Janela: régua gravada, florão central',
   width: RULE_CENTER_W,
@@ -266,7 +266,7 @@ export const panelRuleCenter = defineSprite({
   animations: {},
 });
 
-export const panelRuleMid = defineSprite({
+const panelRuleMid = defineSprite({
   name: 'panel_rule_mid',
   label: 'Janela: régua gravada, trecho repetido',
   width: RULE_MID_W,
@@ -293,7 +293,7 @@ function buildCandle(i) {
   return g;
 }
 
-export const panelCandle = defineSprite({
+const panelCandle = defineSprite({
   name: 'panel_candle',
   label: 'Janela: vela do altar (2 quadros)',
   width: CANDLE_W,
@@ -303,7 +303,7 @@ export const panelCandle = defineSprite({
 });
 
 /** A mesma vela antes de acender: pavio com um fio de fumaça. */
-export const panelCandleOut = defineSprite({
+const panelCandleOut = defineSprite({
   name: 'panel_candle_out',
   label: 'Janela: vela apagada',
   width: CANDLE_W,
@@ -321,7 +321,7 @@ export const panelCandleOut = defineSprite({
   animations: {},
 });
 
-export const panelGem = defineSprite({
+const panelGem = defineSprite({
   name: 'panel_gem',
   label: 'Janela: gema rúnica dos tópicos',
   width: GEM_SIZE,

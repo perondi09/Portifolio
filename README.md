@@ -2,131 +2,128 @@
 
 ![Guilherme Perondi, Engenheiro de Software: cavaleiro em pixel art ao lado da fogueira, com as relíquias de React, Node.js e AWS, ruínas, castelo e lua cheia ao fundo](public/og-image.png)
 
-Um portfólio em forma de jogo 2D 8-bit de fantasia sombria: conduza um cavaleiro por três zonas e descubra tecnologias, projetos e contatos.
-
-[![Deploy](https://github.com/perondi09/Portifolio/actions/workflows/deploy.yml/badge.svg)](https://github.com/perondi09/Portifolio/actions/workflows/deploy.yml)
-[![Pixel art: CC BY 4.0](https://img.shields.io/badge/pixel%20art-CC%20BY%204.0-lightgrey.svg)](https://creativecommons.org/licenses/by/4.0/)
+Um portfólio em forma de jogo 2D em pixel art: conduza um cavaleiro por três zonas de fantasia sombria e conheça minhas tecnologias, projetos e contatos. Funciona no computador e no celular, em português e inglês.
 
 **Jogue agora: https://perondi09.github.io/Portifolio/**
 
+![O cavaleiro corre pelo santuário, um corvo levanta voo e ele atravessa a porta para as catacumbas](docs/previews/corrida.gif)
+
+[![Deploy](https://github.com/perondi09/Portifolio/actions/workflows/deploy.yml/badge.svg)](https://github.com/perondi09/Portifolio/actions/workflows/deploy.yml)
+[![Código: MIT](https://img.shields.io/badge/c%C3%B3digo-MIT-blue.svg)](LICENSE)
+[![Pixel art: CC BY 4.0](https://img.shields.io/badge/pixel%20art-CC%20BY%204.0-lightgrey.svg)](https://creativecommons.org/licenses/by/4.0/)
+
 ## Sumário
 
-- [Como jogar](#como-jogar)
 - [O mundo](#o-mundo)
-- [Destaques técnicos](#destaques-técnicos)
+- [Funcionalidades](#funcionalidades)
+- [Como jogar](#como-jogar)
+- [Por dentro do código](#por-dentro-do-código)
 - [Desenvolvimento](#desenvolvimento)
 - [Galeria de pixel art](#galeria-de-pixel-art)
+- [Licença](#licença)
 - [Autor](#autor)
-
-## Como jogar
-
-| Ação          | Teclado                  | Celular                 |
-| ------------- | ------------------------ | ----------------------- |
-| Andar         | `←` `→` ou `A` `D`       | Botões de toque na tela |
-| Interagir     | `E`, `Enter` ou `Espaço` | Botão da manopla        |
-| Pular o texto | `Espaço` ou clique       | Toque no painel         |
-| Fechar painel | `Esc`                    | Botão de fechar         |
-| Movimento     | Botão de pausa           | Botão de pausa          |
-| Som           | Botão do alto-falante    | Botão do alto-falante   |
-| Modo lista    | Botão "Modo lista"       | Botão "Modo lista"      |
-
-Aproxime-se de um objeto e interaja: abre-se uma caixa de pedra com o texto e, quando houver, os links.
-
-**Fogueira:** o cavaleiro senta, e a caixa abre com uma apresentação curta e o botão do LinkedIn. Ele continua sentado até você andar.
-
-**Lápide:** explica o que é este portfólio.
-
-**Projetos em destaque:** a caixa de cada túmulo tem uma página de detalhes, com uma captura em pixel art e um texto sobre o projeto. A caixa de cada relíquia lista até quatro projetos que usam aquela stack, com link para o GitHub.
-
-**Idioma:** segue o navegador: português para quem usa português, inglês para os demais. O botão PT/EN troca os textos no jogo e no modo lista, e a escolha fica salva. O endereço com `?lang=en` ou `?lang=pt` abre direto naquele idioma.
-
-**Movimento:** o botão de pausa congela o mundo inteiro; só o cavaleiro continua animado.
-
-**Som:** desligado por padrão; ligado, toca fogueira, chuva, passos e pedra.
-
-**Modo lista (acessibilidade):** o botão "Modo lista" mostra stacks, projetos e contatos como uma página comum, em texto. Os projetos começam pelos destaques e por mais seis; "Ver mais" mostra o restante, os forks ficam num grupo fechado e há um filtro por linguagem. Sem JavaScript, um `<noscript>` gerado no build apresenta o perfil, as stacks e os contatos.
-
-### Links diretos
-
-Um nome no fim do endereço abre o jogo com o cavaleiro já diante do objeto, por exemplo <https://perondi09.github.io/Portifolio/#beshuffle>. A caixa só abre quando a pessoa interage.
-
-| Objeto                   | Links                                                          |
-| ------------------------ | -------------------------------------------------------------- |
-| Lápide                   | `#sobre`                                                       |
-| Fogueira                 | `#fogueira`                                                    |
-| Relíquias                | `#node`, `#typescript`, `#react`, `#csharp`, `#dotnet`, `#aws` |
-| Projetos                 | `#beshuffle`, `#portifolio`                                    |
-| Grimório "Mais projetos" | `#projetos`                                                    |
-| Contatos                 | `#email`, `#linkedin`, `#github`, `#whatsapp`                  |
 
 ## O mundo
 
-O cavaleiro atravessa três zonas, com câmera que o acompanha e fundo em parallax.
+**Santuário das relíquias.** A fogueira, a lápide que explica o portfólio e uma relíquia para cada stack: Node.js, TypeScript, React, C#, .NET e AWS.
 
-| Zona                        | O que tem                                                                                                                                                          |
-| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **Santuário das relíquias** | A lápide, a fogueira e uma relíquia sobre pedestal para cada stack: Node.js, TypeScript, React, C#, .NET e AWS.                                                    |
-| **Catacumbas dos projetos** | Túmulos de herói gerados a partir dos repositórios reais do GitHub (via API). Os destaques são BeShuffle e Portifolio; o grimório "Mais projetos" leva aos demais. |
-| **Torre do mensageiro**     | Os contatos: Email, LinkedIn, GitHub e WhatsApp.                                                                                                                   |
+![Santuário das relíquias: o cavaleiro diante da lápide, com a fogueira, as relíquias, o castelo e a lua](docs/previews/santuario.png)
 
-![Santuário das relíquias](docs/pixel-art/scenes/ruinas@4x.png)
+**Catacumbas dos projetos.** Os túmulos de BeShuffle e Portifolio, com dados reais do GitHub, e o grimório "Mais projetos", que leva aos demais. Projetos com site publicado têm velas acesas.
 
-![Catacumbas dos projetos](docs/pixel-art/scenes/catacumbas@4x.png)
+![Catacumbas dos projetos: o cavaleiro diante do túmulo do BeShuffle, ao lado da porta de pedra](docs/previews/catacumbas.png)
 
-![Torre do mensageiro](docs/pixel-art/scenes/torre@4x.png)
+**Torre do mensageiro.** Os contatos: Email, LinkedIn, GitHub e WhatsApp.
 
-**Portas entre zonas.** Entre uma zona e outra há uma única porta aberta num muro de pedra: o cavaleiro entra no vão, some atrás da viga e reaparece do outro lado.
+![Torre do mensageiro: chuva, corvos e o cavaleiro diante do estandarte do LinkedIn](docs/previews/torre.png)
 
-**Túmulos.** Projetos com demo publicada ganham velas acesas e um fogo-fátuo; os demais têm as velas apagadas.
+## Funcionalidades
 
-| Túmulo sem demo                                                                 | Túmulo com demo                                                             | Fogo-fátuo                                                       | Grimório                                                     | Porta                                                             |
-| ------------------------------------------------------------------------------- | --------------------------------------------------------------------------- | ---------------------------------------------------------------- | ------------------------------------------------------------ | ----------------------------------------------------------------- |
-| ![Túmulo com velas apagadas](docs/pixel-art/props/hero_tomb/unlit/sheet@4x.png) | ![Túmulo com velas acesas](docs/pixel-art/props/hero_tomb/lit/sheet@4x.png) | ![Fogo-fátuo](docs/pixel-art/props/soul_wisp/drift/sheet@4x.png) | ![Grimório](docs/pixel-art/props/grimoire/glow/sheet@4x.png) | ![Porta aberta](docs/pixel-art/props/door_wall/open/sheet@4x.png) |
+- **Corrida:** depois de 1 segundo na mesma direção, o cavaleiro corre e só para quando você solta o botão, mesmo ao atravessar as portas.
+- **Mundo que reage:** corvos levantam voo, a grama dobra e as poças ondulam quando ele passa.
+- **Descanso na fogueira:** ele se senta, e a caixa mostra uma apresentação curta com o link do LinkedIn.
+- **Detalhes dos projetos:** cada túmulo tem uma página com uma captura em pixel art e um texto sobre o projeto. Cada relíquia lista até quatro projetos que usam aquela stack.
+- **Português e inglês:** o site segue o idioma do navegador, e o botão PT/EN troca na hora e guarda a escolha.
+- **Modo lista:** stacks, projetos e contatos em uma página comum, com filtro por linguagem.
+- **Som e movimento:** o som começa desligado. O botão de pausa congela o mundo, menos o cavaleiro.
+- **Sem internet:** depois da primeira visita, o site abre mesmo sem conexão.
 
-Para mudar os projetos em destaque, edite `featuredRepos` em [`src/data/profile.js`](src/data/profile.js), que guarda o conteúdo do jogo, do modo lista e do HTML estático (a versão em inglês fica em [`src/data/profile.en.js`](src/data/profile.en.js)):
+| Detalhes do projeto                                                                                        | Versão em inglês                                                                                     |
+| ---------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| ![Caixa de pedra com a captura em pixel art e o texto do BeShuffle](docs/previews/detalhes-do-projeto.png) | ![Caixa da fogueira em inglês, com a apresentação e o botão Open LinkedIn](docs/previews/ingles.png) |
 
-```js
-featuredRepos: Object.freeze(['BeShuffle', 'Portifolio']),
-```
+| Modo lista                                                                                                       | No celular                                                                                                                               |
+| ---------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| ![Modo lista com as seis stacks, seus textos e o filtro de projetos por linguagem](docs/previews/modo-lista.png) | <img src="docs/previews/celular.png" width="200" alt="Celular em pé com a caixa da lápide no meio da tela e os botões de toque embaixo"> |
 
-## Destaques técnicos
+## Como jogar
 
-- **JavaScript puro + Vite**, sem framework de UI: o jogo roda em `<canvas>` e o restante (HUD, painéis, modo lista) é DOM.
-- **Pixel art procedural em Canvas 2D:** sprites são grades de caracteres mapeadas para uma paleta fixa de 24 cores; as cenas são pintadas por código em 320×180.
-- **Escala inteira** do mundo para a janela, mantendo os pixels nítidos.
-- **Física com delta-time** (dt limitado, independente da taxa de quadros), **câmera com zona morta** e suavização, e **parallax** em camadas.
-- **Cliente da API do GitHub** sem dependências: paginação, cache em `localStorage` por 10 minutos, uso da última lista salva quando a rede falha ("Mostrando dados salvos — GitHub indisponível") e **erros tipados** (`GitHubError`: limite de requisições, HTTP, rede, timeout, resposta inválida).
-- **Diálogos acessíveis:** foco preso na caixa, `Esc` fecha e o foco volta ao elemento de origem.
-- **Links verificados:** os endereços vindos do perfil e da API passam por `safeUrl` antes de virar link.
-- **Dois idiomas sem biblioteca:** dicionários em `src/i18n`, com troca na hora, sem recarregar a página.
-- **Movimento em três níveis:** completo; reduzido, que segue `prefers-reduced-motion` (sem parallax, relâmpago nem transições e com a chuva parada, mas com corvos e chamas vivos); e parado, pelo botão do jogo. A escolha no botão vale mais que a do sistema.
-- **O cenário reage ao cavaleiro:** os corvos de enfeite levantam voo e voltam depois, a grama dobra e as poças ondulam. No movimento reduzido ficam só a grama e uma onda pequena.
-- **Som gerado com WebAudio**, sem nenhum arquivo de áudio.
-- **Funciona sem internet** depois da primeira visita, com um service worker próprio e sem biblioteca. Com internet, a página vem sempre da rede, então ninguém fica preso a uma versão antiga. Para desligar, mude `OFFLINE_ENABLED` em [`src/offline/config.js`](src/offline/config.js) e publique.
-- **SEO e compartilhamento:** metadados Open Graph, sitemap, favicons, ícones do manifest e imagem social; as imagens saem da própria pixel art (`npm run build:meta`).
+| Ação                      | Teclado                   | Celular                       |
+| ------------------------- | ------------------------- | ----------------------------- |
+| Andar e correr            | Segure `←` `→` ou `A` `D` | Segure os botões de seta      |
+| Interagir                 | `E`, `Enter` ou `Espaço`  | Botão da manopla              |
+| Pular a animação do texto | `Espaço` ou clique        | Toque na caixa                |
+| Fechar a caixa            | `Esc`                     | Botão de fechar ou toque fora |
+
+Som, movimento, idioma e modo lista ficam nos botões do topo.
+
+### Links diretos
+
+Um nome no fim do endereço abre o jogo com o cavaleiro já diante do objeto, por exemplo <https://perondi09.github.io/Portifolio/#beshuffle>. Some `?lang=en` ou `?lang=pt` antes do `#` para escolher o idioma.
+
+| Objeto                   | Links                                                          |
+| ------------------------ | -------------------------------------------------------------- |
+| Lápide                   | `#sobre`, `#about`                                             |
+| Fogueira                 | `#fogueira`, `#bonfire`                                        |
+| Relíquias                | `#node`, `#typescript`, `#react`, `#csharp`, `#dotnet`, `#aws` |
+| Projetos                 | `#beshuffle`, `#portifolio`                                    |
+| Grimório "Mais projetos" | `#projetos`, `#projects`                                       |
+| Contatos                 | `#email`, `#linkedin`, `#github`, `#whatsapp`                  |
+
+## Por dentro do código
+
+- **JavaScript puro e Vite**, sem framework: o jogo roda em `<canvas>`; botões, caixas e modo lista são DOM. Os tipos são conferidos pelo TypeScript em modo `strict`, a partir de JSDoc.
+- **Pixel art feita por código:** sprites são grades de caracteres sobre uma paleta fixa de 24 cores, e as cenas são pintadas em 320×180, em escala inteira para manter os pixels nítidos.
+- **Movimento independente da taxa de quadros**, câmera com zona morta e parallax em camadas.
+- **API do GitHub:** paginação, cache de 10 minutos, avisos de limite e uso da última lista salva quando a rede falha.
+- **Som gerado com WebAudio**, sem arquivos de áudio.
+- **Offline:** um service worker próprio, sem biblioteca, que busca primeiro na rede para ninguém ficar preso a uma versão antiga. Para desligar, mude `OFFLINE_ENABLED` para `false` em [`src/offline/config.js`](src/offline/config.js) e publique.
+- **Acessibilidade:** foco preso na caixa e devolvido ao fechar, uso completo pelo teclado, modo lista em texto e respeito a `prefers-reduced-motion`. Sem JavaScript, a página ainda mostra perfil, stacks e contatos.
+- **Segurança:** CSP que só permite conexão com o próprio site e a API do GitHub, links externos validados e ações do GitHub fixadas por SHA.
+- **Compartilhamento:** Open Graph, sitemap, ícones e imagem social gerados da própria pixel art.
+
+O conteúdo fica em [`src/data/profile.js`](src/data/profile.js), com a versão em inglês em [`src/data/profile.en.js`](src/data/profile.en.js). Para trocar os projetos em destaque, edite `featuredRepos`.
 
 ### Arquitetura
 
 O `Game` orquestra o laço; cada responsabilidade tem seu módulo. Os objetos do mundo herdam de uma classe base `Interactable` (posição, alcance, rótulo, brilho), e cada tipo sobrescreve só o sprite, o desenho e a caixa que abre. Na caixa de mensagem, o conteúdo (`panelContent`, dados puros), o desenho (`panelView`) e o comportamento da janela (`panels`) ficam em módulos separados.
 
 ```text
-src/engine    loop, câmera, parallax, entrada, física, viewport, movimento, som
-              e escolhas salvas
-src/game      Game (orquestrador), Knight, Rest (descanso na fogueira), RepoCatalog,
-              entities/ (Interactable e subclasses por tipo), renderer, luz,
-              links diretos e projetos por stack
-src/ui        DOM: HUD, caixas de mensagem, modo lista e botão de idioma
-src/art       paleta, sprites, cenas, capturas dos projetos e peças da interface
-src/i18n      textos da interface em português e inglês
-src/data      conteúdo (profile.js e profile.en.js), cliente da API do GitHub e
-              limpeza dos dados que ela devolve
-src/offline   abertura sem internet (service worker e seu registro)
-src/styles    CSS da página, das caixas e da paleta
-scripts       exportação da pixel art, ativos de SEO e geração do service worker
-tests         testes (Vitest) de engine, jogo, arte, dados, idiomas e UI
-e2e           testes no navegador (Playwright) contra o site de produção
-preview       galeria de desenvolvimento (/preview/pixel-art.html)
-docs          PNGs exportados e catálogo da pixel art
+src/
+  game/       Game.js (orquestrador) e, por assunto:
+    knight/     movimento, corrida, poeira e descanso na fogueira
+    world/      objetos em cena, reações do mundo e links diretos
+    entities/   Interactable e uma subclasse por tipo de objeto
+    projects/   repositórios, destaques e projetos por stack
+    rendering/  desenho das camadas, luz e textos do mundo
+  ui/         DOM: panel/ (caixas), list/ (modo lista), hud/ e shared/
+  engine/     loop, câmera, parallax, entrada, física, som e escolhas salvas
+  art/        paleta, sprites, cenas, capturas dos projetos e peças da interface
+  data/       conteúdo do portfólio e cliente da API do GitHub
+  i18n/       textos da interface em português e inglês
+  offline/    abertura sem internet (service worker e seu registro)
+  styles/     CSS da página, das caixas e da paleta
+tests/
+  unit/       testes com Vitest, nas mesmas pastas de src/
+  e2e/        testes no navegador com Playwright, contra o site de produção
+  helpers/    DOM, jogo e armazenamento simulados
+scripts/
+  art/        exportação da pixel art, ícones e imagem social
+  build/      geração do service worker no build
+tools/gallery galeria interativa da arte (/tools/gallery/ no servidor local)
+config/       TypeScript (um projeto por ambiente) e Playwright
+docs/         prévias deste README e catálogo da pixel art
+public/       ícones, manifest, imagem social, sitemap e robots
 ```
 
 ## Desenvolvimento
@@ -156,8 +153,8 @@ Os testes no navegador abrem o site de produção como um visitante, no computad
 
 ### CI/CD
 
-- **CI** (`ci.yml`, job "Lint, testes e build"): roda lint, tipos, testes, build e testes no navegador em cada PR e avisa, sem bloquear, sobre dependências vulneráveis. O Deploy usa o mesmo arquivo.
-- **Deploy** (`deploy.yml`): a cada push em `main` (ou manualmente), roda a verificação e publica no GitHub Pages o mesmo site que passou nos testes.
+- **CI** (`ci.yml`): em cada PR, roda lint, tipos, testes, build e testes no navegador. Dependências vulneráveis geram um aviso, sem bloquear.
+- **Deploy** (`deploy.yml`): a cada push em `main` (ou manualmente), repete a verificação e publica no GitHub Pages o mesmo site que passou nos testes.
 
 ### Fluxo de branches
 
@@ -165,13 +162,20 @@ Os testes no navegador abrem o site de produção como um visitante, no computad
 
 ## Galeria de pixel art
 
-Toda a arte é original, gerada por código e exportada em PNG (1x e @4x): frames, spritesheets, relíquias, props, cenas, capturas, peças da interface e paleta. Veja a galeria completa em [docs/pixel-art/README.md](docs/pixel-art/README.md).
+Toda a arte é original, gerada por código e exportada em PNG. Veja tudo em [docs/pixel-art/README.md](docs/pixel-art/README.md).
 
-| Retrato                                                                         | Cavaleiro andando                                             | Relíquia Node.js                                                  | Portal rúnico                                                              |
-| ------------------------------------------------------------------------------- | ------------------------------------------------------------- | ----------------------------------------------------------------- | -------------------------------------------------------------------------- |
-| ![Retrato do cavaleiro](docs/pixel-art/portrait/portrait/estatico/sheet@4x.png) | ![Cavaleiro andando](docs/pixel-art/knight/walk/sheet@4x.png) | ![Relíquia Node.js](docs/pixel-art/relics/node/glow/sheet@4x.png) | ![Portal rúnico ativo](docs/pixel-art/props/rune_gate/active/sheet@4x.png) |
+| Correndo                                                           | Descansando                                                        |
+| ------------------------------------------------------------------ | ------------------------------------------------------------------ |
+| ![Quadros do cavaleiro correndo](docs/pixel-art/knight/run@4x.png) | ![Quadros do cavaleiro sentado](docs/pixel-art/knight/rest@4x.png) |
 
-Pixel art por Guilherme Perondi, livre para reutilizar com crédito ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)).
+| Retrato                                                          | Corvo levantando voo                                                         | Túmulo com velas acesas                                                          |
+| ---------------------------------------------------------------- | ---------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| ![Retrato do cavaleiro](docs/pixel-art/portrait/portrait@4x.png) | ![Quadros do corvo levantando voo](docs/pixel-art/props/crow_takeoff@4x.png) | ![Quadros do túmulo com velas acesas](docs/pixel-art/props/hero_tomb-lit@4x.png) |
+
+## Licença
+
+- **Código:** [MIT](LICENSE), livre para usar e modificar, mantendo o aviso de autoria.
+- **Pixel art:** por Guilherme Perondi, livre para reutilizar com crédito ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)).
 
 ## Autor
 

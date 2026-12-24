@@ -6,3 +6,4 @@ playwright-report
 test-results
 .DS_Store
 .claude/
+docs/textos.md

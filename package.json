@@ -11,9 +11,9 @@
     "typecheck": "tsc -b",
     "format": "prettier --write .",
     "test": "vitest run",
-    "test:e2e": "vite build && playwright test",
-    "export:art": "node scripts/export-art.js",
-    "build:meta": "node scripts/build-meta-assets.js",
+    "test:e2e": "vite build && playwright test --config config/playwright.config.js",
+    "export:art": "node scripts/art/export-art.js",
+    "build:meta": "node scripts/art/build-meta-assets.js",
     "check": "npm run lint && npm run typecheck && npm run test && npm run build"
   },
   "devDependencies": {
@@ -31,5 +31,6 @@
   },
   "dependencies": {
     "@fontsource/press-start-2p": "^5.3.1"
-  }
+  },
+  "license": "MIT"
 }

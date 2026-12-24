@@ -1,7 +1,7 @@
 /* global CACHE_PREFIX, VERSION, FILES */
 /*
  * Service worker: depois da primeira visita, o site abre sem internet.
- * As constantes acima são escritas no build por scripts/offline-plugin.js.
+ * As constantes acima são escritas no build por scripts/build/offline-plugin.js.
  *
  * A página vem sempre da rede quando há internet; por isso ninguém fica preso a uma versão antiga.
  * Uma versão nova espera as abas do site fecharem para assumir: nada muda no meio do jogo.
