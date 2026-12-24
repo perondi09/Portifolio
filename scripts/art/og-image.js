@@ -6,7 +6,7 @@ import { SCENE_W, SCENE_H, RUINAS_FIRE, createRuinasScene } from '../../src/art/
 import { knight } from '../../src/art/sprites/knight.ts';
 import { pedestalSprite } from '../../src/art/sprites/props.ts';
 import { relics } from '../../src/art/sprites/relics.ts';
-import { groundShadow } from '../../src/game/rendering/drawing.js';
+import { groundShadow } from '../../src/game/rendering/drawing.ts';
 import { drawText } from './bitmap-font.js';
 import { createCtx } from './canvas-shim.js';
 import { encodePNG, upscale } from './png.js';

@@ -12,7 +12,7 @@ import {
   loadIntoGame,
   staleNotice,
   statusMessage,
-} from '../../../../src/game/projects/repoStatus.js';
+} from '../../../../src/game/projects/repoStatus.ts';
 
 /** Jogo falso: só registra as chamadas que o código de ligação faz. */
 function fakeGame() {

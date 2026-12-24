@@ -24,23 +24,32 @@ import { createPanels } from '../ui/panel/panels.js';
 import { createHud } from '../ui/hud/hud.js';
 import { createListMode } from '../ui/list/listMode.js';
 import { spriteIcon } from '../ui/shared/spriteIcon.js';
-import { FootDust } from './knight/FootDust.js';
-import { InteractionTimer } from './world/InteractionTimer.js';
-import { Knight } from './knight/Knight.js';
-import { RepoCatalog } from './projects/RepoCatalog.js';
-import { Rest } from './knight/Rest.js';
-import { WorldReactions } from './world/WorldReactions.js';
-import { findByHash, standBeside } from './world/deepLink.js';
-import { contactClass } from './entities/index.js';
-import { buildInteractables } from './world/interactables.js';
-import { campfireX } from './rendering/lighting.js';
-import { createRenderer } from './rendering/renderer.js';
-import { worldDt } from './rendering/sceneTime.js';
-import { reposForStack } from './projects/stackRepos.js';
-import { padLimit } from './knight/walkLimit.js';
-
-/** @import { Axis, Lang, Profile, RelicId, RepoStatus, StatusDetail, ZoneId } from '../types.ts' */
-/** @import { Interactable } from './entities/Interactable.js' */
+import { FootDust } from './knight/FootDust.ts';
+import { InteractionTimer } from './world/InteractionTimer.ts';
+import { Knight } from './knight/Knight.ts';
+import { RepoCatalog } from './projects/RepoCatalog.ts';
+import { Rest } from './knight/Rest.ts';
+import { WorldReactions } from './world/WorldReactions.ts';
+import { findByHash, standBeside } from './world/deepLink.ts';
+import { contactClass } from './entities/index.ts';
+import { buildInteractables } from './world/interactables.ts';
+import { campfireX } from './rendering/lighting.ts';
+import { createRenderer } from './rendering/renderer.ts';
+import { worldDt } from './rendering/sceneTime.ts';
+import { reposForStack } from './projects/stackRepos.ts';
+import { padLimit } from './knight/walkLimit.ts';
+import type {
+  Axis,
+  Lang,
+  Layout,
+  Profile,
+  RelicId,
+  RepoStatus,
+  StatusDetail,
+  Store,
+  ZoneId,
+} from '../types.ts';
+import type { Interactable } from './entities/Interactable.ts';
 
 const CAMERA_RATE = 6; // 1/s
 
@@ -51,10 +60,49 @@ const CAMERA_RATE = 6; // 1/s
  * `start()`. O conteúdo no idioma atual está em `profile`, `localizedFeatured()` e `localizedRepos()`.
  */
 export class Game {
-  /**
-   * @param {{canvas:HTMLCanvasElement, hudRoot:HTMLElement, listRoot:HTMLElement, panelRoot:HTMLElement, gameRoot:HTMLElement}} els
-   */
-  constructor({ canvas, hudRoot, listRoot, panelRoot, gameRoot }) {
+  canvas: HTMLCanvasElement;
+  gameRoot: HTMLElement;
+  listRoot: HTMLElement;
+  catalog: RepoCatalog;
+  interaction: InteractionTimer;
+  rest: Rest;
+  t: number;
+  store: Store;
+  profile: Profile;
+  notice: (() => string) | null;
+  motion: ReturnType<typeof createMotion>;
+  sound: ReturnType<typeof createSound>;
+  touch: boolean;
+  layout: Layout;
+  interactables: Interactable[];
+  knight: Knight;
+  dust: FootDust;
+  reactions: WorldReactions;
+  camX: number;
+  padLimit: number;
+  near: Interactable | null;
+  zoneId: ZoneId | '';
+  pendingLink: string;
+  input: InputManager;
+  renderer: ReturnType<typeof createRenderer>;
+  panels: ReturnType<typeof createPanels>;
+  hud: ReturnType<typeof createHud>;
+  list: ReturnType<typeof createListMode>;
+  loop: ReturnType<typeof createLoop>;
+
+  constructor({
+    canvas,
+    hudRoot,
+    listRoot,
+    panelRoot,
+    gameRoot,
+  }: {
+    canvas: HTMLCanvasElement;
+    hudRoot: HTMLElement;
+    listRoot: HTMLElement;
+    panelRoot: HTMLElement;
+    gameRoot: HTMLElement;
+  }) {
     this.canvas = canvas;
     this.gameRoot = gameRoot;
     this.listRoot = listRoot;
@@ -66,7 +114,6 @@ export class Game {
     this.store = createStore(window);
     setLang(detectLang(window, this.store));
     this.profile = profileFor(getLang());
-    /** @type {(() => string) | null} */
     this.notice = null;
     this.labelPage();
     this.motion = createMotion(window, this.store);
@@ -74,16 +121,13 @@ export class Game {
     this.touch = detectTouchDevice(window);
 
     this.layout = layoutWorld(0);
-    /** @type {Interactable[]} */
     this.interactables = buildInteractables(this.layout, this.profile, []);
     this.knight = new Knight(this.layout.spawnX);
     this.dust = new FootDust();
     this.reactions = new WorldReactions(this.layout);
     this.camX = 0;
     this.padLimit = 0;
-    /** @type {Interactable | null} */
     this.near = null;
-    /** @type {ZoneId | ''} */
     this.zoneId = '';
     this.pendingLink = window.location.hash; // link direto ainda por resolver; '' = nenhum
 
@@ -107,11 +151,8 @@ export class Game {
     this.listenToPage();
   }
 
-  /**
-   * Caixa de mensagem: aberta, o jogo não recebe teclas.
-   * @param {HTMLElement} root
-   */
-  createPanels(root) {
+  /** Caixa de mensagem: aberta, o jogo não recebe teclas. */
+  createPanels(root: HTMLElement) {
     return createPanels(root, {
       background: [this.gameRoot, this.listRoot],
       restoreFocus: this.canvas,
@@ -126,8 +167,7 @@ export class Game {
     });
   }
 
-  /** @param {HTMLElement} root */
-  createHud(root) {
+  createHud(root: HTMLElement) {
     const hud = createHud(root, {
       input: this.input,
       onToggleList: () => this.toggleList(),
@@ -145,14 +185,12 @@ export class Game {
     return hud;
   }
 
-  /** @param {HTMLElement} root */
-  createList(root) {
+  createList(root: HTMLElement) {
     return createListMode(root, this.profile, {
       onClose: () => this.toggleList(false),
       onToggleLang: () => this.setLanguage(otherLang()),
       iconFor: (type, key) => {
-        const sprite =
-          type === 'stack' ? relics[/** @type {RelicId} */ (key)] : contactClass(key).sprite;
+        const sprite = type === 'stack' ? relics[key as RelicId] : contactClass(key).sprite;
         return sprite ? spriteIcon(sprite, 'list-icon') : null;
       },
     });
@@ -179,9 +217,9 @@ export class Game {
   /**
    * Define os repositórios da API: só os de `profile.featuredRepos` viram túmulos; o modo lista mostra todos
    * (destaques primeiro) e o grimório informa quantos ficaram de fora.
-   * @param {unknown} list resposta de `loadRepos`; `normalizeRepos` confere cada item
+   * @param list resposta de `loadRepos`; `normalizeRepos` confere cada item
    */
-  setRepos(list) {
+  setRepos(list: unknown) {
     this.catalog.setRepos(list);
     this.relayout();
     if (!this.panels.isOpen() && !this.list.isOpen()) this.followLink();
@@ -193,19 +231,14 @@ export class Game {
    * 'loading' | 'ready' | 'error' — mensagem exibida enquanto não há repositórios.
    * Em 'error', `detail` = { message, url }: o texto do vazio e o link de saída para o GitHub
    * (um objeto nas catacumbas e no modo lista).
-   * @param {RepoStatus} status
-   * @param {StatusDetail | null} [detail]
    */
-  setReposStatus(status, detail = null) {
+  setReposStatus(status: RepoStatus, detail: StatusDetail | null = null) {
     this.catalog.setStatus(status, detail);
     this.list.setStatus(status, detail);
   }
 
-  /**
-   * Aviso pequeno e não bloqueante no HUD: função que devolve o texto no idioma atual; `null` limpa.
-   * @param {(() => string) | null} getText
-   */
-  setNotice(getText) {
+  /** Aviso pequeno e não bloqueante no HUD: função que devolve o texto no idioma atual; `null` limpa. */
+  setNotice(getText: (() => string) | null) {
     this.notice = getText;
     this.hud.setNotice(getText?.() ?? null);
   }
@@ -220,11 +253,8 @@ export class Game {
     return this.catalog.ordered().map((repo) => localizeRepo(repo, getLang()));
   }
 
-  /**
-   * Troca o idioma sem recarregar, salva a escolha e reescreve tudo o que tem texto.
-   * @param {Lang} lang
-   */
-  setLanguage(lang) {
+  /** Troca o idioma sem recarregar, salva a escolha e reescreve tudo o que tem texto. */
+  setLanguage(lang: Lang) {
     if (lang === getLang()) return;
     setLang(lang);
     this.store.write(LANG_KEY, getLang());
@@ -249,8 +279,8 @@ export class Game {
   /** Refaz os objetos do mundo; quem guardava um objeto antigo passa a apontar para o novo. */
   rebuildInteractables() {
     this.interactables = buildInteractables(this.layout, this.profile, this.localizedFeatured());
-    /** @type {(old: Interactable | null) => Interactable | null} */
-    const renewed = (old) => old && (this.interactables.find((it) => it.id === old.id) ?? old);
+    const renewed = (old: Interactable | null): Interactable | null =>
+      old && (this.interactables.find((it) => it.id === old.id) ?? old);
     this.near = renewed(this.near);
     this.rest.target = renewed(this.rest.target);
     this.interaction.target = renewed(this.interaction.target);
@@ -323,8 +353,7 @@ export class Game {
     this.render();
   }
 
-  /** @param {boolean} [force] */
-  toggleList(force) {
+  toggleList(force?: boolean) {
     const open = force ?? !this.list.isOpen();
     if (open === this.list.isOpen()) return;
     if (open) {
@@ -346,8 +375,7 @@ export class Game {
     this.hud.setListOpen(open);
   }
 
-  /** @param {number} dt */
-  update(dt) {
+  update(dt: number) {
     this.t += worldDt(this.motion.mode, dt);
     const k = this.knight;
     const axis = this.input.axis();
@@ -376,11 +404,8 @@ export class Game {
     this.updateCamera(dt);
   }
 
-  /**
-   * Direção em que o cavaleiro anda: a do descanso manda; no meio de uma interação, ele fica parado.
-   * @param {Axis} axis
-   */
-  walkDirection(axis) {
+  /** Direção em que o cavaleiro anda: a do descanso manda; no meio de uma interação, ele fica parado. */
+  walkDirection(axis: Axis) {
     if (this.rest.active) return this.rest.axis();
     return this.interaction.active ? 0 : axis;
   }
@@ -393,18 +418,14 @@ export class Game {
     this.hud.showZone(this.profile.zones[zone.id]);
   }
 
-  /**
-   * Leva adiante o descanso ou a interação em curso ou, sem nenhum, começa o que foi pedido.
-   * @param {number} dt
-   */
-  updateInteraction(dt) {
+  /** Leva adiante o descanso ou a interação em curso ou, sem nenhum, começa o que foi pedido. */
+  updateInteraction(dt: number) {
     const asked = this.input.consumeInteract() && this.near !== null && !this.panels.isOpen();
     if (this.rest.active) {
       this.updateRest(dt, asked);
       return;
     }
-    if (asked && !this.interaction.active)
-      this.startInteraction(/** @type {Interactable} */ (this.near));
+    if (asked && !this.interaction.active) this.startInteraction(this.near as Interactable);
     if (this.rest.active) return;
     if (this.interaction.active) {
       const done = this.interaction.tick(dt);
@@ -414,20 +435,14 @@ export class Game {
     }
   }
 
-  /**
-   * A caixa abre quando ele senta e, já sentado, a cada novo pedido.
-   * @param {number} dt
-   * @param {boolean} asked
-   */
-  updateRest(dt, asked) {
+  /** A caixa abre quando ele senta e, já sentado, a cada novo pedido. */
+  updateRest(dt: number, asked: boolean) {
     const again = asked && this.rest.settled;
-    if (this.rest.tick(dt, this.knight) || again)
-      this.openPanel(/** @type {Interactable} */ (this.rest.target));
+    if (this.rest.tick(dt, this.knight) || again) this.openPanel(this.rest.target as Interactable);
     if (!this.rest.seated) this.knight.setLocomotionAnim();
   }
 
-  /** @param {Interactable} target */
-  startInteraction(target) {
+  startInteraction(target: Interactable) {
     if (target.restsKnight) {
       this.rest.start(target, this.knight);
       return;
@@ -437,8 +452,7 @@ export class Game {
     this.knight.setAnim('interact');
   }
 
-  /** @param {number} dt */
-  updateSound(dt) {
+  updateSound(dt: number) {
     const [, , torre] = this.layout.zones;
     const place = {
       zoneId: this.zoneId,
@@ -449,16 +463,14 @@ export class Game {
     this.sound.update(dt, soundMix(place));
   }
 
-  /** @param {number} dt */
-  updateCamera(dt) {
+  updateCamera(dt: number) {
     const viewW = this.renderer.viewport.viewW;
     const target = cameraTarget(this.camX, this.knight.x, viewW);
     const rate = this.reducedMotion ? Infinity : CAMERA_RATE;
     this.camX = followCamera(this.camX, target, dt, rate, viewW, this.layout.width);
   }
 
-  /** @param {Interactable} interactable */
-  openPanel(interactable) {
+  openPanel(interactable: Interactable) {
     const content = interactable.panelContent({
       profile: this.profile,
       moreInfo: () => this.catalog.moreInfo(),

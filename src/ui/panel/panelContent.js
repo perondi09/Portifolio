@@ -4,8 +4,8 @@
  */
 import { captureFor } from '../../art/captures.ts';
 import { safeUrl, safeWebUrl } from '../../engine/interactions.ts';
-import { remainingLabel } from '../../game/projects/featured.js';
-import { REPOS_URL, genericError } from '../../game/projects/repoStatus.js';
+import { remainingLabel } from '../../game/projects/featured.ts';
+import { REPOS_URL, genericError } from '../../game/projects/repoStatus.ts';
 import { locale, t, tn } from '../../i18n/index.ts';
 
 /** @import { ButtonVariant, Contact, LinkButton, MoreInfo, PageButton, PanelContent, PanelHeader, Profile, Repo, Stack, StackRepos } from '../../types.ts' */

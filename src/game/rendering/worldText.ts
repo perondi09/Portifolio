@@ -3,8 +3,8 @@ import { TEXT_MARGIN, labelSizes, wrapText } from '../../engine/labels.ts';
 import { promptText } from '../../engine/interactions.ts';
 import { clamp } from '../../engine/math.ts';
 import { DOOR_KEEPOUT } from '../../engine/world.ts';
-import { GRAVESTONE_X } from '../world/interactables.js';
-import { statusMessage } from '../projects/repoStatus.js';
+import { GRAVESTONE_X } from '../world/interactables.ts';
+import { statusMessage } from '../projects/repoStatus.ts';
 import {
   LABEL_DY,
   PLATE_ALPHA,
@@ -13,13 +13,13 @@ import {
   PROMPT_DY,
   calloutBox,
   promptAlpha,
-} from './spacing.js';
+} from './spacing.ts';
+import type { Box, Ctx2D, FrameState, Layout, Viewport } from '../../types.ts';
+import type { Interactable } from '../entities/Interactable.ts';
 
-/** @import { Box, Ctx2D, FrameState, Layout, Viewport } from '../../types.ts' */
-/** @import { Interactable } from '../entities/Interactable.js' */
-
-/** @typedef {{ ctx: Ctx2D, vp: Viewport, camX: number }} View onde se desenha */
-/** @typedef {ReturnType<typeof labelSizes>} Sizes */
+/** onde se desenha */
+export type View = { ctx: Ctx2D; vp: Viewport; camX: number };
+export type Sizes = ReturnType<typeof labelSizes>;
 
 const FONT = '"Press Start 2P", monospace';
 
@@ -32,12 +32,20 @@ const LINE_HEIGHT_SMALL = 1.6;
 
 /**
  * Texto com a fonte pixel na resolução da tela, com sombra de 1 "pixel" ou contorno completo.
- * @param {View} view
- * @param {string} str
- * @param {{ x: number, y: number, size: number, color: string, alpha?: number, outline?: boolean }} style
- *  `x`/`y` em coordenadas do mundo; `size` em px de tela
+ * @param style `x`/`y` em coordenadas do mundo; `size` em px de tela
  */
-function paintText({ ctx, vp, camX }, str, { x, y, size, color, alpha = 1, outline = false }) {
+function paintText(
+  { ctx, vp, camX }: View,
+  str: string,
+  {
+    x,
+    y,
+    size,
+    color,
+    alpha = 1,
+    outline = false,
+  }: { x: number; y: number; size: number; color: string; alpha?: number; outline?: boolean },
+) {
   const sx = Math.round((x - camX) * vp.scale);
   const sy = Math.round(vp.offsetY + y * vp.scale);
   const o = Math.max(1, Math.round(size / 8));
@@ -59,13 +67,8 @@ function paintText({ ctx, vp, camX }, str, { x, y, size, color, alpha = 1, outli
   ctx.restore();
 }
 
-/**
- * Nome e cargo sobre a lápide (ruínas).
- * @param {View} view
- * @param {FrameState} s
- * @param {Sizes} sizes
- */
-function drawHeading(view, s, { big, small }) {
+/** Nome e cargo sobre a lápide (ruínas). */
+function drawHeading(view: View, s: FrameState, { big, small }: Sizes) {
   const [ruinas] = s.layout.zones;
   const x = ruinas.x + GRAVESTONE_X;
   const { name, title } = s.profile;
@@ -74,12 +77,8 @@ function drawHeading(view, s, { big, small }) {
   paintText(view, title, { x, y: titleY, size: small, color: PALETTE.y, outline: true });
 }
 
-/**
- * Placa atrás do texto: face escura (legível sobre nichos e caveiras), fio de bronze e quinas recortadas.
- * @param {View} view
- * @param {Box} box
- */
-function paintPlate({ ctx, vp, camX }, box) {
+/** Placa atrás do texto: face escura (legível sobre nichos e caveiras), fio de bronze e quinas recortadas. */
+function paintPlate({ ctx, vp, camX }: View, box: Box) {
   const px = Math.max(1, Math.round(vp.scale));
   const l = Math.round((box.l - camX) * vp.scale);
   const t = Math.round(vp.offsetY + box.t * vp.scale);
@@ -98,12 +97,8 @@ function paintPlate({ ctx, vp, camX }, box) {
   ctx.restore();
 }
 
-/**
- * Quebra no menor número de linhas que cabem em `max` caracteres, com larguras parecidas.
- * @param {string} str
- * @param {number} max
- */
-function balancedLines(str, max) {
+/** Quebra no menor número de linhas que cabem em `max` caracteres, com larguras parecidas. */
+function balancedLines(str: string, max: number) {
   let lines = wrapText(str, max);
   for (let m = max - 1; m > 0; m--) {
     const narrower = wrapText(str, m);
@@ -116,11 +111,12 @@ function balancedLines(str, max) {
 /**
  * Aviso dos projetos (carregando, erro ou nenhum): linhas e placa, em px nativos do mundo. Fica no meio
  * das catacumbas e acompanha a janela visível, mas nunca passa por cima das portas.
- * @param {Omit<View, 'ctx'>} view
- * @param {Pick<Layout, 'zones'>} layout
- * @param {string} message
  */
-export function statusPlate({ vp, camX }, layout, message) {
+export function statusPlate(
+  { vp, camX }: Omit<View, 'ctx'>,
+  layout: Pick<Layout, 'zones'>,
+  message: string,
+) {
   const { small } = labelSizes(vp.scale, vp.dpr);
   const [, cat] = layout.zones;
   const charW = small / vp.scale;
@@ -141,32 +137,23 @@ export function statusPlate({ vp, camX }, layout, message) {
       l: x - half,
       r: x + half,
       t: STATUS_Y - charW - PLATE_PAD_Y,
-      b: /** @type {{ y: number }} */ (lines.at(-1)).y + PLATE_PAD_Y,
+      b: (lines.at(-1) as { y: number }).y + PLATE_PAD_Y,
     },
   };
 }
 
-/**
- * Mensagem do estado vazio das catacumbas, na mesma placa dos rótulos.
- * @param {View} view
- * @param {FrameState} s
- */
-function drawEmptyCatacombs(view, s) {
+/** Mensagem do estado vazio das catacumbas, na mesma placa dos rótulos. */
+function drawEmptyCatacombs(view: View, s: FrameState) {
   const message = statusMessage(s.reposStatus, s.reposMessage);
   const { box, lines } = statusPlate(view, s.layout, message);
   paintPlate(view, box);
   for (const { text, ...style } of lines) paintText(view, text, { ...style, color: PALETTE.x });
 }
 
-/**
- * Rótulo e aviso ("E: abrir") sobre o objeto ao alcance.
- * @param {View} view
- * @param {FrameState} s
- * @param {Sizes} sizes
- */
-function drawCallout(view, s, { small }) {
+/** Rótulo e aviso ("E: abrir") sobre o objeto ao alcance. */
+function drawCallout(view: View, s: FrameState, { small }: Sizes) {
   const { vp } = view;
-  const it = /** @type {Interactable} */ (s.near);
+  const it = s.near as Interactable;
   const { gateStep } = s.layout;
   paintPlate(view, calloutBox(it, { scale: vp.scale, dpr: vp.dpr, touch: s.touch, gateStep }));
   const line = { x: it.x, size: small };
@@ -183,14 +170,8 @@ function drawCallout(view, s, { small }) {
   });
 }
 
-/**
- * Todos os textos do mundo, por cima da cena já ampliada.
- * @param {Ctx2D} ctx
- * @param {Viewport} vp
- * @param {FrameState} s
- * @param {number} camX
- */
-export function drawLabels(ctx, vp, s, camX) {
+/** Todos os textos do mundo, por cima da cena já ampliada. */
+export function drawLabels(ctx: Ctx2D, vp: Viewport, s: FrameState, camX: number) {
   const view = { ctx, vp, camX };
   const sizes = labelSizes(vp.scale, vp.dpr);
   drawHeading(view, s, sizes);

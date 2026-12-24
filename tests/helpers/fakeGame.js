@@ -1,13 +1,13 @@
 import { vi } from 'vitest';
 import { profileFor } from '../../src/data/localize.ts';
 import { layoutWorld } from '../../src/engine/world.ts';
-import { FootDust } from '../../src/game/knight/FootDust.js';
-import { InteractionTimer } from '../../src/game/world/InteractionTimer.js';
-import { Knight } from '../../src/game/knight/Knight.js';
-import { RepoCatalog } from '../../src/game/projects/RepoCatalog.js';
-import { Rest } from '../../src/game/knight/Rest.js';
-import { WorldReactions } from '../../src/game/world/WorldReactions.js';
-import { buildInteractables } from '../../src/game/world/interactables.js';
+import { FootDust } from '../../src/game/knight/FootDust.ts';
+import { InteractionTimer } from '../../src/game/world/InteractionTimer.ts';
+import { Knight } from '../../src/game/knight/Knight.ts';
+import { RepoCatalog } from '../../src/game/projects/RepoCatalog.ts';
+import { Rest } from '../../src/game/knight/Rest.ts';
+import { WorldReactions } from '../../src/game/world/WorldReactions.ts';
+import { buildInteractables } from '../../src/game/world/interactables.ts';
 
 export const VIEW_W = 320;
 

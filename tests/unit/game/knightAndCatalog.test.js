@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { profile } from '../../../src/data/profile.ts';
-import { InteractionTimer } from '../../../src/game/world/InteractionTimer.js';
-import { Knight } from '../../../src/game/knight/Knight.js';
-import { RepoCatalog } from '../../../src/game/projects/RepoCatalog.js';
-import { REPOS_URL } from '../../../src/game/projects/repoStatus.js';
+import { InteractionTimer } from '../../../src/game/world/InteractionTimer.ts';
+import { Knight } from '../../../src/game/knight/Knight.ts';
+import { RepoCatalog } from '../../../src/game/projects/RepoCatalog.ts';
+import { REPOS_URL } from '../../../src/game/projects/repoStatus.ts';
 
 describe('Knight', () => {
   it('anda, vira o rosto e para por inércia', () => {

@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { computeViewport } from '../../../../src/engine/viewport.ts';
 import { layoutWorld } from '../../../../src/engine/world.ts';
-import { MAX_LEFT_LIMIT, padLimit } from '../../../../src/game/knight/walkLimit.js';
-import { buildInteractables } from '../../../../src/game/world/interactables.js';
+import { MAX_LEFT_LIMIT, padLimit } from '../../../../src/game/knight/walkLimit.ts';
+import { buildInteractables } from '../../../../src/game/world/interactables.ts';
 import { profile } from '../../../../src/data/profile.ts';
 
 const pad = (cssH, size = 56) => ({ right: 138, top: cssH - 14 - size });

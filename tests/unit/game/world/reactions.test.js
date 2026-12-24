@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { layoutWorld } from '../../../../src/engine/world.ts';
 import { profileFor } from '../../../../src/data/localize.ts';
-import { Game } from '../../../../src/game/Game.js';
-import { WorldReactions } from '../../../../src/game/world/WorldReactions.js';
-import { buildInteractables } from '../../../../src/game/world/interactables.js';
-import { calloutBox } from '../../../../src/game/rendering/spacing.js';
+import { Game } from '../../../../src/game/Game.ts';
+import { WorldReactions } from '../../../../src/game/world/WorldReactions.ts';
+import { buildInteractables } from '../../../../src/game/world/interactables.ts';
+import { calloutBox } from '../../../../src/game/rendering/spacing.ts';
 import { crow as crowSprite } from '../../../../src/art/sprites/index.ts';
 import { fakeGame } from '../../../helpers/fakeGame.js';
 import { overlaps } from '../../../helpers/layout.js';

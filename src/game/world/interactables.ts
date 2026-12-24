@@ -1,9 +1,8 @@
 import { CAMPFIRE_X, TILE_W, RELIC_X, CONTACT_X } from '../../engine/world.ts';
 import { t } from '../../i18n/index.ts';
-import { Bonfire, Gravestone, Grimoire, Relic, Tomb, contactClass } from '../entities/index.js';
-
-/** @import { Layout, Profile, Repo } from '../../types.ts' */
-/** @import { Interactable } from '../entities/Interactable.js' */
+import { Bonfire, Gravestone, Grimoire, Relic, Tomb, contactClass } from '../entities/index.ts';
+import type { Layout, Profile, Repo } from '../../types.ts';
+import type { Interactable } from '../entities/Interactable.ts';
 
 /**
  * Posição da lápide com o nome, dentro do 1º tile das ruínas: logo à direita de quem nasce ao lado da
@@ -14,15 +13,14 @@ export const GRAVESTONE_X = 232;
 /**
  * Monta a lista de objetos interativos a partir do layout, do perfil e dos repositórios em destaque, com
  * os rótulos no idioma atual. Sem DOM: usada pelo jogo e testável em Node.
- * @param {Layout} layout
- * @param {Profile} profile
- * @param {Repo[]} [featured]
- * @returns {Interactable[]}
  */
-export function buildInteractables(layout, profile, featured = []) {
+export function buildInteractables(
+  layout: Layout,
+  profile: Profile,
+  featured: Repo[] = [],
+): Interactable[] {
   const [ruinas, , torre] = layout.zones;
-  /** @type {Interactable[]} */
-  const list = [
+  const list: Interactable[] = [
     new Gravestone({
       id: 'about',
       zone: 'ruinas',

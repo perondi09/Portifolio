@@ -1,24 +1,26 @@
 import { PUDDLES } from '../../art/scenes/torre.ts';
 import { GROUND_Y } from '../../engine/world.ts';
-
-/** @import { Layout, Side, ZoneId } from '../../types.ts' */
+import type { Layout, Side, ZoneId } from '../../types.ts';
 
 /**
  * O que o cenário faz quando o cavaleiro passa: o corvo de enfeite levanta voo, a grama dobra e a poça
- * ondula. Só guarda e avança o estado (o desenho fica em `reactionArt.js`); não muda objeto nenhum de lugar.
+ * ondula. Só guarda e avança o estado (o desenho fica em `reactionArt.ts`); não muda objeto nenhum de lugar.
  * O corvo do GitHub é um contato: não está aqui e nunca sai do pedestal.
  */
 
-/** @typedef {{ x: number, y: number, away?: Side }} Perch */
-/** @typedef {{ x: number, y: number, shape: number, bend: number, speed: number }} Tuft */
-/** @typedef {{ x: number, y: number, half: number }} Puddle */
-/** @typedef {{ active: boolean, age: number, x: number, puddle: Puddle | null, small: boolean }} Ripple */
+export type Perch = { x: number; y: number; away?: Side };
+export type Tuft = { x: number; y: number; shape: number; bend: number; speed: number };
+export type Puddle = { x: number; y: number; half: number };
+export type Ripple = {
+  active: boolean;
+  age: number;
+  x: number;
+  puddle: Puddle | null;
+  small: boolean;
+};
 
-/**
- * Poleiros: `x` a partir do começo da zona, `y` = linha em que as patas encostam. `away` fixa o lado da fuga.
- * @type {({ zone: ZoneId } & Perch)[]}
- */
-const PERCHES = [
+/** Poleiros: `x` a partir do começo da zona, `y` = linha em que as patas encostam. `away` fixa o lado da fuga. */
+const PERCHES: ({ zone: ZoneId } & Perch)[] = [
   { zone: 'ruinas', x: 281, y: 148 },
   { zone: 'torre', x: 73, y: 60, away: 1 },
 ];
@@ -44,21 +46,23 @@ const RIPPLES = 6;
 export const RIPPLE_LIFE = 0.9; // s
 
 class DecorativeCrow {
-  /** @param {Perch} home */
-  constructor(home) {
+  home: Perch;
+  facing: Side;
+  flight = 0;
+  leaving = false;
+  waited = 0;
+  dir: Side = 1;
+
+  constructor(home: Perch) {
     this.home = home;
-    /** @type {Side} */
     this.facing = 1;
     this.settle();
   }
 
   settle() {
-    /** @type {number} */
     this.flight = 0; // s de voo desde o poleiro; a volta percorre o mesmo caminho ao contrário
     this.leaving = false;
-    /** @type {number} */
     this.waited = 0;
-    /** @type {Side} */
     this.dir = 1;
   }
 
@@ -78,28 +82,18 @@ class DecorativeCrow {
     return this.home.y - (34 * this.flight + 12 * this.flight ** 2);
   }
 
-  /**
-   * @param {number} dt
-   * @param {number} knightX
-   * @param {boolean} calm
-   */
-  tick(dt, knightX, calm) {
+  tick(dt: number, knightX: number, calm: boolean) {
     const dx = knightX - this.home.x;
     const dist = Math.abs(dx);
     if (calm) this.settle();
     else this.decide(dt, dx, dist);
     if (this.leaving) this.flight = Math.min(FLIGHT, this.flight + dt);
     else this.flight = Math.max(0, this.flight - dt * RETURN_RATE);
-    if (this.flying) this.facing = /** @type {Side} */ (this.leaving ? this.dir : -this.dir);
-    else if (dist < NOTICE && dist > 2) this.facing = /** @type {Side} */ (Math.sign(dx));
+    if (this.flying) this.facing = (this.leaving ? this.dir : -this.dir) as Side;
+    else if (dist < NOTICE && dist > 2) this.facing = Math.sign(dx) as Side;
   }
 
-  /**
-   * @param {number} dt
-   * @param {number} dx
-   * @param {number} dist
-   */
-  decide(dt, dx, dist) {
+  decide(dt: number, dx: number, dist: number) {
     if (dist < SCARE) {
       if (!this.flying) this.dir = this.home.away ?? (dx > 0 ? -1 : 1);
       this.leaving = true;
@@ -111,13 +105,8 @@ class DecorativeCrow {
   }
 }
 
-/**
- * Mola amortecida: a perna empurra o tufo e, solto, ele balança até parar. `bend` vai de -1 a 1.
- * @param {Tuft} tuft
- * @param {number} dt
- * @param {{ x: number, vx: number }} knight
- */
-function tickTuft(tuft, dt, { x, vx }) {
+/** Mola amortecida: a perna empurra o tufo e, solto, ele balança até parar. `bend` vai de -1 a 1. */
+function tickTuft(tuft: Tuft, dt: number, { x, vx }: { x: number; vx: number }) {
   const gap = tuft.x - x;
   const push = Math.max(0, 1 - Math.abs(gap) / REACH);
   if (push === 0 && tuft.bend === 0 && tuft.speed === 0) return;
@@ -136,20 +125,22 @@ function tickTuft(tuft, dt, { x, vx }) {
 }
 
 export class WorldReactions {
-  /** @param {Pick<Layout, 'zones'>} layout */
-  constructor(layout) {
+  crows: DecorativeCrow[];
+  tufts: Tuft[];
+  puddles: Puddle[];
+  ripples: Ripple[];
+  nextRipple: number;
+
+  constructor(layout: Pick<Layout, 'zones'>) {
     const start = Object.fromEntries(layout.zones.map(({ id, x }) => [id, x]));
     this.crows = PERCHES.map(
       ({ zone, x, y, away }) => new DecorativeCrow({ x: start[zone] + x, y, away }),
     );
-    /** @type {Tuft[]} */
     this.tufts = Object.entries(TUFTS).flatMap(([zone, xs]) =>
       xs.map((x, i) => ({ x: start[zone] + x, y: GROUND_Y + 2, shape: i, bend: 0, speed: 0 })),
     );
-    /** @type {Puddle[]} */
     this.puddles = PUDDLES.map(([x, y, half]) => ({ x: start.torre + x, y, half }));
     // número fixo de ondas: a mais antiga dá lugar à nova
-    /** @type {Ripple[]} */
     this.ripples = Array.from({ length: RIPPLES }, () => ({
       active: false,
       age: 0,
@@ -161,11 +152,11 @@ export class WorldReactions {
   }
 
   /**
-   * @param {number} dt segundos do mundo; 0 (tudo parado) não muda nada
-   * @param {{x:number, vx:number, step:boolean, calm:boolean}} knight `step`: um pé tocou o chão agora;
-   *   `calm`: movimento reduzido, só com a grama e a onda pequena
+   * @param dt segundos do mundo; 0 (tudo parado) não muda nada
+   * @param knight `step`: um pé tocou o chão agora;
+   * `calm`: movimento reduzido, só com a grama e a onda pequena
    */
-  tick(dt, knight) {
+  tick(dt: number, knight: { x: number; vx: number; step: boolean; calm: boolean }) {
     if (dt <= 0) return;
     for (const crow of this.crows) crow.tick(dt, knight.x, knight.calm);
     for (const tuft of this.tufts) tickTuft(tuft, dt, knight);
@@ -176,8 +167,7 @@ export class WorldReactions {
     if (knight.step) this.splash(knight);
   }
 
-  /** @param {{ x: number, calm: boolean }} knight */
-  splash({ x, calm }) {
+  splash({ x, calm }: { x: number; calm: boolean }) {
     const puddle = this.puddles.find((p) => Math.abs(x - p.x) < p.half - 1);
     if (!puddle) return;
     const ripple = this.ripples[this.nextRipple];

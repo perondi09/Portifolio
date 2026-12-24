@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { profile } from '../../../../src/data/profile.ts';
-import { orderWithFeatured } from '../../../../src/game/projects/featured.js';
+import { orderWithFeatured } from '../../../../src/game/projects/featured.ts';
 import { normalizeRepos } from '../../../../src/data/normalizeRepos.ts';
-import { MAX_STACK_REPOS, reposForStack } from '../../../../src/game/projects/stackRepos.js';
+import { MAX_STACK_REPOS, reposForStack } from '../../../../src/game/projects/stackRepos.ts';
 
 // repositórios públicos reais (nome, linguagem, tópicos, fork), na ordem da API
 const REAL = [

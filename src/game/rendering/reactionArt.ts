@@ -1,14 +1,14 @@
 import { PALETTE } from '../../art/palette.ts';
 import { animFrame } from '../../art/render.ts';
 import { crow, crowTakeoff } from '../../art/sprites/index.ts';
-import { blit } from './drawing.js';
-import { RIPPLE_LIFE } from '../world/WorldReactions.js';
+import { blit } from './drawing.ts';
+import { RIPPLE_LIFE } from '../world/WorldReactions.ts';
+import type { Ctx2D } from '../../types.ts';
+import type { Puddle, Ripple, Tuft, WorldReactions } from '../world/WorldReactions.ts';
 
-/** @import { Ctx2D } from '../../types.ts' */
-/** @import { Puddle, Ripple, Tuft, WorldReactions } from '../world/WorldReactions.js' */
-
-/** @typedef {(x: number, half: number) => boolean} IsVisible */
-/** @typedef {Ripple & { puddle: Puddle }} ActiveRipple uma onda acesa tem sempre a sua poça */
+export type IsVisible = (x: number, half: number) => boolean;
+/** uma onda acesa tem sempre a sua poça */
+export type ActiveRipple = Ripple & { puddle: Puddle };
 
 const TAKE_OFF = 0.12; // s com a asa aberta no poleiro, antes de voar e ao pousar
 const WING_POSE = 2; // quadro do corvo pousado com a asa erguida
@@ -54,14 +54,13 @@ const DROPS = [
 ];
 const GRAVITY = 150; // px/s²
 
-/**
- * Corvos de enfeite, pousados ou em voo.
- * @param {Ctx2D} ctx
- * @param {WorldReactions['crows']} crows
- * @param {number} t
- * @param {IsVisible} isVisible
- */
-export function paintCrows(ctx, crows, t, isVisible) {
+/** Corvos de enfeite, pousados ou em voo. */
+export function paintCrows(
+  ctx: Ctx2D,
+  crows: WorldReactions['crows'],
+  t: number,
+  isVisible: IsVisible,
+) {
   for (const c of crows) {
     if (c.gone || !isVisible(c.x, crow.width / 2)) continue;
     const flip = c.facing < 0;
@@ -82,13 +81,8 @@ export function paintCrows(ctx, crows, t, isVisible) {
   }
 }
 
-/**
- * Tufos de capim, cada lâmina curvada a partir da raiz.
- * @param {Ctx2D} ctx
- * @param {Tuft[]} tufts
- * @param {IsVisible} isVisible
- */
-export function paintTufts(ctx, tufts, isVisible) {
+/** Tufos de capim, cada lâmina curvada a partir da raiz. */
+export function paintTufts(ctx: Ctx2D, tufts: Tuft[], isVisible: IsVisible) {
   for (const tuft of tufts) {
     if (!isVisible(tuft.x, 10)) continue;
     for (const [dx, height, lean] of TUFT_SHAPES[tuft.shape % TUFT_SHAPES.length]) {
@@ -107,11 +101,8 @@ export function paintTufts(ctx, tufts, isVisible) {
   }
 }
 
-/**
- * Cristas que se afastam do pé para os dois lados, cortadas na borda da poça.
- * @type {(ctx: Ctx2D, ripple: ActiveRipple, radius: number, color: string) => void}
- */
-function paintCrests(ctx, { x, puddle }, radius, color) {
+/** Cristas que se afastam do pé para os dois lados, cortadas na borda da poça. */
+function paintCrests(ctx: Ctx2D, { x, puddle }: ActiveRipple, radius: number, color: string): void {
   ctx.fillStyle = color;
   for (const [dy, spread, width] of CRESTS) {
     const edge = puddle.half * Math.sqrt(1 - (dy / 3) ** 2);
@@ -123,8 +114,7 @@ function paintCrests(ctx, { x, puddle }, radius, color) {
   }
 }
 
-/** @type {(ctx: Ctx2D, ripple: ActiveRipple) => void} */
-function paintDrops(ctx, { x, age, puddle }) {
+function paintDrops(ctx: Ctx2D, { x, age, puddle }: ActiveRipple): void {
   ctx.fillStyle = PALETTE.l;
   for (const [vx, vy] of DROPS) {
     const up = vy * age - (GRAVITY / 2) * age * age;
@@ -132,20 +122,15 @@ function paintDrops(ctx, { x, age, puddle }) {
   }
 }
 
-/**
- * Passos nas poças: uma onda curta no movimento reduzido; duas, com gotas, no completo.
- * @param {Ctx2D} ctx
- * @param {Ripple[]} ripples
- * @param {IsVisible} isVisible
- */
-export function paintRipples(ctx, ripples, isVisible) {
+/** Passos nas poças: uma onda curta no movimento reduzido; duas, com gotas, no completo. */
+export function paintRipples(ctx: Ctx2D, ripples: Ripple[], isVisible: IsVisible) {
   for (const ripple of ripples) {
     if (!ripple.active || !isVisible(ripple.x, RIPPLE_R)) continue;
     const k = ripple.age / RIPPLE_LIFE;
     const radius = 2 + (ripple.small ? SMALL_RIPPLE_R : RIPPLE_R) * k;
-    paintCrests(ctx, /** @type {ActiveRipple} */ (ripple), radius, k < 0.6 ? PALETTE.l : PALETTE.b);
+    paintCrests(ctx, ripple as ActiveRipple, radius, k < 0.6 ? PALETTE.l : PALETTE.b);
     if (ripple.small) continue;
-    if (k > 0.3) paintCrests(ctx, /** @type {ActiveRipple} */ (ripple), radius * 0.45, PALETTE.b);
-    paintDrops(ctx, /** @type {ActiveRipple} */ (ripple));
+    if (k > 0.3) paintCrests(ctx, ripple as ActiveRipple, radius * 0.45, PALETTE.b);
+    paintDrops(ctx, ripple as ActiveRipple);
   }
 }

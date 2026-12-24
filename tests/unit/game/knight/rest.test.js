@@ -2,9 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { profile } from '../../../../src/data/profile.ts';
 import { nearestInteractable } from '../../../../src/engine/interactions.ts';
 import { CAMPFIRE_X, layoutWorld } from '../../../../src/engine/world.ts';
-import { Knight } from '../../../../src/game/knight/Knight.js';
-import { REST_DISTANCE, Rest } from '../../../../src/game/knight/Rest.js';
-import { buildInteractables } from '../../../../src/game/world/interactables.js';
+import { Knight } from '../../../../src/game/knight/Knight.ts';
+import { REST_DISTANCE, Rest } from '../../../../src/game/knight/Rest.ts';
+import { buildInteractables } from '../../../../src/game/world/interactables.ts';
 
 const layout = layoutWorld(0);
 const items = buildInteractables(layout, profile, []);

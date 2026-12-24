@@ -1,4 +1,4 @@
-import { statusMessage } from '../../game/projects/repoStatus.js';
+import { statusMessage } from '../../game/projects/repoStatus.ts';
 import { t } from '../../i18n/index.ts';
 import { buttonEl, el } from '../shared/dom.js';
 import { compactItem, featuredItem, linkRow, listLink } from './listItems.js';

@@ -17,7 +17,7 @@ beforeAll(async () => {
   ({ createPanels } = await import('../../../../src/ui/panel/panels.js'));
   ({ helpHints, repoContent } = await import('../../../../src/ui/panel/panelContent.js'));
   ({ renderPanel } = await import('../../../../src/ui/panel/panelView.js'));
-  ({ Tomb } = await import('../../../../src/game/entities/index.js'));
+  ({ Tomb } = await import('../../../../src/game/entities/index.ts'));
 });
 afterEach(() => setLang('pt'));
 

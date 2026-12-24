@@ -5,16 +5,14 @@
  */
 import { labelSizes } from '../../engine/labels.ts';
 import { promptText } from '../../engine/interactions.ts';
-
-/** @import { Box } from '../../types.ts' */
-/** @import { Interactable } from '../entities/Interactable.js' */
+import type { Box } from '../../types.ts';
+import type { Interactable } from '../entities/Interactable.ts';
 
 /** Placa atrás do texto do mundo e piscar do aviso: texto sempre legível (contraste ≥ 4,5:1). */
 export const PLATE_ALPHA = 0.94;
 export const PROMPT_BLINK_MIN = 0.75;
 const BLINK_HALF = (1 - PROMPT_BLINK_MIN) / 2;
-/** @type {(t: number) => number} */
-export const promptAlpha = (t) => 1 - BLINK_HALF + BLINK_HALF * Math.sin(t * 6);
+export const promptAlpha = (t: number): number => 1 - BLINK_HALF + BLINK_HALF * Math.sin(t * 6);
 
 /** Distância (px nativos) do topo do objeto à linha-base do rótulo e à do aviso. */
 export const LABEL_DY = 14;
@@ -24,13 +22,16 @@ export const PROMPT_DY = 5;
 export const PLATE_PAD_X = 2;
 export const PLATE_PAD_Y = 3;
 
-/**
- * Caixa do rótulo + aviso, incluindo a placa atrás do texto.
- * @param {Interactable} it
- * @param {{ scale: number, dpr?: number, touch?: boolean, gateStep?: number }} view
- * @returns {Box}
- */
-export function calloutBox(it, { scale, dpr = 1, touch = false, gateStep = 64 }) {
+/** Caixa do rótulo + aviso, incluindo a placa atrás do texto. */
+export function calloutBox(
+  it: Interactable,
+  {
+    scale,
+    dpr = 1,
+    touch = false,
+    gateStep = 64,
+  }: { scale: number; dpr?: number; touch?: boolean; gateStep?: number },
+): Box {
   const { small } = labelSizes(scale, dpr);
   const cw = small / scale;
   const chars = Math.max(

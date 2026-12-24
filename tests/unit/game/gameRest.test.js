@@ -4,7 +4,7 @@ import { fakeGame } from '../../helpers/fakeGame.js';
 const DT = 1 / 60;
 let Game;
 beforeAll(async () => {
-  ({ Game } = await import('../../../src/game/Game.js'));
+  ({ Game } = await import('../../../src/game/Game.ts'));
 });
 beforeEach(() => {
   vi.stubGlobal('document', { documentElement: { dataset: {} }, title: '' });

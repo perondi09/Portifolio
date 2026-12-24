@@ -3,9 +3,9 @@
  */
 import type { PALETTE } from './art/palette.ts';
 import type { knight } from './art/sprites/knight.ts';
-import type { Knight } from './game/knight/Knight.js';
-import type { WorldReactions } from './game/world/WorldReactions.js';
-import type { Interactable } from './game/entities/Interactable.js';
+import type { Knight } from './game/knight/Knight.ts';
+import type { WorldReactions } from './game/world/WorldReactions.ts';
+import type { Interactable } from './game/entities/Interactable.ts';
 import type { pt } from './i18n/pt.ts';
 
 /* ---------- arte ---------- */

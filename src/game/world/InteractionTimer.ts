@@ -1,15 +1,17 @@
-/** @import { Interactable } from '../entities/Interactable.js' */
+import type { Interactable } from '../entities/Interactable.ts';
 
 /** Intervalo (s) da animação de interação antes de abrir o painel. */
 const INTERACT_TIME = 0.35;
 
 /** Acionamento em duas fases: o cavaleiro anima primeiro; ao fim do intervalo, o objeto é entregue. */
 export class InteractionTimer {
-  /** @param {number} [duration] */
-  constructor(duration = INTERACT_TIME) {
+  duration: number;
+  remaining: number;
+  target: Interactable | null;
+
+  constructor(duration: number = INTERACT_TIME) {
     this.duration = duration;
     this.remaining = 0;
-    /** @type {Interactable | null} */
     this.target = null;
   }
 
@@ -17,17 +19,13 @@ export class InteractionTimer {
     return this.remaining > 0;
   }
 
-  /** @param {Interactable} target */
-  start(target) {
+  start(target: Interactable) {
     this.target = target;
     this.remaining = this.duration;
   }
 
-  /**
-   * Avança o relógio; devolve o objeto quando o intervalo termina, senão `null`.
-   * @param {number} dt
-   */
-  tick(dt) {
+  /** Avança o relógio; devolve o objeto quando o intervalo termina, senão `null`. */
+  tick(dt: number) {
     if (!this.active) return null;
     this.remaining -= dt;
     if (this.remaining > 0) return null;

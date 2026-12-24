@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { profile } from '../../../../src/data/profile.ts';
 import { nearestInteractable } from '../../../../src/engine/interactions.ts';
 import { layoutWorld } from '../../../../src/engine/world.ts';
-import { findByHash, standBeside } from '../../../../src/game/world/deepLink.js';
-import { buildInteractables } from '../../../../src/game/world/interactables.js';
+import { findByHash, standBeside } from '../../../../src/game/world/deepLink.ts';
+import { buildInteractables } from '../../../../src/game/world/interactables.ts';
 
 const repos = profile.featuredRepos.map((name) => ({ name, homepage: '', fork: false }));
 const world = (featured) => {

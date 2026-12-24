@@ -1,4 +1,5 @@
-/** @import { Side } from '../../types.ts' */
+import type { Side } from '../../types.ts';
+import type { Interactable } from '../entities/Interactable.ts';
 
 /** Nomes de link dos objetos que não são relíquia, túmulo nem contato (pt e en). */
 const ALIASES = new Map([
@@ -14,8 +15,7 @@ const PREFIXES = ['relic-', 'contact-', 'repo-'];
 /** Distância (px) entre o cavaleiro e o objeto do link; dentro do alcance de todos eles. */
 const STAND_DISTANCE = 16;
 
-/** @param {string} hash */
-function slugOf(hash) {
+function slugOf(hash: string) {
   try {
     return decodeURIComponent(String(hash ?? '').replace(/^#/, ''))
       .trim()
@@ -27,10 +27,10 @@ function slugOf(hash) {
 
 /**
  * Objeto apontado pelo endereço (`#beshuffle`, `#react`, `#linkedin`, `#fogueira`), ou `null`.
- * @param {string} hash `location.hash`
- * @param {import('../entities/Interactable.js').Interactable[]} items objetos que existem agora
+ * @param hash `location.hash`
+ * @param items objetos que existem agora
  */
-export function findByHash(hash, items) {
+export function findByHash(hash: string, items: Interactable[]) {
   const slug = slugOf(hash);
   if (!slug) return null;
   const ids = ALIASES.has(slug) ? [ALIASES.get(slug)] : PREFIXES.map((prefix) => prefix + slug);
@@ -41,13 +41,11 @@ export function findByHash(hash, items) {
   return null;
 }
 
-/**
- * Onde o cavaleiro para diante do objeto, já virado para ele: à esquerda, ou à direita se não couber.
- * @returns {{ x: number, facing: Side }}
- * @param {{ x: number }} item
- * @param {{ minX: number, maxX: number }} limits
- */
-export function standBeside(item, { minX, maxX }) {
+/** Onde o cavaleiro para diante do objeto, já virado para ele: à esquerda, ou à direita se não couber. */
+export function standBeside(
+  item: { x: number },
+  { minX, maxX }: { minX: number; maxX: number },
+): { x: number; facing: Side } {
   const left = item.x - STAND_DISTANCE;
   if (left >= minX) return { x: Math.min(left, maxX), facing: 1 };
   return { x: item.x + STAND_DISTANCE, facing: -1 };

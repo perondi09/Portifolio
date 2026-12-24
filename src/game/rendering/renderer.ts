@@ -14,16 +14,16 @@ import { knight, doorWall, doorWallFrontRight } from '../../art/sprites/index.ts
 import { layerOrigin, parallaxFactors, stripTiles } from '../../engine/parallax.ts';
 import { computeViewport } from '../../engine/viewport.ts';
 import { TILE_W } from '../../engine/world.ts';
-import { blit, groundShadow } from './drawing.js';
-import { FLOOR } from '../entities/Interactable.js';
-import { campfireX, lightOn } from './lighting.js';
-import { paintCrows, paintRipples, paintTufts } from './reactionArt.js';
-import { layerTime } from './sceneTime.js';
-import { drawLabels } from './worldText.js';
+import { blit, groundShadow } from './drawing.ts';
+import { FLOOR } from '../entities/Interactable.ts';
+import { campfireX, lightOn } from './lighting.ts';
+import { paintCrows, paintRipples, paintTufts } from './reactionArt.ts';
+import { layerTime } from './sceneTime.ts';
+import { drawLabels } from './worldText.ts';
+import type { Ctx2D, FrameState, LayerName, Light, Side, Zone, ZoneId } from '../../types.ts';
 
-/** @import { Ctx2D, Door, FrameState, LayerName, Light, Side, Zone, ZoneId } from '../../types.ts' */
-
-/** @typedef {(zoneId: ZoneId, layer: LayerName, tileIndex: number) => number} SceneClock instante de cada camada */
+/** instante de cada camada */
+export type SceneClock = (zoneId: ZoneId, layer: LayerName, tileIndex: number) => number;
 
 /** Margem (px nativos) além da tela em que um objeto ainda é desenhado. */
 const CULL_MARGIN = 40;
@@ -33,12 +33,11 @@ const TORCH_HALF = 8; // meia-largura do sprite da tocha
 /**
  * Desenha o mundo num canvas único: mundo nativo (180px de altura) num backbuffer,
  * ampliado em escala inteira, e textos com a fonte pixel na resolução da tela.
- * @param {HTMLCanvasElement} canvas
  */
-export function createRenderer(canvas) {
-  const ctx = /** @type {Ctx2D} */ (canvas.getContext('2d'));
+export function createRenderer(canvas: HTMLCanvasElement) {
+  const ctx = canvas.getContext('2d') as Ctx2D;
   const back = document.createElement('canvas');
-  const bctx = /** @type {Ctx2D} */ (back.getContext('2d'));
+  const bctx = back.getContext('2d') as Ctx2D;
   const scenes = {
     ruinas: createRuinasScene(),
     ruinasB: createRuinasScene(undefined, { variant: 'b' }),
@@ -62,12 +61,8 @@ export function createRenderer(canvas) {
     return vp;
   }
 
-  /**
-   * Cena de um tile da faixa de uma zona: nas ruínas os tiles ímpares são a variante 'b'.
-   * @param {ZoneId} zoneId
-   * @param {number} k
-   */
-  function sceneFor(zoneId, k) {
+  /** Cena de um tile da faixa de uma zona: nas ruínas os tiles ímpares são a variante 'b'. */
+  function sceneFor(zoneId: ZoneId, k: number) {
     if (zoneId === 'ruinas' && ((k % 2) + 2) % 2 === 1) return scenes.ruinasB;
     return scenes[zoneId];
   }
@@ -76,14 +71,15 @@ export function createRenderer(canvas) {
    * Pinta uma camada ('far' | 'mid' | 'near' | 'front') de todas as zonas visíveis. Cada zona é uma faixa
    * de tiles (alternando espelhado) recortada pelos limites da zona no mundo; far/mid deslizam menos
    * que a câmera (parallax) e a faixa se repete, então não há vãos nas bordas nem nas emendas.
-   * @param {Ctx2D} c
-   * @param {FrameState} s
-   * @param {LayerName} layerName
-   * @param {number} camX
-   * @param {number} factor
-   * @param {SceneClock} tScene
    */
-  function paintLayer(c, s, layerName, camX, factor, tScene) {
+  function paintLayer(
+    c: Ctx2D,
+    s: FrameState,
+    layerName: LayerName,
+    camX: number,
+    factor: number,
+    tScene: SceneClock,
+  ) {
     for (const zone of s.layout.zones) {
       const clipL = Math.max(0, zone.x - camX);
       const clipR = Math.min(vp.viewW, zone.x + zone.width - camX);
@@ -112,31 +108,25 @@ export function createRenderer(canvas) {
     }
   }
 
-  /**
-   * x de tela de um ponto `localX` de cada tile visível de uma zona, na camada de fator `factor`.
-   * @type {(zone: Zone, camX: number, factor: number, localXs: number[]) => number[]}
-   */
-  function screenXs(zone, camX, factor, localXs) {
+  /** x de tela de um ponto `localX` de cada tile visível de uma zona, na camada de fator `factor`. */
+  function screenXs(zone: Zone, camX: number, factor: number, localXs: number[]): number[] {
     const origin = layerOrigin(camX, vp.viewW, zone.x, scenes[zone.id].anchor, factor);
     return stripTiles(origin, TILE_W, 0, vp.viewW).flatMap((tile) =>
       localXs.map((x) => tile.x + (tile.mirror ? TILE_W - x : x)),
     );
   }
 
-  /**
-   * Luz sobre o cavaleiro, a partir de onde as chamas, a lua e o raio estão desenhados agora.
-   * @param {FrameState} s
-   * @param {number} camX
-   * @param {Record<LayerName, number>} factors
-   * @param {SceneClock} tScene
-   */
-  function knightLight(s, camX, factors, tScene) {
+  /** Luz sobre o cavaleiro, a partir de onde as chamas, a lua e o raio estão desenhados agora. */
+  function knightLight(
+    s: FrameState,
+    camX: number,
+    factors: Record<LayerName, number>,
+    tScene: SceneClock,
+  ) {
     const [ruinas, catacumbas, torre] = s.layout.zones;
-    /** @type {(zone: Zone, x: number) => number} */
-    const farX = (zone, x) =>
+    const farX = (zone: Zone, x: number): number =>
       layerOrigin(camX, vp.viewW, zone.x, scenes[zone.id].anchor, factors.far) + x;
-    /** @type {Parameters<typeof lightOn>[1]} */
-    const env = { zoneId: s.zoneId };
+    const env: Parameters<typeof lightOn>[1] = { zoneId: s.zoneId };
     if (s.zoneId === 'catacumbas') {
       env.fires = screenXs(catacumbas, camX, factors.mid, torchXs);
     } else if (s.zoneId === 'torre') {
@@ -150,37 +140,26 @@ export function createRenderer(canvas) {
     return lightOn(s.knight.x - camX, env);
   }
 
-  /**
-   * Poeira dos passos; na chuva da torre, respingos.
-   * @param {FrameState} s
-   */
-  function paintDust(s) {
+  /** Poeira dos passos; na chuva da torre, respingos. */
+  function paintDust(s: FrameState) {
     bctx.fillStyle = s.zoneId === 'torre' ? PALETTE.l : PALETTE.h;
     for (const { x, up, size } of s.dust)
       bctx.fillRect(Math.round(x), Math.round(FLOOR - 1 - up), size, 1);
   }
 
-  /**
-   * Desenha em coordenadas do mundo, com a câmera em `camX`.
-   * @param {number} camX
-   * @param {() => void} paint
-   */
-  function inWorld(camX, paint) {
+  /** Desenha em coordenadas do mundo, com a câmera em `camX`. */
+  function inWorld(camX: number, paint: () => void) {
     bctx.save();
     bctx.translate(-camX, 0);
     paint();
     bctx.restore();
   }
 
-  /** @type {(x: number, half: number, camX: number) => boolean} */
-  const isVisible = (x, half, camX) => x + half >= camX && x - half <= camX + vp.viewW;
+  const isVisible = (x: number, half: number, camX: number): boolean =>
+    x + half >= camX && x - half <= camX + vp.viewW;
 
-  /**
-   * Muros com porta entre as zonas (atrás do cavaleiro) e os objetos do mundo.
-   * @param {FrameState} s
-   * @param {number} camX
-   */
-  function paintObjects(s, camX) {
+  /** Muros com porta entre as zonas (atrás do cavaleiro) e os objetos do mundo. */
+  function paintObjects(s: FrameState, camX: number) {
     for (const d of s.doors) {
       if (!isVisible(d.x, doorWall.width / 2, camX)) continue;
       blit(bctx, doorWall, 0, d.x - doorWall.width / 2, 0);
@@ -192,37 +171,27 @@ export function createRenderer(canvas) {
   /**
    * Metade direita dos muros (2ª viga + alvenaria além dela), por cima do cavaleiro e da poeira; a esquerda
    * fica atrás. Vale para qualquer posição e sentido, então nada pisca enquanto ele atravessa.
-   * @param {FrameState} s
-   * @param {number} camX
    */
-  function paintDoorFronts(s, camX) {
+  function paintDoorFronts(s: FrameState, camX: number) {
     for (const d of s.doors)
       if (isVisible(d.x, doorWall.width / 2, camX))
         blit(bctx, doorWallFrontRight, 0, d.x - doorWallFrontRight.width / 2, 0);
   }
 
-  /**
-   * Cavaleiro com sombra e poeira.
-   * @param {FrameState} s
-   * @param {Light} light
-   */
-  function paintKnight(s, { light, dir }) {
+  /** Cavaleiro com sombra e poeira. */
+  function paintKnight(s: FrameState, { light, dir }: Light) {
     const k = s.knight;
     const flip = k.facing < 0;
     groundShadow(bctx, k.x, FLOOR, KNIGHT_SHADOW_W);
     paintDust(s);
     // o sprite é espelhado ao virar: a borda iluminada precisa continuar voltada para a fonte
-    const sprite = litSprite(knight, light, /** @type {Side} */ (flip ? -dir : dir));
+    const sprite = litSprite(knight, light, (flip ? -dir : dir) as Side);
     const frame = animFrame(knight, k.anim, k.animTime);
     blit(bctx, sprite, frame, Math.round(k.x) - knight.width / 2, FLOOR - knight.height, flip);
   }
 
-  /**
-   * Pedras e capim do descampado na saída para a torre, à frente do cavaleiro.
-   * @param {FrameState} s
-   * @param {number} camX
-   */
-  function paintExit(s, camX) {
+  /** Pedras e capim do descampado na saída para a torre, à frente do cavaleiro. */
+  function paintExit(s: FrameState, camX: number) {
     const seam = s.layout.seams[1] - camX;
     if (seam + exit.width > 0 && seam - exit.seamX < vp.viewW) exit.paintGround(bctx, seam);
   }
@@ -236,21 +205,17 @@ export function createRenderer(canvas) {
     ctx.drawImage(back, 0, 0, w, h, 0, vp.offsetY, w * vp.scale, h * vp.scale);
   }
 
-  /**
-   * Desenha um quadro. `s` é o estado montado em `Game.render`.
-   * @param {FrameState} s
-   */
-  function draw(s) {
+  /** Desenha um quadro. `s` é o estado montado em `Game.render`. */
+  function draw(s: FrameState) {
     const camX = Math.round(s.camX);
-    /** @type {SceneClock} */
-    const tScene = (zoneId, layer, i) => layerTime(s.motion, zoneId, layer, s.t, i);
+    const tScene: SceneClock = (zoneId, layer, i) => layerTime(s.motion, zoneId, layer, s.t, i);
     const factors = parallaxFactors(s.motion !== 'full');
 
     bctx.imageSmoothingEnabled = false;
     bctx.fillStyle = PALETTE.d;
     bctx.fillRect(0, 0, back.width, back.height);
 
-    for (const layer of /** @type {const} */ (['far', 'mid', 'near']))
+    for (const layer of ['far', 'mid', 'near'] as const)
       paintLayer(bctx, s, layer, camX, factors[layer], tScene);
     inWorld(camX, () => {
       paintObjects(s, camX);
@@ -261,8 +226,7 @@ export function createRenderer(canvas) {
       paintDoorFronts(s, camX);
     });
     inWorld(camX, () => {
-      /** @type {(x: number, half: number) => boolean} */
-      const visible = (x, half) => isVisible(x, half, camX);
+      const visible = (x: number, half: number): boolean => isVisible(x, half, camX);
       paintRipples(bctx, s.reactions.ripples, visible); // por cima da sombra dele
       paintTufts(bctx, s.reactions.tufts, visible);
     });

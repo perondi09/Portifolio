@@ -3,8 +3,8 @@ import { knight as sprite } from '../../../../src/art/sprites/knight.ts';
 import { cameraTarget, followCamera } from '../../../../src/engine/camera.ts';
 import { KNIGHT_PHYSICS } from '../../../../src/engine/physics.ts';
 import { layoutWorld } from '../../../../src/engine/world.ts';
-import { Knight, RUN_SPEED } from '../../../../src/game/knight/Knight.js';
-import { buildInteractables } from '../../../../src/game/world/interactables.js';
+import { Knight, RUN_SPEED } from '../../../../src/game/knight/Knight.ts';
+import { buildInteractables } from '../../../../src/game/world/interactables.ts';
 import { profile } from '../../../../src/data/profile.ts';
 import { installFakeDom } from '../../../helpers/fakeDom.js';
 import { VIEW_W, fakeGame } from '../../../helpers/fakeGame.js';
@@ -133,7 +133,7 @@ describe('corrida no jogo', () => {
   beforeAll(async () => {
     installFakeDom();
     globalThis.window ??= globalThis;
-    ({ Game } = await import('../../../../src/game/Game.js'));
+    ({ Game } = await import('../../../../src/game/Game.ts'));
   });
   const run = (g, seconds) => {
     for (let i = 0; i < seconds * 60; i++) g.update(1 / 60);

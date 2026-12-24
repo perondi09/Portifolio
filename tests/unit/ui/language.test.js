@@ -162,7 +162,7 @@ describe('modo lista em dois idiomas', () => {
   });
 
   it('o erro da API também muda de idioma', async () => {
-    const { applyRepoError } = await import('../../../src/game/projects/repoStatus.js');
+    const { applyRepoError } = await import('../../../src/game/projects/repoStatus.ts');
     const { root, mode } = setup();
     applyRepoError({ setReposStatus: mode.setStatus }, new Error('x'));
     expect(root.text).toContain('Não foi possível carregar os projetos.');

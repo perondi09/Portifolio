@@ -1,7 +1,7 @@
 /** Medidas usadas só para conferir que nada fica cortado nem se sobrepõe na tela. */
 import { doorWall } from '../../src/art/sprites/index.ts';
 import { DOOR_KEEPOUT } from '../../src/engine/world.ts';
-import { FLOOR } from '../../src/game/entities/Interactable.js';
+import { FLOOR } from '../../src/game/entities/Interactable.ts';
 
 /** Meia-largura do muro das portas, em px nativos. */
 export const DOOR_HALF = doorWall.width / 2;

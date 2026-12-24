@@ -5,7 +5,7 @@ import { startCamera, clampCamera } from '../../../src/engine/camera.ts';
 import { labelSizes, TEXT_MARGIN } from '../../../src/engine/labels.ts';
 import { computeViewport, MIN_VIEW_W } from '../../../src/engine/viewport.ts';
 import { CAMPFIRE_X, SPAWN_OFFSET, layoutWorld } from '../../../src/engine/world.ts';
-import { GRAVESTONE_X } from '../../../src/game/world/interactables.js';
+import { GRAVESTONE_X } from '../../../src/game/world/interactables.ts';
 import { RUINAS_FIRE } from '../../../src/art/scenes/index.ts';
 import { campfire, knight } from '../../../src/art/sprites/index.ts';
 import { centeredSpan } from '../../helpers/layout.js';

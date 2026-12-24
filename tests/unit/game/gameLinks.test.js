@@ -12,7 +12,7 @@ const REPOS = ['BeShuffle', 'Portifolio', 'outro'].map((name) => ({
 
 let Game;
 beforeAll(async () => {
-  ({ Game } = await import('../../../src/game/Game.js'));
+  ({ Game } = await import('../../../src/game/Game.ts'));
 });
 beforeEach(() => {
   vi.stubGlobal('document', { documentElement: { dataset: {} }, title: '' });

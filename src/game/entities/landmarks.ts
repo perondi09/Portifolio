@@ -7,67 +7,58 @@ import {
 } from '../../art/sprites/index.ts';
 import { projectDetails } from '../../data/localize.ts';
 import { maxLabelChars } from '../../engine/labels.ts';
-import { aboutContent, moreContent, repoContent, restContent } from '../../ui/panel/panelContent.js';
-import { blit, forkRune, sparkles } from '../rendering/drawing.js';
-import { Interactable } from './Interactable.js';
+import {
+  aboutContent,
+  moreContent,
+  repoContent,
+  restContent,
+} from '../../ui/panel/panelContent.js';
+import { blit, forkRune, sparkles } from '../rendering/drawing.ts';
+import { Interactable } from './Interactable.ts';
+import type { Ctx2D, PanelBuilder, Repo } from '../../types.ts';
 
-/** @import { Ctx2D, PanelBuilder, Repo } from '../../types.ts' */
-
-/** @typedef {{ repo: Repo }} TombPayload */
+export type TombPayload = { repo: Repo };
 
 /** Lápide com o nome: conta o que é este portfólio. */
 export class Gravestone extends Interactable {
   static kind = 'gravestone';
   static sprite = gravestoneSprite;
-  /** @type {PanelBuilder<unknown>} */
-  static panel = () => aboutContent();
+  static panel: PanelBuilder<unknown> = () => aboutContent();
 }
 
 /** Fogueira do santuário: o fogo já está pintado na cena; aqui só o alcance, o brilho e o descanso. */
 export class Bonfire extends Interactable {
   static kind = 'bonfire';
   static sprite = campfire;
-  /** @type {PanelBuilder<unknown>} */
-  static panel = (payload, { profile }) => restContent(profile);
-  /** @type {'rest'} */
-  static verb = 'rest';
+  static panel: PanelBuilder<unknown> = (payload, { profile }) => restContent(profile);
+  static verb = 'rest' as const;
   static restsKnight = true;
 
-  /** @type {(ctx: Ctx2D, near: boolean, t: number) => void} */
-  draw(ctx, near, t) {
+  draw(ctx: Ctx2D, near: boolean, t: number): void {
     if (near) sparkles(ctx, this.x, this.top, t);
   }
 }
 
-/**
- * Túmulo de um projeto em destaque.
- * @extends {Interactable<TombPayload>}
- */
-export class Tomb extends Interactable {
+/** Túmulo de um projeto em destaque. */
+export class Tomb extends Interactable<TombPayload> {
   static kind = 'tomb';
   static sprite = heroTomb;
   static radius = 24;
-  /** @type {PanelBuilder<TombPayload>} */
-  static panel = ({ repo }, { profile }) => repoContent(repo, projectDetails(profile, repo.name));
+  static panel: PanelBuilder<TombPayload> = ({ repo }, { profile }) =>
+    repoContent(repo, projectDetails(profile, repo.name));
 
   /** O túmulo inteiro é alto demais para a laje: vai só a lápide. */
   get emblem() {
     return gravestoneSprite;
   }
 
-  /**
-   * Túmulos vizinhos dividem o espaço entre eles: o rótulo nunca invade o vizinho.
-   * @type {(small: number, scale: number, gateStep?: number) => number}
-   */
-  labelLimit(small, scale, gateStep) {
+  /** Túmulos vizinhos dividem o espaço entre eles: o rótulo nunca invade o vizinho. */
+  labelLimit(small: number, scale: number, gateStep?: number): number {
     return maxLabelChars(gateStep || 64, small, scale);
   }
 
-  /**
-   * Velas acesas e um fogo-fátuo quando o projeto tem demo publicada; senão, velas apagadas.
-   * @type {(ctx: Ctx2D, near: boolean, t: number) => void}
-   */
-  paint(ctx, near, t) {
+  /** Velas acesas e um fogo-fátuo quando o projeto tem demo publicada; senão, velas apagadas. */
+  paint(ctx: Ctx2D, near: boolean, t: number): void {
     const { x, top } = this;
     const { homepage, fork } = this.payload.repo ?? {};
     const lit = Boolean(homepage);
@@ -85,11 +76,9 @@ export class Tomb extends Interactable {
 export class Grimoire extends Interactable {
   static kind = 'grimoire';
   static sprite = grimoire;
-  /** @type {PanelBuilder<unknown>} */
-  static panel = (payload, { moreInfo }) => moreContent(moreInfo());
+  static panel: PanelBuilder<unknown> = (payload, { moreInfo }) => moreContent(moreInfo());
 
-  /** @type {(ctx: Ctx2D, near: boolean, t: number) => void} */
-  paint(ctx, near, t) {
+  paint(ctx: Ctx2D, near: boolean, t: number): void {
     blit(ctx, grimoire, Math.floor(t * 1.5) % 2, this.x - grimoire.width / 2, this.top);
   }
 }

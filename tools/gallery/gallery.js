@@ -33,7 +33,7 @@ import { PALETTE, PALETTE_NAMES } from '../../src/art/palette.ts';
 import { panelSprites } from '../../src/art/ui/panel.ts';
 import { hudSprites } from '../../src/art/ui/hud.ts';
 import { LIGHTS, litSprite } from '../../src/art/light.ts';
-import { groundShadow } from '../../src/game/rendering/drawing.js';
+import { groundShadow } from '../../src/game/rendering/drawing.ts';
 import { getSpriteCanvas, animFrame } from '../../src/art/render.ts';
 import {
   createRuinasScene,

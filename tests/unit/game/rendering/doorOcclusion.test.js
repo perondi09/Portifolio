@@ -9,11 +9,11 @@ import {
 import { DOOR_OPENING } from '../../../../src/art/sprites/props.ts';
 import { KNIGHT_PHYSICS, stepBody } from '../../../../src/engine/physics.ts';
 import { layoutWorld, zoneAt } from '../../../../src/engine/world.ts';
-import { WorldReactions } from '../../../../src/game/world/WorldReactions.js';
-import { blit } from '../../../../src/game/rendering/drawing.js';
+import { WorldReactions } from '../../../../src/game/world/WorldReactions.ts';
+import { blit } from '../../../../src/game/rendering/drawing.ts';
 import { DOOR_HALF } from '../../../helpers/layout.js';
 
-vi.mock('../../../../src/game/rendering/drawing.js', async (original) => ({
+vi.mock('../../../../src/game/rendering/drawing.ts', async (original) => ({
   ...(await original()),
   blit: vi.fn(),
 }));
@@ -35,7 +35,7 @@ describe('a metade direita do muro (2ª viga) passa sempre por cima do cavaleiro
   beforeAll(async () => {
     vi.stubGlobal('document', { createElement: blankCanvas });
     vi.stubGlobal('window', { devicePixelRatio: 1 });
-    const { createRenderer } = await import('../../../../src/game/rendering/renderer.js');
+    const { createRenderer } = await import('../../../../src/game/rendering/renderer.ts');
     renderer = createRenderer(blankCanvas());
     renderer.resize();
   });

@@ -11,7 +11,7 @@ import { clampDt } from '../../../src/engine/loop.ts';
 import { layoutWorld } from '../../../src/engine/world.ts';
 import { profile } from '../../../src/data/profile.ts';
 import { normalizeRepos } from '../../../src/data/normalizeRepos.ts';
-import { buildInteractables } from '../../../src/game/world/interactables.js';
+import { buildInteractables } from '../../../src/game/world/interactables.ts';
 
 describe('nearestInteractable', () => {
   const list = [

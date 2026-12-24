@@ -1,7 +1,7 @@
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { profile } from '../../../../src/data/profile.ts';
 import { layoutWorld } from '../../../../src/engine/world.ts';
-import { buildInteractables } from '../../../../src/game/world/interactables.js';
+import { buildInteractables } from '../../../../src/game/world/interactables.ts';
 import {
   FLOOR,
   Interactable,
@@ -9,7 +9,7 @@ import {
   RuneGate,
   Tomb,
   contactClass,
-} from '../../../../src/game/entities/index.js';
+} from '../../../../src/game/entities/index.ts';
 
 const repo = { name: 'Alpha', homepage: '', fork: false };
 const env = {

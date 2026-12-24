@@ -1,8 +1,8 @@
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { profileFor } from '../../../../src/data/localize.ts';
-import { RepoCatalog } from '../../../../src/game/projects/RepoCatalog.js';
-import { Relic } from '../../../../src/game/entities/index.js';
-import { reposForStack } from '../../../../src/game/projects/stackRepos.js';
+import { RepoCatalog } from '../../../../src/game/projects/RepoCatalog.ts';
+import { Relic } from '../../../../src/game/entities/index.ts';
+import { reposForStack } from '../../../../src/game/projects/stackRepos.ts';
 import { setLang } from '../../../../src/i18n/index.ts';
 import { installFakeDom } from '../../../helpers/fakeDom.js';
 
@@ -13,7 +13,7 @@ beforeAll(async () => {
   installFakeDom();
   ({ relicContent } = await import('../../../../src/ui/panel/panelContent.js'));
   ({ panelTag } = await import('../../../../src/ui/panel/panelView.js'));
-  ({ Game } = await import('../../../../src/game/Game.js'));
+  ({ Game } = await import('../../../../src/game/Game.ts'));
 });
 afterEach(() => setLang('pt'));
 

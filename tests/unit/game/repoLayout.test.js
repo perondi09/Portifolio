@@ -7,15 +7,15 @@ import { truncate } from '../../../src/engine/interactions.ts';
 import { setLang } from '../../../src/i18n/index.ts';
 import { TILE_W, catacombTiles, layoutWorld } from '../../../src/engine/world.ts';
 import { normalizeRepos } from '../../../src/data/normalizeRepos.ts';
-import { buildInteractables } from '../../../src/game/world/interactables.js';
+import { buildInteractables } from '../../../src/game/world/interactables.ts';
 import {
   orderWithFeatured,
   remainingCount,
   remainingLabel,
   selectFeatured,
-} from '../../../src/game/projects/featured.js';
-import { REPOS_URL } from '../../../src/game/projects/repoStatus.js';
-import { calloutBox } from '../../../src/game/rendering/spacing.js';
+} from '../../../src/game/projects/featured.ts';
+import { REPOS_URL } from '../../../src/game/projects/repoStatus.ts';
+import { calloutBox } from '../../../src/game/rendering/spacing.ts';
 import { centeredSpan, DOOR_HALF, keepoutBoxes, overlaps } from '../../helpers/layout.js';
 
 const NAMES = [

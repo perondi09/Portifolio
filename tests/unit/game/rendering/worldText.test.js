@@ -3,9 +3,9 @@ import { PALETTE } from '../../../../src/art/palette.ts';
 import { computeViewport } from '../../../../src/engine/viewport.ts';
 import { TEXT_MARGIN } from '../../../../src/engine/labels.ts';
 import { DOOR_KEEPOUT, layoutWorld } from '../../../../src/engine/world.ts';
-import { drawLabels, statusPlate } from '../../../../src/game/rendering/worldText.js';
-import { calloutBox } from '../../../../src/game/rendering/spacing.js';
-import { buildInteractables } from '../../../../src/game/world/interactables.js';
+import { drawLabels, statusPlate } from '../../../../src/game/rendering/worldText.ts';
+import { calloutBox } from '../../../../src/game/rendering/spacing.ts';
+import { buildInteractables } from '../../../../src/game/world/interactables.ts';
 import { profile } from '../../../../src/data/profile.ts';
 import { overlaps } from '../../../helpers/layout.js';
 

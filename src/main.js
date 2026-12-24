@@ -3,9 +3,9 @@ import './styles/palette.css';
 import './styles/panel.css';
 import './styles/project.css';
 import './styles/style.css';
-import { Game } from './game/Game.js';
+import { Game } from './game/Game.ts';
 import { loadRepos } from './data/github.ts';
-import { loadIntoGame } from './game/projects/repoStatus.js';
+import { loadIntoGame } from './game/projects/repoStatus.ts';
 import { registerOffline } from './offline/register.js';
 
 /** @param {string} id elemento que está sempre no index.html */
