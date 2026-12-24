@@ -9,36 +9,25 @@ import { fileURLToPath } from 'node:url';
 import { PALETTE } from '../../src/art/palette.ts';
 import { paintRows } from '../../src/art/render.ts';
 import { portrait, portraitSmall } from '../../src/art/sprites/portrait.ts';
-import { createCtx } from './canvas-shim.js';
-import { ogImage } from './og-image.js';
-import { encodePNG } from './png.js';
-
-/** @import { Color, Sprite } from '../../src/types.ts' */
+import { createCtx } from './canvas-shim.ts';
+import { ogImage } from './og-image.ts';
+import { encodePNG } from './png.ts';
+import type { Color, Sprite } from '../../src/types.ts';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const OUT = join(ROOT, 'public');
 const SITE_URL = 'https://perondi09.github.io/Portifolio/';
 
 mkdirSync(OUT, { recursive: true });
-/** @type {string[]} */
-const written = [];
+const written: string[] = [];
 
-/**
- * @param {string} name
- * @param {string | Uint8Array} data
- */
-function save(name, data) {
+function save(name: string, data: string | Uint8Array) {
   writeFileSync(join(OUT, name), data);
   written.push(name);
 }
 
-/**
- * Ícone quadrado: ctx size x size, retrato em escala inteira centralizado sobre fundo opcional.
- * @param {Sprite} sprite
- * @param {number} size
- * @param {Color} [bg]
- */
-function iconPng(sprite, size, bg) {
+/** Ícone quadrado: ctx size x size, retrato em escala inteira centralizado sobre fundo opcional. */
+function iconPng(sprite: Sprite, size: number, bg?: Color) {
   const ctx = createCtx(size, size);
   if (bg) {
     ctx.fillStyle = PALETTE[bg];
@@ -50,20 +39,16 @@ function iconPng(sprite, size, bg) {
   return encodePNG(size, size, ctx.data);
 }
 
-/**
- * SVG com um <rect> por corrida horizontal de mesma cor.
- * @param {Sprite} sprite
- */
-function spriteSvg(sprite) {
-  /** @type {string[]} */
-  const rects = [];
+/** SVG com um <rect> por corrida horizontal de mesma cor. */
+function spriteSvg(sprite: Sprite) {
+  const rects: string[] = [];
   sprite.frames[0].forEach((row, y) => {
     let x = 0;
     while (x < row.length) {
       const ch = row[x];
       let end = x + 1;
       while (end < row.length && row[end] === ch) end++;
-      const color = PALETTE[/** @type {Color} */ (ch)];
+      const color = PALETTE[ch as Color];
       if (color) rects.push(`<rect x="${x}" y="${y}" width="${end - x}" height="1" fill="${color}"/>`);
       x = end;
     }

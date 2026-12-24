@@ -42,11 +42,14 @@ import {
   SCENE_W,
   SCENE_H,
 } from '../../src/art/scenes/index.ts';
+import type { Color, Ctx2D, KnightAnim, LightName, Sprite, Stack } from '../../src/types.ts';
 
-const app = document.getElementById('app');
-const animated = []; // { ctx, w, h, draw(ctx, t) }
+type Draw = (ctx: Ctx2D, t: number) => void;
 
-function section(title, note) {
+const app = document.getElementById('app') as HTMLElement;
+const animated: { ctx: Ctx2D; w: number; h: number; draw: Draw }[] = [];
+
+function section(title: string, note?: string) {
   const h = document.createElement('h2');
   h.textContent = title;
   app.append(h);
@@ -62,16 +65,16 @@ function section(title, note) {
   return row;
 }
 
-function makeCanvas(w, h, scale) {
+function makeCanvas(w: number, h: number, scale: number) {
   const canvas = document.createElement('canvas');
   canvas.width = w * scale;
   canvas.height = h * scale;
-  const ctx = canvas.getContext('2d');
+  const ctx = canvas.getContext('2d') as Ctx2D;
   ctx.imageSmoothingEnabled = false;
   return { canvas, ctx };
 }
 
-function cell(row, label, w, h, scale, draw) {
+function cell(row: HTMLElement, label: string, w: number, h: number, scale: number, draw: Draw) {
   const c = document.createElement('div');
   c.className = 'cell';
   const { canvas, ctx } = makeCanvas(w, h, scale);
@@ -82,7 +85,16 @@ function cell(row, label, w, h, scale, draw) {
   animated.push({ ctx, w: w * scale, h: h * scale, draw });
 }
 
-const blit = (ctx, sprite, anim, t, x, y, scale, flip) =>
+const blit = <A extends string>(
+  ctx: Ctx2D,
+  sprite: Sprite<A>,
+  anim: NoInfer<A>,
+  t: number,
+  x: number,
+  y: number,
+  scale: number,
+  flip: boolean,
+) =>
   ctx.drawImage(getSpriteCanvas(sprite, animFrame(sprite, anim, t), scale, flip), x, y);
 
 /* ---- Cavaleiro ---- */
@@ -91,7 +103,7 @@ const blit = (ctx, sprite, anim, t, x, y, scale, flip) =>
     'Cavaleiro',
     'Protagonista 32x40. Idle (6 frames), caminhada (6), interagir (2) e descansar na fogueira (4). Direita e esquerda (flip).',
   );
-  for (const name of Object.keys(knight.animations)) {
+  for (const name of Object.keys(knight.animations) as KnightAnim[]) {
     const n = knight.animations[name].frames.length;
     for (const flip of [false, true]) {
       cell(row, `${name} - ${n} frames ${flip ? '(esq)' : '(dir)'}`, 32, 40, 4, (ctx, t) =>
@@ -108,8 +120,8 @@ const blit = (ctx, sprite, anim, t, x, y, scale, flip) =>
     'A borda da armadura recebe a luz de cada lugar: lua no santuário, chamas da fogueira e das tochas, céu de tempestade na torre e o clarão do relâmpago.',
   );
   const names = { moon: 'lua', fire: 'fogo', storm: 'tempestade', bolt: 'relâmpago' };
-  for (const light of Object.keys(LIGHTS))
-    for (const [dir, side] of [[-1, 'esq'], [1, 'dir']])
+  for (const light of Object.keys(LIGHTS) as LightName[])
+    for (const [dir, side] of [[-1, 'esq'], [1, 'dir']] as const)
       cell(row, `${names[light]} (${side})`, 32, 40, 4, (ctx, t) =>
         blit(ctx, litSprite(knight, light, dir), 'idle', t, 0, 0, 4, false),
       );
@@ -244,7 +256,7 @@ const blit = (ctx, sprite, anim, t, x, y, scale, flip) =>
       url: 'https://github.com/perondi09/BeShuffle',
       homepage: 'https://example.com',
     }), emblem: gravestoneSprite },
-    { ...relicContent(profile.stacks.find((s) => s.id === 'aws')), emblem: relics.aws },
+    { ...relicContent(profile.stacks.find((s) => s.id === 'aws') as Stack), emblem: relics.aws },
     { ...contactContent(profile.contacts[0]), emblem: scrollSprite },
     { ...moreContent({ status: 'ready', remaining: 17, total: 23 }), emblem: grimoire },
   ];
@@ -296,14 +308,14 @@ const blit = (ctx, sprite, anim, t, x, y, scale, flip) =>
   const avail = Math.max(320, app.clientWidth);
   const SC = Math.max(1, Math.min(4, Math.floor(avail / SCENE_W))); // escala inteira
   const scenes = [createRuinasScene(), createCatacumbasScene(), createTorreScene()];
-  const notes = {
+  const notes: Record<string, string> = {
     ruinas:
       'Arcos góticos em ruínas, castelo distante, lua, névoa e o ponto de descanso (fogueira).',
     catacumbas: 'Cofres subterrâneos, pilares, nichos com caveiras, urnas, teias e velas, lustre de ferro e tochas com luz tremeluzente.',
     torre: 'Torre alta num penhasco, corvos em voo, nuvens correndo, chuva, poças e relâmpagos.',
   };
 
-  const lights = { ruinas: 'moon', catacumbas: 'fire', torre: 'storm' };
+  const lights: Record<string, LightName> = { ruinas: 'moon', catacumbas: 'fire', torre: 'storm' };
   const hd = document.createElement('h2');
   hd.textContent = `Cavaleiro nas três zonas (escala ${SC}x)`;
   app.append(hd);
@@ -361,7 +373,7 @@ const blit = (ctx, sprite, anim, t, x, y, scale, flip) =>
   app.append(h);
   const wrap = document.createElement('div');
   wrap.className = 'swatches';
-  for (const [ch, hex] of Object.entries(PALETTE)) {
+  for (const [ch, hex] of Object.entries(PALETTE) as [Color, string][]) {
     const d = document.createElement('div');
     d.className = 'sw';
     d.innerHTML = `<i style="background:${hex}"></i><b>${ch}</b> ${hex}<br>${PALETTE_NAMES[ch] ?? ''}`;
@@ -370,7 +382,7 @@ const blit = (ctx, sprite, anim, t, x, y, scale, flip) =>
   app.append(wrap);
 }
 
-function loop(ms) {
+function loop(ms: number) {
   const t = ms / 1000;
   for (const a of animated) {
     a.ctx.clearRect(0, 0, a.w, a.h);

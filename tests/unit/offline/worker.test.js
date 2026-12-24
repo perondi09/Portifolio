@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { fakeCaches, runWorker, SCOPE } from '../../helpers/fakeWorker.js';
-import { killWorker, listFiles, offlineWorker } from '../../../scripts/build/offline-plugin.js';
+import { killWorker, listFiles, offlineWorker } from '../../../scripts/build/offline-plugin.ts';
 
 const bytes = (files) =>
   Object.entries(files).map(([path, text]) => ({ path, bytes: Buffer.from(text) }));

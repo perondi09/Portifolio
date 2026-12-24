@@ -35,7 +35,7 @@ export type KnightAnim = keyof typeof knight.animations;
 /** Chave CSS -> [sprite, quadro]. */
 export type ArtMap = Readonly<Record<string, [sprite: Sprite, frame: number]>>;
 
-/** O que a arte usa do contexto 2D: serve ao navegador e ao contexto mínimo de `scripts/art/canvas-shim.js`. */
+/** O que a arte usa do contexto 2D: serve ao navegador e ao contexto mínimo de `scripts/art/canvas-shim.ts`. */
 export interface PixelCtx {
   fillStyle: string | CanvasGradient | CanvasPattern;
   globalAlpha: number;

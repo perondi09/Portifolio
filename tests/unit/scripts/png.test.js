@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { inflateSync } from 'node:zlib';
-import { encodePNG, crc32, upscale } from '../../../scripts/art/png.js';
+import { encodePNG, crc32, upscale } from '../../../scripts/art/png.ts';
 
 describe('encoder PNG', () => {
   const w = 3;

@@ -1,7 +1,6 @@
-/* global CACHE_PREFIX, VERSION, FILES */
 /*
  * Service worker: depois da primeira visita, o site abre sem internet.
- * As constantes acima são escritas no build por scripts/build/offline-plugin.js.
+ * CACHE_PREFIX, VERSION e FILES são escritas no build por scripts/build/offline-plugin.ts.
  *
  * A página vem sempre da rede quando há internet; por isso ninguém fica preso a uma versão antiga.
  * Uma versão nova espera as abas do site fecharem para assumir: nada muda no meio do jogo.
@@ -29,21 +28,17 @@ async function removeOldVersions() {
   await Promise.all(old.map((name) => caches.delete(name)));
 }
 
-/** @param {string} url */
-async function saved(url) {
+async function saved(url: string) {
   const cache = await caches.open(CACHE);
   return cache.match(url, { ignoreVary: true });
 }
 
-/**
- * Rede primeiro; a cópia só entra se a rede falhar, demorar demais ou o servidor estiver com erro.
- * @param {Request} request
- */
-async function respondPage(request) {
+/** Rede primeiro; a cópia só entra se a rede falhar, demorar demais ou o servidor estiver com erro. */
+async function respondPage(request: Request) {
   // confere com o servidor em vez de aceitar a página do cache HTTP, que pode ter alguns minutos
   const network = fetch(request, { cache: 'no-cache' });
   let timer;
-  const timeout = new Promise((_, reject) => {
+  const timeout = new Promise<never>((_, reject) => {
     timer = setTimeout(() => reject(new Error('timeout')), PAGE_TIMEOUT_MS);
   });
   try {
@@ -57,8 +52,7 @@ async function respondPage(request) {
   return (await saved(SCOPE)) ?? network;
 }
 
-/** @param {Request} request */
-async function respondFile(request) {
+async function respondFile(request: Request) {
   return (await saved(request.url)) ?? fetch(request);
 }
 

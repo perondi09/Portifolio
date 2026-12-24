@@ -1,19 +1,30 @@
 import { PALETTE, PALETTE_NAMES } from '../../src/art/palette.ts';
 import { SCENE_W, SCENE_H } from '../../src/art/scenes/index.ts';
+import type { Color } from '../../src/types.ts';
 
-/** @import { Color } from '../../src/types.ts' */
-/** @typedef {{ name: string, file: string, count: number, fps: number | null }} FrameGroup */
-/** @typedef {{ label: string, width: number, height: number, frames: number, groups: FrameGroup[] }} SpriteEntry */
-/** @typedef {{ id: string, name: string, rel: string, variants: { file: string, label: string }[] }} SceneEntry */
-/**
- * O que `export-art.js` gravou, por seção do catálogo.
- * @typedef {{ knight: SpriteEntry, scenes: SceneEntry[] } & Record<'portraits' | 'props' | 'relics' | 'captures' | 'ui', SpriteEntry[]>} Manifest
- */
+export type FrameGroup = { name: string; file: string; count: number; fps: number | null };
+export type SpriteEntry = {
+  label: string;
+  width: number;
+  height: number;
+  frames: number;
+  groups: FrameGroup[];
+};
+export type SceneEntry = {
+  id: string;
+  name: string;
+  rel: string;
+  variants: { file: string; label: string }[];
+};
+/** O que `export-art.ts` gravou, por seção do catálogo. */
+export type Manifest = { knight: SpriteEntry; scenes: SceneEntry[] } & Record<
+  'portraits' | 'props' | 'relics' | 'captures' | 'ui',
+  SpriteEntry[]
+>;
 
-const PALETTE_KEYS = /** @type {Color[]} */ (Object.keys(PALETTE));
+const PALETTE_KEYS = Object.keys(PALETTE) as Color[];
 
-/** @param {SpriteEntry} a */
-function animLine(a) {
+function animLine(a: SpriteEntry) {
   return a.groups
     .map(
       (g) =>
@@ -22,11 +33,7 @@ function animLine(a) {
     .join(', ');
 }
 
-/**
- * @param {SpriteEntry} a
- * @param {number} scale
- */
-function spriteBlock(a, scale) {
+function spriteBlock(a: SpriteEntry, scale: number) {
   const lines = [
     `### ${a.label}`,
     '',
@@ -41,12 +48,8 @@ function spriteBlock(a, scale) {
   return lines.join('\n');
 }
 
-/**
- * Catálogo da pixel art (docs/pixel-art/README.md), a partir do que `export-art.js` gravou.
- * @param {Manifest} manifest
- * @param {number} scale
- */
-export const pixelArtReadme = (manifest, scale) =>
+/** Catálogo da pixel art (docs/pixel-art/README.md), a partir do que `export-art.ts` gravou. */
+export const pixelArtReadme = (manifest: Manifest, scale: number) =>
   [
     '# Pixel art do portfólio',
     '',

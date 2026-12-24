@@ -1,26 +1,20 @@
-import { hexToRgb } from './png.js';
+import { hexToRgb } from './png.ts';
+import type { PixelCtx } from '../../src/types.ts';
 
-/** @import { PixelCtx } from '../../src/types.ts' */
-/** @typedef {PixelCtx & { data: Uint8Array, fillStyle: string }} ShimCtx `data`: os pixels, em RGBA */
+/** `data`: os pixels, em RGBA */
+export type ShimCtx = PixelCtx & { data: Uint8Array; fillStyle: string };
 
-/**
- * Contexto 2D mínimo sobre buffer RGBA: fillStyle/fillRect/globalAlpha/save/restore/translate/scale.
- * @param {number} width
- * @param {number} height
- * @returns {ShimCtx}
- */
-export function createCtx(width, height) {
+/** Contexto 2D mínimo sobre buffer RGBA: fillStyle/fillRect/globalAlpha/save/restore/translate/scale. */
+export function createCtx(width: number, height: number): ShimCtx {
   const data = new Uint8Array(width * height * 4);
-  /** @type {[tx: number, ty: number, sx: number, sy: number, alpha: number][]} */
-  const stack = [];
+  const stack: [tx: number, ty: number, sx: number, sy: number, alpha: number][] = [];
   let tx = 0, ty = 0, sx = 1, sy = 1;
-  /** @type {ShimCtx} */
-  const ctx = {
+  const ctx: ShimCtx = {
     data,
     fillStyle: '#000000',
     globalAlpha: 1,
     save() { stack.push([tx, ty, sx, sy, ctx.globalAlpha]); },
-    restore() { [tx, ty, sx, sy, ctx.globalAlpha] = /** @type {typeof stack[number]} */ (stack.pop()); },
+    restore() { [tx, ty, sx, sy, ctx.globalAlpha] = stack.pop() as typeof stack[number]; },
     translate(x, y) { tx += x * sx; ty += y * sy; },
     scale(x, y) { sx *= x; sy *= y; },
     fillRect(x, y, w, h) {

@@ -6,7 +6,7 @@ import './styles/style.css';
 import { Game } from './game/Game.ts';
 import { loadRepos } from './data/github.ts';
 import { loadIntoGame } from './game/projects/repoStatus.ts';
-import { registerOffline } from './offline/register.js';
+import { registerOffline } from './offline/register.ts';
 
 /** @param id elemento que está sempre no index.html */
 const byId = (id: string) => document.getElementById(id) as HTMLElement;

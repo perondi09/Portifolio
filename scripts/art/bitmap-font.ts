@@ -1,13 +1,11 @@
 import { PALETTE } from '../../src/art/palette.ts';
-
-/** @import { Color, PixelCtx } from '../../src/types.ts' */
+import type { Color, PixelCtx } from '../../src/types.ts';
 
 const COLS = 5;
 const ROWS = 7;
 
 /** Fonte bitmap das imagens geradas: maiúsculas, uma linha de cinco colunas após a outra. */
-/** @type {Record<string, string>} */
-const GLYPHS = {
+const GLYPHS: Record<string, string> = {
   A: '.###.#...##...#######...##...##...#', B: '####.#...##...#####.#...##...#####.',
   C: '.#####....#....#....#....#.....####', D: '####.#...##...##...##...##...#####.',
   E: '######....#....####.#....#....#####', F: '######....#....####.#....#....#....',
@@ -23,19 +21,10 @@ const GLYPHS = {
   Y: '#...##...#.#.#...#....#....#....#..', Z: '#####....#...#...#...#...#....#####',
   ' ': '.'.repeat(35), '·': `${'.'.repeat(15)}..#..${'.'.repeat(15)}`,
 };
-/** @type {Record<string, string>} */
-const ACCENTS = { Ó: 'O', Á: 'A' };
+const ACCENTS: Record<string, string> = { Ó: 'O', Á: 'A' };
 
-/**
- * Escreve `text` com o canto em (x, y); cada ponto da letra tem `scale` px.
- * @param {PixelCtx} ctx
- * @param {string} text
- * @param {number} x
- * @param {number} y
- * @param {number} scale
- * @param {Color} color
- */
-export function drawText(ctx, text, x, y, scale, color) {
+/** Escreve `text` com o canto em (x, y); cada ponto da letra tem `scale` px. */
+export function drawText(ctx: PixelCtx, text: string, x: number, y: number, scale: number, color: Color) {
   ctx.fillStyle = PALETTE[color];
   let cx = x;
   for (const raw of text) {

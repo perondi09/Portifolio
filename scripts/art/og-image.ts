@@ -7,12 +7,11 @@ import { knight } from '../../src/art/sprites/knight.ts';
 import { pedestalSprite } from '../../src/art/sprites/props.ts';
 import { relics } from '../../src/art/sprites/relics.ts';
 import { groundShadow } from '../../src/game/rendering/drawing.ts';
-import { drawText } from './bitmap-font.js';
-import { createCtx } from './canvas-shim.js';
-import { encodePNG, upscale } from './png.js';
-
-/** @import { Color, LayerName, PixelCtx, RelicId } from '../../src/types.ts' */
-/** @import { ShimCtx } from './canvas-shim.js' */
+import { drawText } from './bitmap-font.ts';
+import { createCtx } from './canvas-shim.ts';
+import { encodePNG, upscale } from './png.ts';
+import type { Color, LayerName, PixelCtx, RelicId } from '../../src/types.ts';
+import type { ShimCtx } from './canvas-shim.ts';
 
 /**
  * Imagem de compartilhamento (og-image), 1200x630. Composta em pixels nativos e ampliada 4x: toda a arte e o texto caem na mesma grade.
@@ -24,32 +23,21 @@ const OG_VIEW_W = OG_W / OG_SCALE;
 const OG_VIEW_H = Math.ceil(OG_H / OG_SCALE); // 157,5: a última linha entra pela metade
 const OG_LIFT = 22; // quanto a cena sobe para o chão ficar perto da base
 const OG_FLOOR = 169 - OG_LIFT;
-/**
- * Deslocamento de cada camada, como no parallax do jogo: abre espaço para o nome à esquerda.
- * @type {[layer: LayerName, dx: number, dy: number][]}
- */
-const OG_LAYERS = [
+/** Deslocamento de cada camada, como no parallax do jogo: abre espaço para o nome à esquerda. */
+const OG_LAYERS: [layer: LayerName, dx: number, dy: number][] = [
   ['far', 20, -10],
   ['mid', -10, -OG_LIFT],
   ['near', -44, -OG_LIFT],
 ];
 const OG_FIRE_X = RUINAS_FIRE.x - 44;
-/** @type {[relic: RelicId, x: number, hi: Color, lo: Color][]} */
-const OG_RELICS = [
+const OG_RELICS: [relic: RelicId, x: number, hi: Color, lo: Color][] = [
   ['react', 184, 'c', 'b'],
   ['node', 226, 'e', 'm'],
   ['aws', 268, 'o', 'r'],
 ];
 
-/**
- * Copia os pixels opacos de uma camada, espelhada ou não, para (dx, dy).
- * @param {ShimCtx} ctx
- * @param {Uint8Array} data
- * @param {number} dx
- * @param {number} dy
- * @param {boolean} mirror
- */
-function stamp(ctx, data, dx, dy, mirror) {
+/** Copia os pixels opacos de uma camada, espelhada ou não, para (dx, dy). */
+function stamp(ctx: ShimCtx, data: Uint8Array, dx: number, dy: number, mirror: boolean) {
   for (let y = 0; y < OG_VIEW_H; y++) {
     for (let x = Math.max(0, dx); x < Math.min(OG_VIEW_W, dx + SCENE_W); x++) {
       const sy = y - dy;
@@ -61,28 +49,23 @@ function stamp(ctx, data, dx, dy, mirror) {
   }
 }
 
-/**
- * Texto com contorno escuro: continua legível sobre os arcos e em miniatura.
- * @param {PixelCtx} ctx
- * @param {string} text
- * @param {number} x
- * @param {number} y
- * @param {number} scale
- * @param {Color} color
- */
-function outlinedText(ctx, text, x, y, scale, color) {
+/** Texto com contorno escuro: continua legível sobre os arcos e em miniatura. */
+function outlinedText(
+  ctx: PixelCtx,
+  text: string,
+  x: number,
+  y: number,
+  scale: number,
+  color: Color,
+) {
   for (let oy = -1; oy <= 2; oy++) {
     for (let ox = -1; ox <= 1; ox++) drawText(ctx, text, x + ox, y + oy, scale, 'k');
   }
   drawText(ctx, text, x, y, scale, color);
 }
 
-/**
- * Relíquia acesa sobre o pedestal, como no jogo com o cavaleiro por perto.
- * @param {PixelCtx} ctx
- * @param {typeof OG_RELICS[number]} spec
- */
-function paintRelic(ctx, [relic, x, hi, lo]) {
+/** Relíquia acesa sobre o pedestal, como no jogo com o cavaleiro por perto. */
+function paintRelic(ctx: PixelCtx, [relic, x, hi, lo]: (typeof OG_RELICS)[number]) {
   const top = OG_FLOOR - pedestalSprite.height;
   groundShadow(ctx, x, OG_FLOOR, pedestalSprite.width);
   paintRows(ctx, pedestalSprite.frames[0], x - 18, top, 1, false);

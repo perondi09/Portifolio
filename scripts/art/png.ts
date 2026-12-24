@@ -10,18 +10,13 @@ const CRC_TABLE = (() => {
   return t;
 })();
 
-/** @param {Uint8Array} buf */
-export function crc32(buf) {
+export function crc32(buf: Uint8Array) {
   let c = 0xffffffff;
   for (let i = 0; i < buf.length; i++) c = CRC_TABLE[(c ^ buf[i]) & 0xff] ^ (c >>> 8);
   return (c ^ 0xffffffff) >>> 0;
 }
 
-/**
- * @param {string} type
- * @param {Buffer} data
- */
-function chunk(type, data) {
+function chunk(type: string, data: Buffer) {
   const out = Buffer.alloc(12 + data.length);
   out.writeUInt32BE(data.length, 0);
   out.write(type, 4, 'ascii');
@@ -30,13 +25,8 @@ function chunk(type, data) {
   return out;
 }
 
-/**
- * Codifica RGBA 8 bits (w*h*4 bytes) como PNG. Filtro 0, deflate nível 9 (determinístico).
- * @param {number} width
- * @param {number} height
- * @param {Uint8Array} rgba
- */
-export function encodePNG(width, height, rgba) {
+/** Codifica RGBA 8 bits (w*h*4 bytes) como PNG. Filtro 0, deflate nível 9 (determinístico). */
+export function encodePNG(width: number, height: number, rgba: Uint8Array) {
   if (rgba.length !== width * height * 4) throw new Error('tamanho de buffer RGBA inválido');
   const stride = width * 4;
   const raw = Buffer.alloc((stride + 1) * height);
@@ -57,14 +47,8 @@ export function encodePNG(width, height, rgba) {
   ]);
 }
 
-/**
- * Ampliação por vizinho mais próximo (inteira).
- * @param {number} width
- * @param {number} height
- * @param {Uint8Array} rgba
- * @param {number} k
- */
-export function upscale(width, height, rgba, k) {
+/** Ampliação por vizinho mais próximo (inteira). */
+export function upscale(width: number, height: number, rgba: Uint8Array, k: number) {
   if (k === 1) return { width, height, rgba };
   const W = width * k;
   const out = new Uint8Array(W * height * k * 4);
@@ -78,8 +62,7 @@ export function upscale(width, height, rgba, k) {
   return { width: W, height: height * k, rgba: out };
 }
 
-/** @param {string} hex */
-export function hexToRgb(hex) {
+export function hexToRgb(hex: string) {
   const n = parseInt(hex.slice(1), 16);
   return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
 }

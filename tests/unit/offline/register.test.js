@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { registerOffline } from '../../../src/offline/register.js';
+import { registerOffline } from '../../../src/offline/register.ts';
 
 function setup({ readyState = 'complete', register = vi.fn(async () => {}) } = {}) {
   const listeners = {};

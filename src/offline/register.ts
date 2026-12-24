@@ -1,11 +1,13 @@
-import { OFFLINE_ENABLED } from './config.js';
+import { OFFLINE_ENABLED } from './config.ts';
 
 /**
  * Registra o service worker depois que a página carrega, para não disputar a rede com o jogo.
- * @param {Window} win
- * @param {{ base: string, enabled?: boolean }} options `base`: caminho do site, com barra no fim
+ * @param options `base`: caminho do site, com barra no fim
  */
-export function registerOffline(win, { base, enabled = OFFLINE_ENABLED }) {
+export function registerOffline(
+  win: Window,
+  { base, enabled = OFFLINE_ENABLED }: { base: string; enabled?: boolean },
+) {
   const workers = win.navigator.serviceWorker;
   if (!enabled || !workers) return;
 

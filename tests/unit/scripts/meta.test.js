@@ -17,7 +17,7 @@ function pngSize(file) {
   return [b.readUInt32BE(16), b.readUInt32BE(20)];
 }
 
-/** Pixels RGB de um PNG gerado por scripts/art/png.js (RGBA, um IDAT, filtro 0), como inteiros. */
+/** Pixels RGB de um PNG gerado por scripts/art/png.ts (RGBA, um IDAT, filtro 0), como inteiros. */
 function pngPixels(file) {
   const b = readFileSync(pub(file));
   const [w, h] = pngSize(file);

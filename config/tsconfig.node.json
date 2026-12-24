@@ -6,5 +6,5 @@
     "types": ["node", "vite/client"],
     "tsBuildInfoFile": "../node_modules/.cache/tsc/node.tsbuildinfo"
   },
-  "include": ["../scripts", "../vite.config.js"]
+  "include": ["../scripts", "../vite.config.ts", "playwright.config.ts"]
 }

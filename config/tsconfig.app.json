@@ -5,6 +5,6 @@
     "types": ["vite/client"],
     "tsBuildInfoFile": "../node_modules/.cache/tsc/app.tsbuildinfo"
   },
-  "include": ["../src"],
-  "exclude": ["../src/offline/sw.js", "../src/offline/sw-off.js", "../src/offline/worker.d.ts"]
+  "include": ["../src", "../tools"],
+  "exclude": ["../src/offline/sw.ts", "../src/offline/sw-off.ts", "../src/offline/worker.d.ts"]
 }

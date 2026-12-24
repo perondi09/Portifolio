@@ -4,5 +4,5 @@
     "lib": ["ES2024", "WebWorker"],
     "tsBuildInfoFile": "../node_modules/.cache/tsc/worker.tsbuildinfo"
   },
-  "files": ["../src/offline/sw.js", "../src/offline/sw-off.js", "../src/offline/worker.d.ts"]
+  "files": ["../src/offline/sw.ts", "../src/offline/sw-off.ts", "../src/offline/worker.d.ts"]
 }

@@ -1,20 +1,20 @@
 import { defineConfig } from 'vitest/config';
-import { offlineSupport } from './scripts/build/offline-plugin.js';
+import { offlineSupport } from './scripts/build/offline-plugin.ts';
 import { profile } from './src/data/profile.ts';
+import type { Plugin } from 'vite';
 
-/** @import { Plugin } from 'vite' */
+const ESCAPES: Record<string, string> = {
+  '&': '&amp;',
+  '<': '&lt;',
+  '>': '&gt;',
+  '"': '&quot;',
+  "'": '&#39;',
+};
 
-/** @type {Record<string, string>} */
-const ESCAPES = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+const esc = (s: unknown) => String(s).replace(/[&<>"']/g, (c) => ESCAPES[c]);
 
-/** @param {unknown} s */
-const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ESCAPES[c]);
-
-/**
- * Injeta o conteúdo de src/data/profile.ts no <noscript> (visível sem JavaScript).
- * @returns {Plugin}
- */
-function staticProfile() {
+/** Injeta o conteúdo de src/data/profile.ts no <noscript> (visível sem JavaScript). */
+function staticProfile(): Plugin {
   const html = `
       <main class="noscript-profile">
         <h1>${esc(profile.name)}</h1>
@@ -45,11 +45,8 @@ const CSP = [
   "object-src 'none'",
 ].join('; ');
 
-/**
- * CSP só no build: o dev server do Vite injeta estilos inline e usa websocket (HMR), que ela bloquearia.
- * @returns {Plugin}
- */
-function contentSecurityPolicy() {
+/** CSP só no build: o dev server do Vite injeta estilos inline e usa websocket (HMR), que ela bloquearia. */
+function contentSecurityPolicy(): Plugin {
   return {
     name: 'content-security-policy',
     apply: 'build',

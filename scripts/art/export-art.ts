@@ -38,20 +38,18 @@ import {
   createTorreScene,
 } from '../../src/art/scenes/index.ts';
 import { lightningAt } from '../../src/art/scenes/torre.ts';
-import { encodePNG, upscale, hexToRgb } from './png.js';
-import { createCtx } from './canvas-shim.js';
-import { pixelArtReadme } from './pixel-art-readme.js';
-
-/** @import { Color, Scene, Sprite } from '../../src/types.ts' */
-/** @import { Manifest, SpriteEntry } from './pixel-art-readme.js' */
+import { encodePNG, upscale, hexToRgb } from './png.ts';
+import { createCtx } from './canvas-shim.ts';
+import { pixelArtReadme } from './pixel-art-readme.ts';
+import type { Color, Scene, Sprite } from '../../src/types.ts';
+import type { Manifest, SpriteEntry } from './pixel-art-readme.ts';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const OUT = join(ROOT, 'docs', 'pixel-art');
 const SCALE = 4;
 
 let pngCount = 0;
-/** @type {Omit<Manifest, 'knight'>} o cavaleiro entra ao ser exportado */
-const manifest = {
+const manifest: Omit<Manifest, 'knight'> = {
   portraits: [],
   props: [],
   relics: [],
@@ -60,13 +58,7 @@ const manifest = {
   scenes: [],
 };
 
-/**
- * @param {string} file
- * @param {number} width
- * @param {number} height
- * @param {Uint8Array} rgba
- */
-function writePng(file, width, height, rgba) {
+function writePng(file: string, width: number, height: number, rgba: Uint8Array) {
   mkdirSync(dirname(file), { recursive: true });
   writeFileSync(file, encodePNG(width, height, rgba));
   pngCount++;
@@ -74,23 +66,16 @@ function writePng(file, width, height, rgba) {
 
 /**
  * Salva 1x e @4x.
- * @param {string} base caminho sem extensão
- * @param {number} width
- * @param {number} height
- * @param {Uint8Array} rgba
+ * @param base caminho sem extensão
  */
-function writeBoth(base, width, height, rgba) {
+function writeBoth(base: string, width: number, height: number, rgba: Uint8Array) {
   writePng(`${base}.png`, width, height, rgba);
   const big = upscale(width, height, rgba, SCALE);
   writePng(`${base}@${SCALE}x.png`, big.width, big.height, big.rgba);
 }
 
-/**
- * Quadros `indices` lado a lado.
- * @param {Sprite} sprite
- * @param {number[]} indices
- */
-function sheetRgba(sprite, indices) {
+/** Quadros `indices` lado a lado. */
+function sheetRgba(sprite: Sprite, indices: number[]) {
   const w = sprite.width;
   const h = sprite.height;
   const ctx = createCtx(w * indices.length, h);
@@ -101,16 +86,15 @@ function sheetRgba(sprite, indices) {
 /**
  * Exporta um sprite: uma folha com os quadros lado a lado por animação, em `<rel>.png`, ou em
  * `<rel>-<animação>.png` quando há mais de uma.
- * @param {Sprite} sprite
- * @param {string} rel caminho a partir de docs/pixel-art, sem extensão
- * @param {(anim: string) => string} [fileOf]
- * @returns {SpriteEntry} a descrição para o README
+ * @param rel caminho a partir de docs/pixel-art, sem extensão
+ * @returns a descrição para o README
  */
-function exportSprite(sprite, rel, fileOf) {
+function exportSprite(sprite: Sprite, rel: string, fileOf?: (anim: string) => string): SpriteEntry {
   const anims = Object.entries(sprite.animations);
   const used = new Set(anims.flatMap(([, a]) => a.frames));
-  /** @type {{ name: string, indices: number[], fps: number | null }[]} */
-  const groups = anims.map(([name, a]) => ({ name, indices: a.frames, fps: a.fps }));
+  const groups: { name: string; indices: number[]; fps: number | null }[] = anims.map(
+    ([name, a]) => ({ name, indices: a.frames, fps: a.fps }),
+  );
   const rest = sprite.frames.map((_, i) => i).filter((i) => !used.has(i));
   if (rest.length)
     groups.push({ name: groups.length ? 'outros' : 'estatico', indices: rest, fps: null });
@@ -171,21 +155,14 @@ for (const [id, c] of Object.entries(captures))
 for (const u of [...panelSprites, ...hudSprites]) manifest.ui.push(exportSprite(u, `ui/${u.name}`));
 
 // ---------- cenas ----------
-/**
- * @param {Scene} scene
- * @param {number} t
- */
-function paintScene(scene, t) {
+function paintScene(scene: Scene, t: number) {
   const ctx = createCtx(SCENE_W, SCENE_H);
   scene.paint(ctx, SCENE_W, SCENE_H, t);
   return ctx.data;
 }
 
-/**
- * Procura, de forma determinística, um instante com o raio bem visível.
- * @param {number} seed
- */
-function boltTime(seed) {
+/** Procura, de forma determinística, um instante com o raio bem visível. */
+function boltTime(seed: number) {
   for (let t = 0; t < 60; t += 0.01) {
     const b = lightningAt(t, seed);
     if (b && b.strong && b.age > 0.04) return Math.round(t * 100) / 100;
@@ -197,8 +174,12 @@ const scenes = [createRuinasScene(), createCatacumbasScene(), createTorreScene()
 for (const scene of scenes) {
   const base = join(OUT, 'scenes', scene.id);
   writeBoth(base, SCENE_W, SCENE_H, paintScene(scene, 0));
-  /** @type {Manifest['scenes'][number]} */
-  const entry = { id: scene.id, name: scene.name, rel: `scenes/${scene.id}`, variants: [] };
+  const entry: Manifest['scenes'][number] = {
+    id: scene.id,
+    name: scene.name,
+    rel: `scenes/${scene.id}`,
+    variants: [],
+  };
   if (scene.id === 'torre') {
     const t = boltTime(scene.seed);
     if (t !== null) {
@@ -210,7 +191,7 @@ for (const scene of scenes) {
 }
 
 // ---------- paleta ----------
-const keys = /** @type {Color[]} */ (Object.keys(PALETTE));
+const keys = Object.keys(PALETTE) as Color[];
 const COLS = 5;
 const CELL = 16;
 const rowsN = Math.ceil(keys.length / COLS);
