@@ -1,7 +1,7 @@
 import { getSpriteCanvas } from '../../art/render.js';
 import { el } from './dom.js';
 
-/** @import { Ctx2D, Sprite } from '../../types.js' */
+/** @import { Ctx2D, Sprite } from '../../types.ts' */
 
 /**
  * `<canvas>` decorativo com um quadro do sprite em tamanho nativo; o CSS o amplia.

@@ -1,5 +1,5 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { profile } from '../../../../src/data/profile.js';
+import { profile } from '../../../../src/data/profile.ts';
 import { installDialogDom } from '../../../helpers/dialogDom.js';
 
 let dom;

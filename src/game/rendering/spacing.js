@@ -3,10 +3,10 @@
  * renderizador para posicionar o texto e pelos testes para garantir que nada se sobrepõe. A geometria
  * de cada tipo vive na própria classe (ver `entities/`); aqui só ficam as medidas do callout.
  */
-import { labelSizes } from '../../engine/labels.js';
-import { promptText } from '../../engine/interactions.js';
+import { labelSizes } from '../../engine/labels.ts';
+import { promptText } from '../../engine/interactions.ts';
 
-/** @import { Box } from '../../types.js' */
+/** @import { Box } from '../../types.ts' */
 /** @import { Interactable } from '../entities/Interactable.js' */
 
 /** Placa atrás do texto do mundo e piscar do aviso: texto sempre legível (contraste ≥ 4,5:1). */

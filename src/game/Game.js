@@ -1,15 +1,15 @@
 import { relics } from '../art/sprites/index.js';
-import { localizeRepo, profileFor } from '../data/localize.js';
-import { cameraTarget, clampCamera, followCamera, startCamera } from '../engine/camera.js';
-import { detectTouchDevice } from '../engine/environment.js';
-import { InputManager } from '../engine/input.js';
-import { nearestInteractable } from '../engine/interactions.js';
-import { createLoop } from '../engine/loop.js';
-import { createMotion } from '../engine/motion.js';
-import { createSound, soundMix } from '../engine/sound.js';
-import { createStore } from '../engine/storage.js';
-import { WORLD_H } from '../engine/viewport.js';
-import { layoutWorld, zoneAt } from '../engine/world.js';
+import { localizeRepo, profileFor } from '../data/localize.ts';
+import { cameraTarget, clampCamera, followCamera, startCamera } from '../engine/camera.ts';
+import { detectTouchDevice } from '../engine/environment.ts';
+import { InputManager } from '../engine/input.ts';
+import { nearestInteractable } from '../engine/interactions.ts';
+import { createLoop } from '../engine/loop.ts';
+import { createMotion } from '../engine/motion.ts';
+import { createSound, soundMix } from '../engine/sound.ts';
+import { createStore } from '../engine/storage.ts';
+import { WORLD_H } from '../engine/viewport.ts';
+import { layoutWorld, zoneAt } from '../engine/world.ts';
 import {
   LANG_KEY,
   detectLang,
@@ -19,7 +19,7 @@ import {
   otherLang,
   setLang,
   t,
-} from '../i18n/index.js';
+} from '../i18n/index.ts';
 import { createPanels } from '../ui/panel/panels.js';
 import { createHud } from '../ui/hud/hud.js';
 import { createListMode } from '../ui/list/listMode.js';
@@ -39,7 +39,7 @@ import { worldDt } from './rendering/sceneTime.js';
 import { reposForStack } from './projects/stackRepos.js';
 import { padLimit } from './knight/walkLimit.js';
 
-/** @import { Axis, Lang, Profile, RelicId, RepoStatus, StatusDetail, ZoneId } from '../types.js' */
+/** @import { Axis, Lang, Profile, RelicId, RepoStatus, StatusDetail, ZoneId } from '../types.ts' */
 /** @import { Interactable } from './entities/Interactable.js' */
 
 const CAMERA_RATE = 6; // 1/s

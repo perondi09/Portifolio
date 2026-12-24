@@ -1,4 +1,4 @@
-import { t } from '../../i18n/index.js';
+import { t } from '../../i18n/index.ts';
 import { el } from '../shared/dom.js';
 import { TYPE_DELAY_MS, typeDuration, typedChars } from './typewriter.js';
 

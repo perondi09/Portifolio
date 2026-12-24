@@ -1,4 +1,4 @@
-import { tIn } from '../../src/i18n/index.js';
+import { tIn } from '../../src/i18n/index.ts';
 import { expect, test } from './support/site.js';
 
 test('abre com a CSP ativa, sem erros, com o jogo em foco', async ({ site, page }) => {

@@ -1,10 +1,10 @@
-import { t } from '../../i18n/index.js';
+import { t } from '../../i18n/index.ts';
 import { buttonEl, el } from '../shared/dom.js';
 import { createLangButton } from '../shared/langButton.js';
 import { iconItem, listLink } from './listItems.js';
 import { createRepoSection } from './listRepos.js';
 
-/** @import { Contact, Profile, Repo, RepoStatus, Stack, StatusDetail } from '../../types.js' */
+/** @import { Contact, Profile, Repo, RepoStatus, Stack, StatusDetail } from '../../types.ts' */
 /** @import { RepoSectionState } from './listRepos.js' */
 
 /**

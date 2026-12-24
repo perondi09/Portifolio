@@ -1,6 +1,6 @@
 import { Grid, defineSprite } from '../builder.js';
 
-/** @import { RelicId, Sprite } from '../../types.js' */
+/** @import { RelicId, Sprite } from '../../types.ts' */
 
 /**
  * Relíquias da stack: 32x32, 2 frames (0 = normal, 1 = brilho com faíscas).

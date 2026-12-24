@@ -5,7 +5,7 @@ import {
   clampCamera,
   deadZone,
   followCamera,
-} from '../../../src/engine/camera.js';
+} from '../../../src/engine/camera.ts';
 
 describe('camera', () => {
   it('limita aos extremos do mundo', () => {

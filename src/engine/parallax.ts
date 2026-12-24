@@ -6,11 +6,8 @@
 export const PARALLAX = Object.freeze({ far: 0.3, mid: 0.6, near: 1, front: 1 });
 export const NO_PARALLAX = Object.freeze({ far: 1, mid: 1, near: 1, front: 1 });
 
-/**
- * Fatores de cada camada; com movimento reduzido tudo acompanha a câmera (fator 1).
- * @param {boolean} reducedMotion
- */
-export function parallaxFactors(reducedMotion) {
+/** Fatores de cada camada; com movimento reduzido tudo acompanha a câmera (fator 1). */
+export function parallaxFactors(reducedMotion: boolean) {
   return reducedMotion ? NO_PARALLAX : PARALLAX;
 }
 
@@ -18,26 +15,17 @@ export function parallaxFactors(reducedMotion) {
  * x na tela (px nativos) da origem (u = 0) da faixa de uma zona.
  * Com fator 1 é `zoneX - camX` (mundo). Com fator f < 1 a camada desliza (1-f) vezes menos que a
  * câmera e fica alinhada ao mundo quando o centro da câmera está em `zoneX + anchor`.
- * @param {number} camX
- * @param {number} viewW
- * @param {number} zoneX
- * @param {number} anchor x local da zona em que a camada fica alinhada ao mundo
- * @param {number} factor
+ * @param anchor x local da zona em que a camada fica alinhada ao mundo
  */
-export function layerOrigin(camX, viewW, zoneX, anchor, factor) {
+export function layerOrigin(camX: number, viewW: number, zoneX: number, anchor: number, factor: number) {
   return zoneX - camX + (1 - factor) * (camX + viewW / 2 - zoneX - anchor);
 }
 
 /**
  * Tiles de largura `tileW` que cobrem [clipL, clipR) numa faixa cuja origem está em `origin`.
  * `k` pode ser negativo ou maior que a zona (a faixa repete); `mirror` alterna por paridade de k.
- * @returns {{k:number, x:number, mirror:boolean}[]}
- * @param {number} origin
- * @param {number} tileW
- * @param {number} clipL
- * @param {number} clipR
  */
-export function stripTiles(origin, tileW, clipL, clipR) {
+export function stripTiles(origin: number, tileW: number, clipL: number, clipR: number): { k: number; x: number; mirror: boolean }[] {
   const o = Math.round(origin);
   if (clipR <= clipL) return [];
   const first = Math.floor((clipL - o) / tileW);

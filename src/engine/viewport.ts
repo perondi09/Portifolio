@@ -1,4 +1,4 @@
-/** @import { Viewport } from '../types.js' */
+import type { Viewport } from '../types.ts';
 
 export const WORLD_H = 180;
 /** Largura nativa mínima visível (celular em pé); abaixo disso a escala diminui. */
@@ -9,14 +9,14 @@ export const MIN_VIEW_W = 160;
  * A altura nativa é fixa; quem se adapta é a largura visível (`viewW`): a escala é a maior que
  * cabe na altura sem deixar a largura nativa abaixo de `minViewW`. Em celular em pé isso dá
  * escala 2x ou mais com uma janela estreita (a câmera segue o cavaleiro).
- * @param {number} cssW
- * @param {number} cssH
- * @param {number} [dpr]
- * @param {number} [worldH]
- * @param {number} [minViewW]
- * @returns {Viewport}
  */
-export function computeViewport(cssW, cssH, dpr = 1, worldH = WORLD_H, minViewW = MIN_VIEW_W) {
+export function computeViewport(
+  cssW: number,
+  cssH: number,
+  dpr = 1,
+  worldH: number = WORLD_H,
+  minViewW: number = MIN_VIEW_W,
+): Viewport {
   const pxW = Math.max(1, Math.round(cssW * dpr));
   const pxH = Math.max(1, Math.round(cssH * dpr));
   const byHeight = Math.floor(pxH / worldH);
@@ -32,15 +32,12 @@ export function computeViewport(cssW, cssH, dpr = 1, worldH = WORLD_H, minViewW 
   };
 }
 
-/**
- * Dispositivo de toque: ponteiro principal grosso (celular em qualquer orientação) ou `?touch`.
- * @param {{ coarse?: boolean, hoverNone?: boolean, maxTouchPoints?: number, forced?: boolean }} [device]
- */
+/** Dispositivo de toque: ponteiro principal grosso (celular em qualquer orientação) ou `?touch`. */
 export function detectTouch({
   coarse = false,
   hoverNone = false,
   maxTouchPoints = 0,
   forced = false,
-} = {}) {
+}: { coarse?: boolean; hoverNone?: boolean; maxTouchPoints?: number; forced?: boolean } = {}) {
   return forced || coarse || (hoverNone && maxTouchPoints > 0);
 }

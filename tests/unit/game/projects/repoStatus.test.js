@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { afterEach, describe, it, expect, vi } from 'vitest';
-import { GitHubError } from '../../../../src/data/github.js';
-import { setLang } from '../../../../src/i18n/index.js';
+import { GitHubError } from '../../../../src/data/github.ts';
+import { setLang } from '../../../../src/i18n/index.ts';
 import {
   REPOS_URL,
   applyRepoError,

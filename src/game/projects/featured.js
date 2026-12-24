@@ -1,4 +1,4 @@
-import { tn } from '../../i18n/index.js';
+import { tn } from '../../i18n/index.ts';
 
 /**
  * Seleção dos projetos em destaque (túmulos do jogo). Funções puras, sem DOM.

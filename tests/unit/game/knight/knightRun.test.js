@@ -1,11 +1,11 @@
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { knight as sprite } from '../../../../src/art/sprites/knight.js';
-import { cameraTarget, followCamera } from '../../../../src/engine/camera.js';
-import { KNIGHT_PHYSICS } from '../../../../src/engine/physics.js';
-import { layoutWorld } from '../../../../src/engine/world.js';
+import { cameraTarget, followCamera } from '../../../../src/engine/camera.ts';
+import { KNIGHT_PHYSICS } from '../../../../src/engine/physics.ts';
+import { layoutWorld } from '../../../../src/engine/world.ts';
 import { Knight, RUN_SPEED } from '../../../../src/game/knight/Knight.js';
 import { buildInteractables } from '../../../../src/game/world/interactables.js';
-import { profile } from '../../../../src/data/profile.js';
+import { profile } from '../../../../src/data/profile.ts';
 import { installFakeDom } from '../../../helpers/fakeDom.js';
 import { VIEW_W, fakeGame } from '../../../helpers/fakeGame.js';
 

@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { PALETTE } from '../../../../src/art/palette.js';
-import { computeViewport } from '../../../../src/engine/viewport.js';
-import { TEXT_MARGIN } from '../../../../src/engine/labels.js';
-import { DOOR_KEEPOUT, layoutWorld } from '../../../../src/engine/world.js';
+import { computeViewport } from '../../../../src/engine/viewport.ts';
+import { TEXT_MARGIN } from '../../../../src/engine/labels.ts';
+import { DOOR_KEEPOUT, layoutWorld } from '../../../../src/engine/world.ts';
 import { drawLabels, statusPlate } from '../../../../src/game/rendering/worldText.js';
 import { calloutBox } from '../../../../src/game/rendering/spacing.js';
 import { buildInteractables } from '../../../../src/game/world/interactables.js';
-import { profile } from '../../../../src/data/profile.js';
+import { profile } from '../../../../src/data/profile.ts';
 import { overlaps } from '../../../helpers/layout.js';
 
 const layout = layoutWorld(0);

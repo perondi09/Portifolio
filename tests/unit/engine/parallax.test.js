@@ -5,7 +5,7 @@ import {
   layerOrigin,
   parallaxFactors,
   stripTiles,
-} from '../../../src/engine/parallax.js';
+} from '../../../src/engine/parallax.ts';
 
 const TILE = 320;
 

@@ -5,7 +5,7 @@ import {
   glowLayer, vignetteLayer, fillStyle, defineScene,
 } from './common.js';
 
-/** @import { PaintLayer, PixelCtx } from '../../types.js' */
+/** @import { PaintLayer, PixelCtx } from '../../types.ts' */
 
 /** "Catacumbas dos projetos": cofres subterrâneos, pilares, nichos com caveiras e tochas. */
 const PILLARS = [24, 104, 184, 264];

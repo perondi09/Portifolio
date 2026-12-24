@@ -28,7 +28,7 @@ import { captures } from '../../src/art/captures.js';
 import { portrait, portraitSmall } from '../../src/art/sprites/portrait.js';
 import { relicContent, repoContent, moreContent, contactContent } from '../../src/ui/panel/panelContent.js';
 import { renderPanel } from '../../src/ui/panel/panelView.js';
-import { profile } from '../../src/data/profile.js';
+import { profile } from '../../src/data/profile.ts';
 import { PALETTE, PALETTE_NAMES } from '../../src/art/palette.js';
 import { panelSprites } from '../../src/art/ui/panel.js';
 import { hudSprites } from '../../src/art/ui/hud.js';

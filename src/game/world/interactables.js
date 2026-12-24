@@ -1,8 +1,8 @@
-import { CAMPFIRE_X, TILE_W, RELIC_X, CONTACT_X } from '../../engine/world.js';
-import { t } from '../../i18n/index.js';
+import { CAMPFIRE_X, TILE_W, RELIC_X, CONTACT_X } from '../../engine/world.ts';
+import { t } from '../../i18n/index.ts';
 import { Bonfire, Gravestone, Grimoire, Relic, Tomb, contactClass } from '../entities/index.js';
 
-/** @import { Layout, Profile, Repo } from '../../types.js' */
+/** @import { Layout, Profile, Repo } from '../../types.ts' */
 /** @import { Interactable } from '../entities/Interactable.js' */
 
 /**

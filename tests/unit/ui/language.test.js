@@ -1,7 +1,7 @@
 /* global document */
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
-import { profileFor } from '../../../src/data/localize.js';
-import { setLang } from '../../../src/i18n/index.js';
+import { profileFor } from '../../../src/data/localize.ts';
+import { setLang } from '../../../src/i18n/index.ts';
 import { byClass, installFakeDom } from '../../helpers/fakeDom.js';
 
 let createHud;

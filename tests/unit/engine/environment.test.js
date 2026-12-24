@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { detectTouchDevice } from '../../../src/engine/environment.js';
-import { createMotion } from '../../../src/engine/motion.js';
-import { createStore } from '../../../src/engine/storage.js';
+import { detectTouchDevice } from '../../../src/engine/environment.ts';
+import { createMotion } from '../../../src/engine/motion.ts';
+import { createStore } from '../../../src/engine/storage.ts';
 import { fakeStorage } from '../../helpers/fakeStorage.js';
 
 const fakeWindow = ({

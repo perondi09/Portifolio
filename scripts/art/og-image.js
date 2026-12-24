@@ -11,7 +11,7 @@ import { drawText } from './bitmap-font.js';
 import { createCtx } from './canvas-shim.js';
 import { encodePNG, upscale } from './png.js';
 
-/** @import { Color, LayerName, PixelCtx, RelicId } from '../../src/types.js' */
+/** @import { Color, LayerName, PixelCtx, RelicId } from '../../src/types.ts' */
 /** @import { ShimCtx } from './canvas-shim.js' */
 
 /**

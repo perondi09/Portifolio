@@ -1,7 +1,7 @@
 /** Arte dos botões do HUD: manopla do toque e ícones de movimento e som. Mesma paleta dos sprites. */
 import { defineSprite } from '../builder.js';
 
-/** @import { ArtMap, Sprite } from '../../types.js' */
+/** @import { ArtMap, Sprite } from '../../types.ts' */
 
 const ICON = 11;
 

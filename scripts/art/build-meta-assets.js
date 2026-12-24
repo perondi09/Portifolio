@@ -13,7 +13,7 @@ import { createCtx } from './canvas-shim.js';
 import { ogImage } from './og-image.js';
 import { encodePNG } from './png.js';
 
-/** @import { Color, Sprite } from '../../src/types.js' */
+/** @import { Color, Sprite } from '../../src/types.ts' */
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const OUT = join(ROOT, 'public');

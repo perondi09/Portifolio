@@ -1,6 +1,5 @@
-import { clamp } from './math.js';
-
-/** @import { Axis } from '../types.js' */
+import { clamp } from './math.ts';
+import type { Axis } from '../types.ts';
 
 /** Parâmetros do cavaleiro em pixels nativos por segundo. */
 export const KNIGHT_PHYSICS = Object.freeze({
@@ -11,15 +10,17 @@ export const KNIGHT_PHYSICS = Object.freeze({
 
 /**
  * Um passo de física 1D, independente da taxa de quadros.
- * @param {{x:number, vx:number}} body
- * @param {Axis} dir direção desejada
- * @param {number} dt segundos
- * @returns {{x:number, vx:number, blocked:boolean}}
- * @param {{ accel: number, friction: number, maxSpeed: number }} params
- * @param {number} minX
- * @param {number} maxX
+ * @param dir direção desejada
+ * @param dt segundos
  */
-export function stepBody(body, dir, dt, params, minX, maxX) {
+export function stepBody(
+  body: { x: number; vx: number },
+  dir: Axis,
+  dt: number,
+  params: { accel: number; friction: number; maxSpeed: number },
+  minX: number,
+  maxX: number,
+): { x: number; vx: number; blocked: boolean } {
   const { accel, friction, maxSpeed } = params;
   let vx = body.vx;
   if (dir !== 0) {

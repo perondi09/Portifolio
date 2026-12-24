@@ -1,11 +1,10 @@
-/** @import { ProfileEn } from '../types.js' */
+import type { ProfileEn } from '../types.ts';
 
 /**
  * Conteúdo em inglês: só o que muda, os textos e o link do LinkedIn. Nomes, demais links, ordem e
- * destaques vêm de profile.js; o que faltar aqui aparece em português. Não coloque HTML aqui.
- * @type {Readonly<ProfileEn>}
+ * destaques vêm de profile.ts; o que faltar aqui aparece em português. Não coloque HTML aqui.
  */
-export const profileEn = Object.freeze({
+export const profileEn: Readonly<ProfileEn> = Object.freeze({
   title: 'Software Engineer',
   summary:
     'Software Engineer with 2 years of experience. I work with C#, .NET, AWS, Node.js, TypeScript and React.',

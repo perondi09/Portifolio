@@ -1,4 +1,4 @@
-/** @import { Repo, StackRepos } from '../../types.js' */
+/** @import { Repo, StackRepos } from '../../types.ts' */
 
 /**
  * Quais repositórios usam cada stack, pelos tópicos e pela linguagem do GitHub. Funções puras, sem DOM.

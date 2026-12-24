@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { clamp } from '../../../src/engine/math.js';
+import { clamp } from '../../../src/engine/math.ts';
 
 describe('clamp', () => {
   it('returns the value when within range', () => {

@@ -2,10 +2,10 @@
  * Estado dos repositórios -> mensagens e ligação com o jogo. Sem DOM: testável em Node. As mensagens são
  * montadas ao serem lidas, para acompanhar a troca de idioma.
  */
-import { GitHubError } from '../../data/github.js';
-import { locale, t } from '../../i18n/index.js';
+import { GitHubError } from '../../data/github.ts';
+import { locale, t } from '../../i18n/index.ts';
 
-/** @import { GitHubRepo, RepoStatus } from '../../types.js' */
+/** @import { GitHubRepo, RepoStatus } from '../../types.ts' */
 /** @import { Game } from '../Game.js' */
 
 /** @typedef {{ repos: GitHubRepo[], source: 'network' | 'cache' | 'stale-cache' }} LoadResult */

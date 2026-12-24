@@ -449,7 +449,7 @@
   justify-content: center;
 }
 
-/* menos movimento: preferência do sistema ou botão do HUD (src/engine/motion.js) */
+/* menos movimento: preferência do sistema ou botão do HUD (src/engine/motion.ts) */
 :root:is([data-motion='calm'], [data-motion='still']) {
   .panel-backdrop {
     transition: none;

@@ -1,4 +1,4 @@
-/** @import { Side } from '../../types.js' */
+/** @import { Side } from '../../types.ts' */
 
 /** Nomes de link dos objetos que não são relíquia, túmulo nem contato (pt e en). */
 const ALIASES = new Map([

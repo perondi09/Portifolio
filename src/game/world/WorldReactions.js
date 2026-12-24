@@ -1,7 +1,7 @@
 import { PUDDLES } from '../../art/scenes/torre.js';
-import { GROUND_Y } from '../../engine/world.js';
+import { GROUND_Y } from '../../engine/world.ts';
 
-/** @import { Layout, Side, ZoneId } from '../../types.js' */
+/** @import { Layout, Side, ZoneId } from '../../types.ts' */
 
 /**
  * O que o cenário faz quando o cavaleiro passa: o corvo de enfeite levanta voo, a grama dobra e a poça

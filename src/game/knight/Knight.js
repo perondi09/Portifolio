@@ -1,8 +1,8 @@
 import { knight as sprite } from '../../art/sprites/knight.js';
-import { clamp } from '../../engine/math.js';
-import { KNIGHT_PHYSICS, stepBody } from '../../engine/physics.js';
+import { clamp } from '../../engine/math.ts';
+import { KNIGHT_PHYSICS, stepBody } from '../../engine/physics.ts';
 
-/** @import { Axis, KnightAnim, Side } from '../../types.js' */
+/** @import { Axis, KnightAnim, Side } from '../../types.ts' */
 
 const WALK_THRESHOLD = 6; // px/s: abaixo disso o cavaleiro está parado
 const JOG_THRESHOLD = KNIGHT_PHYSICS.maxSpeed + 4; // px/s: acima do passo normal ele já se inclina

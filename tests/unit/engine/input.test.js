@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { InputManager } from '../../../src/engine/input.js';
+import { InputManager } from '../../../src/engine/input.ts';
 
 /** Elemento que só sabe dizer de que tipo é, como o alvo de uma tecla. */
 class FakeElement {

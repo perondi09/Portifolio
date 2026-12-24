@@ -1,4 +1,4 @@
-import { CAMPFIRE_X, GROUND_Y } from '../../engine/world.js';
+import { CAMPFIRE_X, GROUND_Y } from '../../engine/world.ts';
 import { REST_DISTANCE } from './Rest.js';
 
 const KNIGHT_HALF = 16; // px nativos: meia-largura do cavaleiro com a capa

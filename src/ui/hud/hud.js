@@ -1,8 +1,8 @@
-import { t } from '../../i18n/index.js';
+import { t } from '../../i18n/index.ts';
 import { buttonEl, el } from '../shared/dom.js';
 import { createLangButton } from '../shared/langButton.js';
 
-/** @import { TextKey } from '../../types.js' */
+/** @import { TextKey } from '../../types.ts' */
 
 const BANNER_MS = 2800; // tempo do título da zona na tela
 const HINT_FADE_DELAY_MS = 1200;
@@ -84,7 +84,7 @@ function nameButton(btn, label) {
  * HUD em HTML sobre o canvas: título da zona, dica inicial, botões (som, parar animações, idioma
  * e "Modo lista") e controles de toque. Guarda o estado de cada parte para reescrever tudo em `relabel()`.
  * @param {HTMLElement} root
- * @param {{input: import('../../engine/input.js').InputManager, onToggleList: ()=>void,
+ * @param {{input: import('../../engine/input.ts').InputManager, onToggleList: ()=>void,
  *  onToggleMotion: ()=>void, onToggleLang: ()=>void, onToggleSound: (()=>void)|null}} deps `null` = navegador sem áudio
  */
 export function createHud(

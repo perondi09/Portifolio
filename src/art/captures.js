@@ -5,7 +5,7 @@ import { knight } from './sprites/knight.js';
 import { campfire, pedestalSprite } from './sprites/props.js';
 import { relics } from './sprites/relics.js';
 
-/** @import { Sprite } from '../types.js' */
+/** @import { Sprite } from '../types.ts' */
 
 /** Capturas de tela em pixel art dos projetos em destaque (página de detalhes do túmulo). */
 const W = 96;

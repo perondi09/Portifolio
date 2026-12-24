@@ -5,12 +5,12 @@ import {
   safeUrl,
   safeWebUrl,
   truncate,
-} from '../../../src/engine/interactions.js';
-import { keyToAction, axisFromHeld } from '../../../src/engine/input.js';
-import { clampDt } from '../../../src/engine/loop.js';
-import { layoutWorld } from '../../../src/engine/world.js';
-import { profile } from '../../../src/data/profile.js';
-import { normalizeRepos } from '../../../src/data/normalizeRepos.js';
+} from '../../../src/engine/interactions.ts';
+import { keyToAction, axisFromHeld } from '../../../src/engine/input.ts';
+import { clampDt } from '../../../src/engine/loop.ts';
+import { layoutWorld } from '../../../src/engine/world.ts';
+import { profile } from '../../../src/data/profile.ts';
+import { normalizeRepos } from '../../../src/data/normalizeRepos.ts';
 import { buildInteractables } from '../../../src/game/world/interactables.js';
 
 describe('nearestInteractable', () => {

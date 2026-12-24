@@ -8,7 +8,7 @@ import {
   relicContent,
   repoContent,
 } from '../../../../src/ui/panel/panelContent.js';
-import { profile } from '../../../../src/data/profile.js';
+import { profile } from '../../../../src/data/profile.ts';
 
 const repo = {
   name: 'BeShuffle',

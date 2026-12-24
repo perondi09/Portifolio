@@ -1,4 +1,4 @@
-/** @import { LightName, Rim, Side, Sprite } from '../types.js' */
+/** @import { LightName, Rim, Side, Sprite } from '../types.ts' */
 
 /**
  * Luz de borda: a partir de um sprite, gera versões com o contorno iluminado de um lado,

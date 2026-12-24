@@ -1,8 +1,8 @@
 import { PALETTE } from '../../art/palette.js';
-import { TEXT_MARGIN, labelSizes, wrapText } from '../../engine/labels.js';
-import { promptText } from '../../engine/interactions.js';
-import { clamp } from '../../engine/math.js';
-import { DOOR_KEEPOUT } from '../../engine/world.js';
+import { TEXT_MARGIN, labelSizes, wrapText } from '../../engine/labels.ts';
+import { promptText } from '../../engine/interactions.ts';
+import { clamp } from '../../engine/math.ts';
+import { DOOR_KEEPOUT } from '../../engine/world.ts';
 import { GRAVESTONE_X } from '../world/interactables.js';
 import { statusMessage } from '../projects/repoStatus.js';
 import {
@@ -15,7 +15,7 @@ import {
   promptAlpha,
 } from './spacing.js';
 
-/** @import { Box, Ctx2D, FrameState, Layout, Viewport } from '../../types.js' */
+/** @import { Box, Ctx2D, FrameState, Layout, Viewport } from '../../types.ts' */
 /** @import { Interactable } from '../entities/Interactable.js' */
 
 /** @typedef {{ ctx: Ctx2D, vp: Viewport, camX: number }} View onde se desenha */

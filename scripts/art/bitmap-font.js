@@ -1,6 +1,6 @@
 import { PALETTE } from '../../src/art/palette.js';
 
-/** @import { Color, PixelCtx } from '../../src/types.js' */
+/** @import { Color, PixelCtx } from '../../src/types.ts' */
 
 const COLS = 5;
 const ROWS = 7;

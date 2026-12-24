@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { KNIGHT_PHYSICS, stepBody } from '../../../src/engine/physics.js';
+import { KNIGHT_PHYSICS, stepBody } from '../../../src/engine/physics.ts';
 
 const run = (seconds, dt, dir, start = { x: 100, vx: 0 }) => {
   let b = start;

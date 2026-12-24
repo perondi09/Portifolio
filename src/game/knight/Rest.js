@@ -1,4 +1,4 @@
-/** @import { Axis, Side } from '../../types.js' */
+/** @import { Axis, Side } from '../../types.ts' */
 /** @import { Knight } from './Knight.js' */
 /** @import { Interactable } from '../entities/Interactable.js' */
 

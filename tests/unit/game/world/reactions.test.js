@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { layoutWorld } from '../../../../src/engine/world.js';
-import { profileFor } from '../../../../src/data/localize.js';
+import { layoutWorld } from '../../../../src/engine/world.ts';
+import { profileFor } from '../../../../src/data/localize.ts';
 import { Game } from '../../../../src/game/Game.js';
 import { WorldReactions } from '../../../../src/game/world/WorldReactions.js';
 import { buildInteractables } from '../../../../src/game/world/interactables.js';

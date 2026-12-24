@@ -1,5 +1,5 @@
-import { profileFor } from '../../src/data/localize.js';
-import { tIn } from '../../src/i18n/index.js';
+import { profileFor } from '../../src/data/localize.ts';
+import { tIn } from '../../src/i18n/index.ts';
 import { BESHUFFLE_SITE, BESHUFFLE_TEXT } from './support/repos.js';
 import { expect, test } from './support/site.js';
 

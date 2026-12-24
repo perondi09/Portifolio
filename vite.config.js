@@ -1,6 +1,6 @@
 import { defineConfig } from 'vitest/config';
 import { offlineSupport } from './scripts/build/offline-plugin.js';
-import { profile } from './src/data/profile.js';
+import { profile } from './src/data/profile.ts';
 
 /** @import { Plugin } from 'vite' */
 
@@ -11,7 +11,7 @@ const ESCAPES = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ESCAPES[c]);
 
 /**
- * Injeta o conteúdo de src/data/profile.js no <noscript> (visível sem JavaScript).
+ * Injeta o conteúdo de src/data/profile.ts no <noscript> (visível sem JavaScript).
  * @returns {Plugin}
  */
 function staticProfile() {

@@ -2,7 +2,7 @@ import { pedestalSprite } from '../../art/sprites/index.js';
 import { blit } from '../rendering/drawing.js';
 import { FLOOR, Interactable } from './Interactable.js';
 
-/** @import { Ctx2D, Sprite } from '../../types.js' */
+/** @import { Ctx2D, Sprite } from '../../types.ts' */
 
 const PEDESTAL_OFFSET_X = 18; // x do pedestal em relação ao centro do objeto
 

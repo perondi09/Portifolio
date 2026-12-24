@@ -1,4 +1,4 @@
-/** @import { MotionMode, Store } from '../types.js' */
+import type { MotionMode, Store } from '../types.ts';
 
 const KEY = 'motion';
 
@@ -9,20 +9,15 @@ const KEY = 'motion';
  *   transições, mas corvos e chamas continuam vivos;
  * - `still`: o botão parou o mundo. Só o cavaleiro se mexe.
  * A escolha no botão fica salva e vale mais que a preferência do sistema.
- * @param {Pick<Window, 'matchMedia'>} win
- * @param {Store} store
  */
-export function createMotion(win, store) {
+export function createMotion(win: Pick<Window, 'matchMedia'>, store: Store) {
   const query = win.matchMedia('(prefers-reduced-motion: reduce)');
-  /** @type {((mode: MotionMode) => void)[]} */
-  const listeners = [];
+  const listeners: ((mode: MotionMode) => void)[] = [];
   let system = query.matches;
   const saved = store.read(KEY);
-  /** @type {MotionMode | null} */
-  let choice = saved === 'full' || saved === 'still' ? saved : null;
+  let choice: MotionMode | null = saved === 'full' || saved === 'still' ? saved : null;
 
-  /** @type {() => MotionMode} */
-  const mode = () => choice ?? (system ? 'calm' : 'full');
+  const mode = (): MotionMode => choice ?? (system ? 'calm' : 'full');
   const notify = () => listeners.forEach((fn) => fn(mode()));
 
   query.addEventListener('change', (e) => {
@@ -43,11 +38,8 @@ export function createMotion(win, store) {
       store.write(KEY, choice);
       notify();
     },
-    /**
-     * Chama `fn(mode)` agora e a cada mudança.
-     * @param {(mode: MotionMode) => void} fn
-     */
-    subscribe(fn) {
+    /** Chama `fn(mode)` agora e a cada mudança. */
+    subscribe(fn: (mode: MotionMode) => void) {
       listeners.push(fn);
       fn(mode());
     },

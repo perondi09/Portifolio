@@ -1,8 +1,8 @@
 /* global document */
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { captureFor } from '../../../../src/art/captures.js';
-import { profileFor } from '../../../../src/data/localize.js';
-import { setLang } from '../../../../src/i18n/index.js';
+import { profileFor } from '../../../../src/data/localize.ts';
+import { setLang } from '../../../../src/i18n/index.ts';
 import { installDialogDom } from '../../../helpers/dialogDom.js';
 import { byClass } from '../../../helpers/fakeDom.js';
 

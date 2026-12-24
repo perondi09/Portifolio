@@ -5,7 +5,7 @@ import { blit } from '../rendering/drawing.js';
 import { Interactable } from './Interactable.js';
 import { PedestalObject } from './PedestalObject.js';
 
-/** @import { Contact, Ctx2D, PanelBuilder } from '../../types.js' */
+/** @import { Contact, Ctx2D, PanelBuilder } from '../../types.ts' */
 
 /**
  * O que todo contato tem em comum, seja no chão (`Interactable`) ou num pedestal (`PedestalObject`).

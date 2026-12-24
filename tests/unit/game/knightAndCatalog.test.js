@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { profile } from '../../../src/data/profile.js';
+import { profile } from '../../../src/data/profile.ts';
 import { InteractionTimer } from '../../../src/game/world/InteractionTimer.js';
 import { Knight } from '../../../src/game/knight/Knight.js';
 import { RepoCatalog } from '../../../src/game/projects/RepoCatalog.js';

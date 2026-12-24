@@ -4,7 +4,7 @@ import { crow, crowTakeoff } from '../../art/sprites/index.js';
 import { blit } from './drawing.js';
 import { RIPPLE_LIFE } from '../world/WorldReactions.js';
 
-/** @import { Ctx2D } from '../../types.js' */
+/** @import { Ctx2D } from '../../types.ts' */
 /** @import { Puddle, Ripple, Tuft, WorldReactions } from '../world/WorldReactions.js' */
 
 /** @typedef {(x: number, half: number) => boolean} IsVisible */

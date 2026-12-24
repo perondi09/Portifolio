@@ -2,7 +2,7 @@ import { HUD_ART } from '../../art/ui/hud.js';
 import { PANEL_ART } from '../../art/ui/panel.js';
 import { paintRows } from '../../art/render.js';
 
-/** @import { ArtMap, Ctx2D, Sprite } from '../../types.js' */
+/** @import { ArtMap, Ctx2D, Sprite } from '../../types.ts' */
 
 let installed = false;
 

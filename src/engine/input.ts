@@ -1,10 +1,7 @@
-/** @import { Axis } from '../types.js' */
+import type { Axis } from '../types.ts';
 
-/**
- * Mapeia `KeyboardEvent.key` para uma ação do jogo.
- * @param {string} key
- */
-export function keyToAction(key) {
+/** Mapeia `KeyboardEvent.key` para uma ação do jogo. */
+export function keyToAction(key: string) {
   switch (key) {
     case 'ArrowLeft':
     case 'a':
@@ -28,25 +25,19 @@ export function keyToAction(key) {
   }
 }
 
-/**
- * Eixo horizontal a partir dos botões segurados (ambos = parado).
- * @param {Held} held
- * @returns {Axis}
- */
-export function axisFromHeld(held) {
-  return /** @type {Axis} */ ((held.right ? 1 : 0) - (held.left ? 1 : 0));
+/** Eixo horizontal a partir dos botões segurados (ambos = parado). */
+export function axisFromHeld(held: Held): Axis {
+  return ((held.right ? 1 : 0) - (held.left ? 1 : 0)) as Axis;
 }
 
-/** @typedef {{ left: boolean, right: boolean }} Held botões de andar segurados */
+/** botões de andar segurados */
+export type Held = { left: boolean; right: boolean };
 
 const TYPING = 'input, select, textarea, [role="dialog"]';
 const INTERACTIVE = `button, a, ${TYPING}`;
 
-/**
- * Enter e Espaço são do botão ou link em foco; E não os aciona, então só respeita campos e caixas.
- * @param {KeyboardEvent} e
- */
-function belongsToTarget(e) {
+/** Enter e Espaço são do botão ou link em foco; E não os aciona, então só respeita campos e caixas. */
+function belongsToTarget(e: KeyboardEvent) {
   const owners = e.key.toLowerCase() === 'e' ? TYPING : INTERACTIVE;
   return e.target instanceof Element && e.target.closest(owners) !== null;
 }
@@ -55,13 +46,17 @@ function belongsToTarget(e) {
  * Teclado + controles virtuais. `axis()` é o estado contínuo; `consumeInteract()` é por borda.
  */
 export class InputManager {
-  /** @param {Window} [target] */
-  constructor(target = window) {
+  keys: Held;
+  virtual: Held;
+  interactQueued: boolean;
+  enabled: boolean;
+  onFirstInput: (() => void) | null;
+
+  constructor(target: Window = window) {
     this.keys = { left: false, right: false };
     this.virtual = { left: false, right: false };
     this.interactQueued = false;
     this.enabled = true;
-    /** @type {(() => void) | null} */
     this.onFirstInput = null;
 
     target.addEventListener('keydown', (e) => this.onKeyDown(e));
@@ -69,8 +64,7 @@ export class InputManager {
     window.addEventListener('blur', () => this.reset());
   }
 
-  /** @param {KeyboardEvent} e */
-  onKeyDown(e) {
+  onKeyDown(e: KeyboardEvent) {
     const action = keyToAction(e.key);
     if (!action || e.ctrlKey || e.metaKey || e.altKey) return;
     if (action === 'left' || action === 'right') {
@@ -88,17 +82,12 @@ export class InputManager {
     }
   }
 
-  /** @param {KeyboardEvent} e */
-  onKeyUp(e) {
+  onKeyUp(e: KeyboardEvent) {
     const action = keyToAction(e.key);
     if (action === 'left' || action === 'right') this.keys[action] = false;
   }
 
-  /**
-   * @param {keyof Held} name
-   * @param {boolean} down
-   */
-  setVirtual(name, down) {
+  setVirtual(name: keyof Held, down: boolean) {
     this.virtual[name] = down;
     if (down) this.onFirstInput?.();
   }

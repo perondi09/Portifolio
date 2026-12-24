@@ -1,6 +1,6 @@
 import { vi } from 'vitest';
-import { profileFor } from '../../src/data/localize.js';
-import { layoutWorld } from '../../src/engine/world.js';
+import { profileFor } from '../../src/data/localize.ts';
+import { layoutWorld } from '../../src/engine/world.ts';
 import { FootDust } from '../../src/game/knight/FootDust.js';
 import { InteractionTimer } from '../../src/game/world/InteractionTimer.js';
 import { Knight } from '../../src/game/knight/Knight.js';

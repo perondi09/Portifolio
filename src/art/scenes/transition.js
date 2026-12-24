@@ -2,7 +2,7 @@ import { Grid } from '../builder.js';
 import { createLayerCache, mulberry32 } from '../render.js';
 import { SCENE_H as H, stoneShade } from './common.js';
 
-/** @import { PixelCtx } from '../../types.js' */
+/** @import { PixelCtx } from '../../types.ts' */
 
 /**
  * Passagem Catacumbas -> Torre: pedras e capim do descampado depois da porta de saída. É uma peça de mundo

@@ -1,7 +1,7 @@
 import { PALETTE } from '../../art/palette.js';
 import { getSpriteCanvas } from '../../art/render.js';
 
-/** @import { Ctx2D, PixelCtx, Sprite } from '../../types.js' */
+/** @import { Ctx2D, PixelCtx, Sprite } from '../../types.ts' */
 
 /**
  * Desenha um frame de sprite (em px nativos, arredondados) no contexto.

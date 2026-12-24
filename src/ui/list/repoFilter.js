@@ -1,6 +1,6 @@
-import { locale, t, tn } from '../../i18n/index.js';
+import { locale, t, tn } from '../../i18n/index.ts';
 
-/** @import { Repo } from '../../types.js' */
+/** @import { Repo } from '../../types.ts' */
 
 /**
  * Agrupamento e filtro por linguagem do modo lista. Funções puras, sem DOM: testáveis em Node.

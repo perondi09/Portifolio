@@ -1,11 +1,10 @@
-/** @import { TextKey } from '../types.js' */
+import type { TextKey } from '../types.ts';
 
 /**
- * Textos da interface em inglês: mesmas chaves e mesmos {campos} de pt.js (um teste confere).
- * O conteúdo em inglês (resumo, stacks, projetos) fica em src/data/profile.en.js.
- * @type {Record<TextKey, string>}
+ * Textos da interface em inglês: mesmas chaves e mesmos {campos} de pt.ts (um teste confere).
+ * O conteúdo em inglês (resumo, stacks, projetos) fica em src/data/profile.en.ts.
  */
-export const en = {
+export const en: Record<TextKey, string> = {
   // idioma: o botão usa o texto do idioma para o qual muda
   'lang.code': 'EN',
   'lang.switchTo': 'Switch to English (EN)',

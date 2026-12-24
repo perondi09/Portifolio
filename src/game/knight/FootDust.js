@@ -1,4 +1,4 @@
-/** @import { DustPoint, Side } from '../../types.js' */
+/** @import { DustPoint, Side } from '../../types.ts' */
 
 const LIFE = 0.45; // s
 const PUFF = [

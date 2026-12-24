@@ -1,9 +1,9 @@
-import { profile as defaultProfile } from '../../data/profile.js';
-import { normalizeRepos } from '../../data/normalizeRepos.js';
+import { profile as defaultProfile } from '../../data/profile.ts';
+import { normalizeRepos } from '../../data/normalizeRepos.ts';
 import { REPOS_URL } from './repoStatus.js';
 import { orderWithFeatured, remainingCount, selectFeatured } from './featured.js';
 
-/** @import { MoreInfo, Profile, Repo, RepoStatus, StatusDetail } from '../../types.js' */
+/** @import { MoreInfo, Profile, Repo, RepoStatus, StatusDetail } from '../../types.ts' */
 
 /**
  * Estado dos repositórios do GitHub: todos, os em destaque (que viram túmulos), o status do

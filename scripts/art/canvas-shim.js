@@ -1,6 +1,6 @@
 import { hexToRgb } from './png.js';
 
-/** @import { PixelCtx } from '../../src/types.js' */
+/** @import { PixelCtx } from '../../src/types.ts' */
 /** @typedef {PixelCtx & { data: Uint8Array, fillStyle: string }} ShimCtx `data`: os pixels, em RGBA */
 
 /**

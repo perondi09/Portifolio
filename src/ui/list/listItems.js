@@ -1,8 +1,8 @@
-import { safeUrl } from '../../engine/interactions.js';
-import { t } from '../../i18n/index.js';
+import { safeUrl } from '../../engine/interactions.ts';
+import { t } from '../../i18n/index.ts';
 import { el, openInNewTab } from '../shared/dom.js';
 
-/** @import { Repo } from '../../types.js' */
+/** @import { Repo } from '../../types.ts' */
 
 /**
  * Link do modo lista; `null` se o endereço não for seguro. E-mail abre na mesma aba.

@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it, vi } from 'vitest';
-import { profile } from '../../../../src/data/profile.js';
-import { layoutWorld } from '../../../../src/engine/world.js';
+import { profile } from '../../../../src/data/profile.ts';
+import { layoutWorld } from '../../../../src/engine/world.ts';
 import { buildInteractables } from '../../../../src/game/world/interactables.js';
 import {
   FLOOR,

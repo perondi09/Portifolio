@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { localizeRepo, profileFor, projectDetails } from '../../../src/data/localize.js';
-import { profile } from '../../../src/data/profile.js';
-import { profileEn } from '../../../src/data/profile.en.js';
-import { safeUrl } from '../../../src/engine/interactions.js';
+import { localizeRepo, profileFor, projectDetails } from '../../../src/data/localize.ts';
+import { profile } from '../../../src/data/profile.ts';
+import { profileEn } from '../../../src/data/profile.en.ts';
+import { safeUrl } from '../../../src/engine/interactions.ts';
 import { contactContent, restContent } from '../../../src/ui/panel/panelContent.js';
 
 describe('profileFor', () => {

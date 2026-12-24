@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { profile } from '../../../../src/data/profile.js';
-import { nearestInteractable } from '../../../../src/engine/interactions.js';
-import { layoutWorld } from '../../../../src/engine/world.js';
+import { profile } from '../../../../src/data/profile.ts';
+import { nearestInteractable } from '../../../../src/engine/interactions.ts';
+import { layoutWorld } from '../../../../src/engine/world.ts';
 import { findByHash, standBeside } from '../../../../src/game/world/deepLink.js';
 import { buildInteractables } from '../../../../src/game/world/interactables.js';
 

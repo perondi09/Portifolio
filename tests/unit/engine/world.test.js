@@ -5,8 +5,8 @@ import {
   zoneAt,
   DOOR_KEEPOUT,
   TILE_W,
-} from '../../../src/engine/world.js';
-import { computeViewport, MIN_VIEW_W } from '../../../src/engine/viewport.js';
+} from '../../../src/engine/world.ts';
+import { computeViewport, MIN_VIEW_W } from '../../../src/engine/viewport.ts';
 
 describe('layoutWorld', () => {
   it('sem repositórios mantém uma tela de catacumbas', () => {

@@ -1,9 +1,16 @@
-import { clamp } from './math.js';
+import { clamp } from './math.ts';
+import type { Store, ZoneId } from '../types.ts';
 
-/** @import { Store, ZoneId } from '../types.js' */
-
-/** @typedef {{ fire: number, rain: number }} SoundMix volume de 0 a 1 */
-/** @typedef {{ type: BiquadFilterType, from: number, to?: number, level: number, time: number, q?: number }} Burst */
+/** volume de 0 a 1 */
+export type SoundMix = { fire: number; rain: number };
+export type Burst = {
+  type: BiquadFilterType;
+  from: number;
+  to?: number;
+  level: number;
+  time: number;
+  q?: number;
+};
 
 const KEY = 'sound';
 const FIRE_RANGE = 180; // px em que a fogueira ainda se ouve
@@ -12,12 +19,18 @@ const RAIN_LEAK_LEVEL = 0.35;
 const VOLUME = 0.5;
 const FADE = 0.25; // s
 
-/**
- * Quanto se ouve de cada som contínuo, de 0 a 1 (função pura, em px do mundo).
- * @param {{ zoneId: ZoneId | '', x: number, fireX: number, torreX: number }} place
- * @returns {SoundMix}
- */
-export function soundMix({ zoneId, x, fireX, torreX }) {
+/** Quanto se ouve de cada som contínuo, de 0 a 1 (função pura, em px do mundo). */
+export function soundMix({
+  zoneId,
+  x,
+  fireX,
+  torreX,
+}: {
+  zoneId: ZoneId | '';
+  x: number;
+  fireX: number;
+  torreX: number;
+}): SoundMix {
   const near = clamp(1 - Math.abs(x - fireX) / FIRE_RANGE, 0, 1);
   const leak = clamp(1 - (torreX - x) / RAIN_LEAK, 0, 1) * RAIN_LEAK_LEVEL;
   return { fire: near * near, rain: zoneId === 'torre' ? 1 : leak };
@@ -27,64 +40,47 @@ export function soundMix({ zoneId, x, fireX, torreX }) {
  * Som ambiente gerado com WebAudio, sem arquivos: tudo é um mesmo ruído filtrado de jeitos diferentes.
  * Desligado por padrão; a escolha fica salva. O navegador só deixa tocar depois de um gesto, então o
  * áudio nasce em `toggle()` ou no primeiro `unlock()`.
- * @param {Store} store
- * @param {{ AudioContext?: (typeof globalThis)['AudioContext'] }} [win]
  */
-export function createSound(store, { AudioContext } = window) {
+export function createSound(
+  store: Store,
+  { AudioContext }: { AudioContext?: (typeof globalThis)['AudioContext'] } = window,
+) {
   const available = typeof AudioContext === 'function';
-  /** @type {Set<string>} */
-  const muted = new Set();
+  const muted: Set<string> = new Set();
   let on = available && store.read(KEY) === true;
-  /** @type {AudioContext | null} */
-  let ctx = null;
-  /** @type {AudioBuffer | null} */
-  let noise = null;
-  /** @type {GainNode | null} */
-  let master = null;
-  /** @type {AudioParam | null} */
-  let fire = null;
-  /** @type {AudioParam | null} */
-  let rain = null;
+  let ctx: AudioContext | null = null;
+  let noise: AudioBuffer | null = null;
+  let master: GainNode | null = null;
+  let fire: AudioParam | null = null;
+  let rain: AudioParam | null = null;
   let nextCrackle = 0;
 
-  /**
-   * Ruído branco filtrado; devolve a fonte e o ganho que a controla.
-   * @param {BiquadFilterType} type
-   * @param {number} frequency
-   * @param {number} [q]
-   */
-  function voice(type, frequency, q = 0.7) {
-    const source = /** @type {AudioContext} */ (ctx).createBufferSource();
+  /** Ruído branco filtrado; devolve a fonte e o ganho que a controla. */
+  function voice(type: BiquadFilterType, frequency: number, q = 0.7) {
+    const source = (ctx as AudioContext).createBufferSource();
     source.buffer = noise;
-    const filter = /** @type {AudioContext} */ (ctx).createBiquadFilter();
+    const filter = (ctx as AudioContext).createBiquadFilter();
     filter.type = type;
     filter.frequency.value = frequency;
     filter.Q.value = q;
-    const gain = /** @type {AudioContext} */ (ctx).createGain();
+    const gain = (ctx as AudioContext).createGain();
     gain.gain.value = 0;
     source
       .connect(filter)
       .connect(gain)
-      .connect(/** @type {GainNode} */ (master));
+      .connect(master as GainNode);
     return { source, filter, gain };
   }
 
-  /**
-   * @param {BiquadFilterType} type
-   * @param {number} frequency
-   */
-  function loop(type, frequency) {
+  function loop(type: BiquadFilterType, frequency: number) {
     const v = voice(type, frequency);
     v.source.loop = true;
     v.source.start();
     return v.gain.gain;
   }
 
-  /**
-   * Som curto: sobe na hora e some em `time` segundos; `to` desliza o filtro.
-   * @param {Burst} sound
-   */
-  function burst({ type, from, to = from, level, time, q }) {
+  /** Som curto: sobe na hora e some em `time` segundos; `to` desliza o filtro. */
+  function burst({ type, from, to = from, level, time, q }: Burst) {
     if (!on || !ctx || muted.size) return;
     const { source, filter, gain } = voice(type, from, q);
     const now = ctx.currentTime;
@@ -97,7 +93,7 @@ export function createSound(store, { AudioContext } = window) {
   }
 
   function build() {
-    ctx = new /** @type {(typeof globalThis)['AudioContext']} */ (AudioContext)();
+    ctx = new (AudioContext as (typeof globalThis)['AudioContext'])();
     noise = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
     const data = noise.getChannelData(0);
     for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
@@ -131,25 +127,17 @@ export function createSound(store, { AudioContext } = window) {
     unlock() {
       if (on && (!ctx || (ctx.state !== 'running' && muted.size === 0))) sync();
     },
-    /**
-     * Silêncio por motivo ("list", "hidden"): só volta quando nenhum restar.
-     * @param {string} reason
-     * @param {boolean} value
-     */
-    mute(reason, value) {
+    /** Silêncio por motivo ("list", "hidden"): só volta quando nenhum restar. */
+    mute(reason: string, value: boolean) {
       if (value) muted.add(reason);
       else muted.delete(reason);
       if (ctx) sync();
     },
-    /**
-     * Ajusta o volume dos sons contínuos e solta os estalos da fogueira.
-     * @param {number} dt
-     * @param {SoundMix} mix
-     */
-    update(dt, mix) {
+    /** Ajusta o volume dos sons contínuos e solta os estalos da fogueira. */
+    update(dt: number, mix: SoundMix) {
       if (!on || !ctx) return;
-      /** @type {AudioParam} */ (fire).setTargetAtTime(mix.fire * 0.5, ctx.currentTime, FADE);
-      /** @type {AudioParam} */ (rain).setTargetAtTime(mix.rain * 0.16, ctx.currentTime, FADE);
+      (fire as AudioParam).setTargetAtTime(mix.fire * 0.5, ctx.currentTime, FADE);
+      (rain as AudioParam).setTargetAtTime(mix.rain * 0.16, ctx.currentTime, FADE);
       nextCrackle -= dt;
       if (nextCrackle > 0) return;
       nextCrackle = 0.05 + Math.random() * 0.4;
@@ -162,11 +150,8 @@ export function createSound(store, { AudioContext } = window) {
           q: 3,
         });
     },
-    /**
-     * Passo do cavaleiro; na chuva, com respingo.
-     * @param {boolean} wet
-     */
-    step(wet) {
+    /** Passo do cavaleiro; na chuva, com respingo. */
+    step(wet: boolean) {
       burst({ type: 'lowpass', from: 420, to: 160, level: 0.35, time: 0.09 });
       if (wet) burst({ type: 'highpass', from: 2400, level: 0.08, time: 0.14 });
     },

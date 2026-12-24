@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { createSound, soundMix } from '../../../src/engine/sound.js';
-import { createStore } from '../../../src/engine/storage.js';
+import { createSound, soundMix } from '../../../src/engine/sound.ts';
+import { createStore } from '../../../src/engine/storage.ts';
 import { fakeStorage } from '../../helpers/fakeStorage.js';
 
 const param = () => ({

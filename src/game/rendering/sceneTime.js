@@ -1,4 +1,4 @@
-/** @import { LayerName, MotionMode, ZoneId } from '../../types.js' */
+/** @import { LayerName, MotionMode, ZoneId } from '../../types.ts' */
 
 /** Instante sem raio nem clarão, usado pelas camadas de tempestade quando elas ficam paradas. */
 const CALM_STORM_T = 0.5;

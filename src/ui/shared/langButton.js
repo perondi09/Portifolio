@@ -1,4 +1,4 @@
-import { otherLang, tIn } from '../../i18n/index.js';
+import { otherLang, tIn } from '../../i18n/index.ts';
 import { buttonEl } from './dom.js';
 
 /**

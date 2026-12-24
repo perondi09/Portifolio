@@ -1,6 +1,6 @@
 import { PALETTE, TRANSPARENT } from './palette.js';
 
-/** @import { Color, Ctx2D, LayerCache, PixelCtx, Rng, Sprite } from '../types.js' */
+/** @import { Color, Ctx2D, LayerCache, PixelCtx, Rng, Sprite } from '../types.ts' */
 
 /**
  * PRNG determinístico (mulberry32). Retorna função que gera floats em [0,1).

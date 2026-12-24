@@ -1,11 +1,11 @@
 import { statusMessage } from '../../game/projects/repoStatus.js';
-import { t } from '../../i18n/index.js';
+import { t } from '../../i18n/index.ts';
 import { buttonEl, el } from '../shared/dom.js';
 import { compactItem, featuredItem, linkRow, listLink } from './listItems.js';
 import { listSections } from './listSections.js';
 import { ALL_LANGUAGES, languageOptions, resultsLabel } from './repoFilter.js';
 
-/** @import { Repo, RepoStatus, StatusDetail } from '../../types.js' */
+/** @import { Repo, RepoStatus, StatusDetail } from '../../types.ts' */
 
 /**
  * @param {string} className

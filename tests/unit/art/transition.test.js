@@ -6,7 +6,7 @@ import {
   TRANSITION_SEAM_X,
   TRANSITION_W,
 } from '../../../src/art/scenes/index.js';
-import { DOOR_KEEPOUT } from '../../../src/engine/world.js';
+import { DOOR_KEEPOUT } from '../../../src/engine/world.ts';
 import { fbPixel, framebuffer } from '../../helpers/framebuffer.js';
 
 function columns(fb) {

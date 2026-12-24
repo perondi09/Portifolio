@@ -1,15 +1,12 @@
 /**
- * Tipos comuns do projeto. O código continua em JavaScript: o TypeScript só confere, pelos comentários
- * JSDoc (`npm run typecheck`). Para usar um destes tipos num arquivo:
- *
- *   /** @import { Repo, Sprite } from '../types.js' *\/
+ * Tipos compartilhados. Só somem no build: importe com `import type`.
  */
 import type { PALETTE } from './art/palette.js';
 import type { knight } from './art/sprites/knight.js';
 import type { Knight } from './game/knight/Knight.js';
 import type { WorldReactions } from './game/world/WorldReactions.js';
 import type { Interactable } from './game/entities/Interactable.js';
-import type { pt } from './i18n/pt.js';
+import type { pt } from './i18n/pt.ts';
 
 /* ---------- arte ---------- */
 
@@ -200,7 +197,7 @@ export interface FrameState {
 /* ---------- conteúdo ---------- */
 
 export type Lang = 'pt' | 'en';
-/** Chave de um texto da interface; as de pt.js valem para todos os idiomas. */
+/** Chave de um texto da interface; as de pt.ts valem para todos os idiomas. */
 export type TextKey = keyof typeof pt;
 type WithoutOne<K> = K extends `${infer Base}.one` ? Base : never;
 /** Chave com plural: existe como `<chave>.one` e `<chave>.other`. */
@@ -255,7 +252,7 @@ export interface ProfileEn {
   repoDescriptions: Record<string, string>;
 }
 
-/** Repositório como `github.js` o entrega (e guarda no cache). */
+/** Repositório como `github.ts` o entrega (e guarda no cache). */
 export interface GitHubRepo {
   name: string;
   description: string | null;

@@ -1,7 +1,7 @@
 import { PALETTE, PALETTE_NAMES } from '../../src/art/palette.js';
 import { SCENE_W, SCENE_H } from '../../src/art/scenes/index.js';
 
-/** @import { Color } from '../../src/types.js' */
+/** @import { Color } from '../../src/types.ts' */
 /** @typedef {{ name: string, file: string, count: number, fps: number | null }} FrameGroup */
 /** @typedef {{ label: string, width: number, height: number, frames: number, groups: FrameGroup[] }} SpriteEntry */
 /** @typedef {{ id: string, name: string, rel: string, variants: { file: string, label: string }[] }} SceneEntry */

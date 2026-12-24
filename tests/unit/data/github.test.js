@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { fetchRepos, loadRepos, GitHubError, safeLocalStorage } from '../../../src/data/github.js';
+import { fetchRepos, loadRepos, GitHubError, safeLocalStorage } from '../../../src/data/github.ts';
 
 const repo = (o = {}) => ({
   name: 'r', description: null, language: null, stargazers_count: 0,

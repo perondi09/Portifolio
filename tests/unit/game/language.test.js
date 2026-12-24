@@ -1,15 +1,15 @@
 /* global document, window */
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { profileFor } from '../../../src/data/localize.js';
-import { layoutWorld } from '../../../src/engine/world.js';
-import { getLang, setLang } from '../../../src/i18n/index.js';
+import { profileFor } from '../../../src/data/localize.ts';
+import { layoutWorld } from '../../../src/engine/world.ts';
+import { getLang, setLang } from '../../../src/i18n/index.ts';
 import { InteractionTimer } from '../../../src/game/world/InteractionTimer.js';
 import { RepoCatalog } from '../../../src/game/projects/RepoCatalog.js';
 import { Rest } from '../../../src/game/knight/Rest.js';
 import { buildInteractables } from '../../../src/game/world/interactables.js';
 import { staleNotice } from '../../../src/game/projects/repoStatus.js';
 import { fakeStorage } from '../../helpers/fakeStorage.js';
-import { createStore } from '../../../src/engine/storage.js';
+import { createStore } from '../../../src/engine/storage.ts';
 
 let Game;
 beforeAll(async () => {

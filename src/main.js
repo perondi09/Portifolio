@@ -4,7 +4,7 @@ import './styles/panel.css';
 import './styles/project.css';
 import './styles/style.css';
 import { Game } from './game/Game.js';
-import { loadRepos } from './data/github.js';
+import { loadRepos } from './data/github.ts';
 import { loadIntoGame } from './game/projects/repoStatus.js';
 import { registerOffline } from './offline/register.js';
 

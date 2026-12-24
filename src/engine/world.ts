@@ -1,4 +1,4 @@
-/** @import { Layout, Tile, Zone, ZoneId } from '../types.js' */
+import type { Layout, Tile, Zone, ZoneId } from '../types.ts';
 
 /**
  * Layout do mundo horizontal (função pura do nº de túmulos em destaque).
@@ -23,35 +23,25 @@ export const RELIC_X = [2, 46, 90, 134, 178, 222];
 export const CONTACT_X = [58, 94, 130, 166]; // centros dentro do tile da torre
 const TORRE_WALK_MAX = 176; // a encosta (estrada) sobe a partir daqui
 
-/**
- * Posição (a partir do início das catacumbas) da grimório, depois dos túmulos em destaque.
- * @param {number} gateCount
- */
-function cryptOffset(gateCount) {
+/** Posição (a partir do início das catacumbas) da grimório, depois dos túmulos em destaque. */
+function cryptOffset(gateCount: number) {
   const n = Math.max(0, gateCount);
   return n > 0 ? GATE_FIRST + GATE_SPACING * (n - 1) + CRYPT_GAP : CRYPT_EMPTY;
 }
 
-/** @param {number} gateCount */
-export function catacombTiles(gateCount) {
+export function catacombTiles(gateCount: number) {
   return Math.max(1, Math.ceil((cryptOffset(gateCount) + CRYPT_MARGIN) / TILE_W));
 }
 
-/**
- * @param {number} [gateCount] túmulos em destaque
- * @returns {Layout}
- */
-export function layoutWorld(gateCount = 0) {
-  /** @type {[ZoneId, number][]} */
-  const counts = [
+/** @param gateCount túmulos em destaque */
+export function layoutWorld(gateCount = 0): Layout {
+  const counts: [ZoneId, number][] = [
     ['ruinas', 2],
     ['catacumbas', catacombTiles(gateCount)],
     ['torre', 1],
   ];
-  /** @type {Zone[]} */
-  const zones = [];
-  /** @type {Tile[]} */
-  const tiles = [];
+  const zones: Zone[] = [];
+  const tiles: Tile[] = [];
   let x = 0;
   for (const [id, n] of counts) {
     zones.push({ id, x, width: n * TILE_W, tiles: n });
@@ -87,12 +77,8 @@ export function layoutWorld(gateCount = 0) {
   };
 }
 
-/**
- * Zona em que a coordenada x está.
- * @param {Layout} layout
- * @param {number} x
- */
-export function zoneAt(layout, x) {
+/** Zona em que a coordenada x está. */
+export function zoneAt(layout: Layout, x: number) {
   for (let i = layout.zones.length - 1; i >= 0; i--)
     if (x >= layout.zones[i].x) return layout.zones[i];
   return layout.zones[0];

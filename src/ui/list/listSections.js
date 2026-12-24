@@ -1,6 +1,6 @@
 import { ALL_LANGUAGES, filterByLanguage, splitFeatured } from './repoFilter.js';
 
-/** @import { Repo } from '../../types.js' */
+/** @import { Repo } from '../../types.ts' */
 
 /** Projetos próprios visíveis antes de "Ver mais". */
 export const COLLAPSED_PROJECTS = 6;

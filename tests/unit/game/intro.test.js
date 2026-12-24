@@ -1,10 +1,10 @@
 import { describe, it, expect } from 'vitest';
-import { profileFor } from '../../../src/data/localize.js';
-import { profile } from '../../../src/data/profile.js';
-import { startCamera, clampCamera } from '../../../src/engine/camera.js';
-import { labelSizes, TEXT_MARGIN } from '../../../src/engine/labels.js';
-import { computeViewport, MIN_VIEW_W } from '../../../src/engine/viewport.js';
-import { CAMPFIRE_X, SPAWN_OFFSET, layoutWorld } from '../../../src/engine/world.js';
+import { profileFor } from '../../../src/data/localize.ts';
+import { profile } from '../../../src/data/profile.ts';
+import { startCamera, clampCamera } from '../../../src/engine/camera.ts';
+import { labelSizes, TEXT_MARGIN } from '../../../src/engine/labels.ts';
+import { computeViewport, MIN_VIEW_W } from '../../../src/engine/viewport.ts';
+import { CAMPFIRE_X, SPAWN_OFFSET, layoutWorld } from '../../../src/engine/world.ts';
 import { GRAVESTONE_X } from '../../../src/game/world/interactables.js';
 import { RUINAS_FIRE } from '../../../src/art/scenes/index.js';
 import { campfire, knight } from '../../../src/art/sprites/index.js';

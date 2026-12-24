@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { computeViewport, detectTouch, MIN_VIEW_W, WORLD_H } from '../../../src/engine/viewport.js';
-import { labelSizes, TEXT_MARGIN } from '../../../src/engine/labels.js';
+import { computeViewport, detectTouch, MIN_VIEW_W, WORLD_H } from '../../../src/engine/viewport.ts';
+import { labelSizes, TEXT_MARGIN } from '../../../src/engine/labels.ts';
 import { centeredSpan } from '../../helpers/layout.js';
 
 describe('computeViewport: escala e largura nativa por aparelho', () => {

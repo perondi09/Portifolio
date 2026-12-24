@@ -1,9 +1,9 @@
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
-import { profileFor } from '../../../../src/data/localize.js';
+import { profileFor } from '../../../../src/data/localize.ts';
 import { RepoCatalog } from '../../../../src/game/projects/RepoCatalog.js';
 import { Relic } from '../../../../src/game/entities/index.js';
 import { reposForStack } from '../../../../src/game/projects/stackRepos.js';
-import { setLang } from '../../../../src/i18n/index.js';
+import { setLang } from '../../../../src/i18n/index.ts';
 import { installFakeDom } from '../../../helpers/fakeDom.js';
 
 let relicContent;

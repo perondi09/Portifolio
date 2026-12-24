@@ -1,6 +1,6 @@
 import { paintRows } from './render.js';
 
-/** @import { Animation, PixelCtx, Sprite } from '../types.js' */
+/** @import { Animation, PixelCtx, Sprite } from '../types.ts' */
 
 /**
  * Fonte 3xN mínima para letras dos relicários. Base alinhada embaixo.

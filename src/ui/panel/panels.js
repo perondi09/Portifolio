@@ -5,7 +5,7 @@ import { typeDescription } from './panelTyping.js';
 import { renderPanel } from './panelView.js';
 import { guardPresses } from './pressGuard.js';
 
-/** @import { PageButton, PanelContent, Sprite } from '../../types.js' */
+/** @import { PageButton, PanelContent, Sprite } from '../../types.ts' */
 
 /**
  * Diálogo modal acessível: role=dialog, aria-modal, foco preso, Esc/botão fechar/clique fora,

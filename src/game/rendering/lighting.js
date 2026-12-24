@@ -1,6 +1,6 @@
 import { RUINAS_FIRE } from '../../art/scenes/index.js';
 
-/** @import { Layout, Light, Side, ZoneId } from '../../types.js' */
+/** @import { Layout, Light, Side, ZoneId } from '../../types.ts' */
 
 /** Alcance (px nativos) em que uma chama vence a luz ambiente. */
 export const FIRE_REACH = 46;

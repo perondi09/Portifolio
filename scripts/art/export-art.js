@@ -42,7 +42,7 @@ import { encodePNG, upscale, hexToRgb } from './png.js';
 import { createCtx } from './canvas-shim.js';
 import { pixelArtReadme } from './pixel-art-readme.js';
 
-/** @import { Color, Scene, Sprite } from '../../src/types.js' */
+/** @import { Color, Scene, Sprite } from '../../src/types.ts' */
 /** @import { Manifest, SpriteEntry } from './pixel-art-readme.js' */
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');

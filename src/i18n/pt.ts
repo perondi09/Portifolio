@@ -1,7 +1,7 @@
 /**
  * Textos da interface em português (o idioma padrão). Para mudar um texto, edite só o que está entre
  * aspas à direita; mantenha as chaves à esquerda e os {campos}, que o jogo preenche. A mesma chave
- * existe em en.js. O conteúdo (resumo, stacks, contatos, zonas) fica em src/data/profile.js.
+ * existe em en.ts. O conteúdo (resumo, stacks, contatos, zonas) fica em src/data/profile.ts.
  * Nada de HTML: tudo é inserido como texto.
  */
 export const pt = {

@@ -11,9 +11,9 @@ import {
 } from '../../art/scenes/index.js';
 import { lightningAt } from '../../art/scenes/torre.js';
 import { knight, doorWall, doorWallFrontRight } from '../../art/sprites/index.js';
-import { layerOrigin, parallaxFactors, stripTiles } from '../../engine/parallax.js';
-import { computeViewport } from '../../engine/viewport.js';
-import { TILE_W } from '../../engine/world.js';
+import { layerOrigin, parallaxFactors, stripTiles } from '../../engine/parallax.ts';
+import { computeViewport } from '../../engine/viewport.ts';
+import { TILE_W } from '../../engine/world.ts';
 import { blit, groundShadow } from './drawing.js';
 import { FLOOR } from '../entities/Interactable.js';
 import { campfireX, lightOn } from './lighting.js';
@@ -21,7 +21,7 @@ import { paintCrows, paintRipples, paintTufts } from './reactionArt.js';
 import { layerTime } from './sceneTime.js';
 import { drawLabels } from './worldText.js';
 
-/** @import { Ctx2D, Door, FrameState, LayerName, Light, Side, Zone, ZoneId } from '../../types.js' */
+/** @import { Ctx2D, Door, FrameState, LayerName, Light, Side, Zone, ZoneId } from '../../types.ts' */
 
 /** @typedef {(zoneId: ZoneId, layer: LayerName, tileIndex: number) => number} SceneClock instante de cada camada */
 

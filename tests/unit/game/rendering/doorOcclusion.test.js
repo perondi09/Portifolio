@@ -1,14 +1,14 @@
 // @vitest-environment node
 import { beforeAll, describe, it, expect, vi } from 'vitest';
-import { profileFor } from '../../../../src/data/localize.js';
+import { profileFor } from '../../../../src/data/localize.ts';
 import {
   doorWall,
   doorWallFrontLeft,
   doorWallFrontRight,
 } from '../../../../src/art/sprites/index.js';
 import { DOOR_OPENING } from '../../../../src/art/sprites/props.js';
-import { KNIGHT_PHYSICS, stepBody } from '../../../../src/engine/physics.js';
-import { layoutWorld, zoneAt } from '../../../../src/engine/world.js';
+import { KNIGHT_PHYSICS, stepBody } from '../../../../src/engine/physics.ts';
+import { layoutWorld, zoneAt } from '../../../../src/engine/world.ts';
 import { WorldReactions } from '../../../../src/game/world/WorldReactions.js';
 import { blit } from '../../../../src/game/rendering/drawing.js';
 import { DOOR_HALF } from '../../../helpers/layout.js';

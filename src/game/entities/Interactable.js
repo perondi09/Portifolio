@@ -1,9 +1,9 @@
-import { GROUND_Y } from '../../engine/world.js';
-import { truncate } from '../../engine/interactions.js';
-import { t } from '../../i18n/index.js';
+import { GROUND_Y } from '../../engine/world.ts';
+import { truncate } from '../../engine/interactions.ts';
+import { t } from '../../i18n/index.ts';
 import { blit, groundShadow, sparkles } from '../rendering/drawing.js';
 
-/** @import { Box, Ctx2D, PanelBuilder, PanelContent, PanelEnv, Sprite, ZoneId } from '../../types.js' */
+/** @import { Box, Ctx2D, PanelBuilder, PanelContent, PanelEnv, Sprite, ZoneId } from '../../types.ts' */
 
 /** Linha logo abaixo dos pés. */
 export const FLOOR = GROUND_Y + 1;

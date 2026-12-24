@@ -13,7 +13,7 @@
 import { Grid, defineSprite } from '../builder.js';
 import { mulberry32 } from '../render.js';
 
-/** @import { Rng } from '../../types.js' */
+/** @import { Rng } from '../../types.ts' */
 
 export const FRAME_SIZE = 60;
 export const FRAME_EDGE = 10; // espessura opaca da borda

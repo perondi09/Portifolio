@@ -1,10 +1,10 @@
-import { t } from '../../i18n/index.js';
+import { t } from '../../i18n/index.ts';
 import { buttonEl, el, openInNewTab } from '../shared/dom.js';
 import { installPanelArt } from '../shared/panelArt.js';
 import { helpHints } from './panelContent.js';
 import { spriteIcon } from '../shared/spriteIcon.js';
 
-/** @import { ButtonVariant, LinkButton, PanelContent, PanelHeader, PanelTag, Sprite } from '../../types.js' */
+/** @import { ButtonVariant, LinkButton, PanelContent, PanelHeader, PanelTag, Sprite } from '../../types.ts' */
 
 /** @param {LinkButton} button */
 function actionLink({ label, url, variant, external }) {

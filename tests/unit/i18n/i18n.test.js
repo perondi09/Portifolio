@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it } from 'vitest';
-import { createStore } from '../../../src/engine/storage.js';
-import { en } from '../../../src/i18n/en.js';
+import { createStore } from '../../../src/engine/storage.ts';
+import { en } from '../../../src/i18n/en.ts';
 import {
   LANG_KEY,
   detectLang,
@@ -13,8 +13,8 @@ import {
   t,
   tIn,
   tn,
-} from '../../../src/i18n/index.js';
-import { pt } from '../../../src/i18n/pt.js';
+} from '../../../src/i18n/index.ts';
+import { pt } from '../../../src/i18n/pt.ts';
 import { fakeStorage } from '../../helpers/fakeStorage.js';
 
 afterEach(() => setLang('pt'));

@@ -2,7 +2,7 @@ import { PALETTE } from '../palette.js';
 import { Grid } from '../builder.js';
 import { createLayerCache } from '../render.js';
 
-/** @import { Color, LayerCache, LayerName, PaintLayer, PixelCtx, Rng, Scene } from '../../types.js' */
+/** @import { Color, LayerCache, LayerName, PaintLayer, PixelCtx, Rng, Scene } from '../../types.ts' */
 
 /** Resolução nativa de cada tela do jogo. */
 export const SCENE_W = 320;

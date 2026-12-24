@@ -5,7 +5,7 @@ import {
   fogLayer, blitScroll, vignetteLayer, fillStyle, defineScene,
 } from './common.js';
 
-/** @import { Bolt, Color, PaintLayer, PixelCtx, Rng } from '../../types.js' */
+/** @import { Bolt, Color, PaintLayer, PixelCtx, Rng } from '../../types.ts' */
 
 /** "Torre do mensageiro": torre alta numa encosta rochosa com estrada de pedras irregulares, corvos e céu de tempestade. */
 const TOWER_CX = 252;

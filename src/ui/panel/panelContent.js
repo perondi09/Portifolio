@@ -3,12 +3,12 @@
  * O formato (três faixas, como a mensagem de pedra dos soulslikes) está em `PanelContent`, em `types.d.ts`.
  */
 import { captureFor } from '../../art/captures.js';
-import { safeUrl, safeWebUrl } from '../../engine/interactions.js';
+import { safeUrl, safeWebUrl } from '../../engine/interactions.ts';
 import { remainingLabel } from '../../game/projects/featured.js';
 import { REPOS_URL, genericError } from '../../game/projects/repoStatus.js';
-import { locale, t, tn } from '../../i18n/index.js';
+import { locale, t, tn } from '../../i18n/index.ts';
 
-/** @import { ButtonVariant, Contact, LinkButton, MoreInfo, PageButton, PanelContent, PanelHeader, Profile, Repo, Stack, StackRepos } from '../../types.js' */
+/** @import { ButtonVariant, Contact, LinkButton, MoreInfo, PageButton, PanelContent, PanelHeader, Profile, Repo, Stack, StackRepos } from '../../types.ts' */
 
 /** @typedef {Pick<PanelContent, 'kind' | 'header' | 'title' | 'description'> & Partial<PanelContent>} BoxFields */
 /** @typedef {{ code: string | null, demo: string | null }} Exits links do projeto; `null` = não há */

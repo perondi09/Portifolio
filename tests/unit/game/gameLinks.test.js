@@ -1,7 +1,7 @@
 /* global window */
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { clampCamera, startCamera } from '../../../src/engine/camera.js';
-import { setLang } from '../../../src/i18n/index.js';
+import { clampCamera, startCamera } from '../../../src/engine/camera.ts';
+import { setLang } from '../../../src/i18n/index.ts';
 import { VIEW_W, fakeGame } from '../../helpers/fakeGame.js';
 
 const DT = 1 / 60;

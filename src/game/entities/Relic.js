@@ -5,7 +5,7 @@ import { relicContent } from '../../ui/panel/panelContent.js';
 import { blit } from '../rendering/drawing.js';
 import { PEDESTAL_TOP, PedestalObject } from './PedestalObject.js';
 
-/** @import { Color, Ctx2D, LayerCache, PanelBuilder, RelicId, Stack } from '../../types.js' */
+/** @import { Color, Ctx2D, LayerCache, PanelBuilder, RelicId, Stack } from '../../types.ts' */
 
 /** @typedef {{ stack: Stack }} RelicPayload */
 

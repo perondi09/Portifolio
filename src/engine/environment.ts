@@ -1,4 +1,4 @@
-import { detectTouch } from './viewport.js';
+import { detectTouch } from './viewport.ts';
 
 /** Dispositivo de toque, lido do navegador (`?touch` força o modo de toque). */
 export function detectTouchDevice(win = window) {

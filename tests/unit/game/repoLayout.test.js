@@ -1,12 +1,12 @@
 // @vitest-environment node
 import { afterAll, beforeAll, describe, it, expect } from 'vitest';
-import { profileFor } from '../../../src/data/localize.js';
-import { profile } from '../../../src/data/profile.js';
-import { labelSizes, maxLabelChars, wrapText } from '../../../src/engine/labels.js';
-import { truncate } from '../../../src/engine/interactions.js';
-import { setLang } from '../../../src/i18n/index.js';
-import { TILE_W, catacombTiles, layoutWorld } from '../../../src/engine/world.js';
-import { normalizeRepos } from '../../../src/data/normalizeRepos.js';
+import { profileFor } from '../../../src/data/localize.ts';
+import { profile } from '../../../src/data/profile.ts';
+import { labelSizes, maxLabelChars, wrapText } from '../../../src/engine/labels.ts';
+import { truncate } from '../../../src/engine/interactions.ts';
+import { setLang } from '../../../src/i18n/index.ts';
+import { TILE_W, catacombTiles, layoutWorld } from '../../../src/engine/world.ts';
+import { normalizeRepos } from '../../../src/data/normalizeRepos.ts';
 import { buildInteractables } from '../../../src/game/world/interactables.js';
 import {
   orderWithFeatured,

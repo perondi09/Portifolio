@@ -6,7 +6,7 @@ import {
   fillStyle, defineScene,
 } from './common.js';
 
-/** @import { PaintLayer, Rng } from '../../types.js' */
+/** @import { PaintLayer, Rng } from '../../types.ts' */
 
 /**
  * "Santuário das relíquias": arcos góticos em ruínas, castelo distante, névoa, lua e uma fogueira de descanso.

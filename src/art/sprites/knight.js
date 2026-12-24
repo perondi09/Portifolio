@@ -1,6 +1,6 @@
 import { Grid, defineSprite } from '../builder.js';
 
-/** @import { Color } from '../../types.js' */
+/** @import { Color } from '../../types.ts' */
 
 /**
  * Cavaleiro (protagonista). 32x40, olhando para a direita (use flip para a esquerda).
