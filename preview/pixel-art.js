@@ -1,6 +1,7 @@
 import '@fontsource/press-start-2p/latin-400.css';
 import '../src/styles/palette.css';
 import '../src/styles/panel.css';
+import '../src/styles/project.css';
 import {
   knight,
   campfire,
@@ -9,6 +10,7 @@ import {
   pedestalSprite,
   crow,
   crowFlying,
+  crowTakeoff,
   scrollSprite,
   gravestoneSprite,
   bannerSprite,
@@ -22,11 +24,14 @@ import {
   soulWisp,
   grimoire,
 } from '../src/art/sprites/index.js';
+import { captures } from '../src/art/captures.js';
 import { portrait, portraitSmall } from '../src/art/sprites/portrait.js';
-import { renderPanel, relicContent, repoContent, moreContent, contactContent } from '../src/ui/panels.js';
+import { relicContent, repoContent, moreContent, contactContent } from '../src/ui/panelContent.js';
+import { renderPanel } from '../src/ui/panelView.js';
 import { profile } from '../src/data/profile.js';
 import { PALETTE, PALETTE_NAMES } from '../src/art/palette.js';
 import { panelSprites } from '../src/art/ui/panel.js';
+import { hudSprites } from '../src/art/ui/hud.js';
 import { LIGHTS, litSprite } from '../src/art/light.js';
 import { groundShadow } from '../src/game/drawing.js';
 import { getSpriteCanvas, animFrame } from '../src/art/render.js';
@@ -84,7 +89,7 @@ const blit = (ctx, sprite, anim, t, x, y, scale, flip) =>
 {
   const row = section(
     'Cavaleiro',
-    'Protagonista 32x40. Idle (6 frames), caminhada (6), interagir (2). Direita e esquerda (flip).',
+    'Protagonista 32x40. Idle (6 frames), caminhada (6), interagir (2) e descansar na fogueira (4). Direita e esquerda (flip).',
   );
   for (const name of Object.keys(knight.animations)) {
     const n = knight.animations[name].frames.length;
@@ -144,9 +149,12 @@ const blit = (ctx, sprite, anim, t, x, y, scale, flip) =>
   cell(row, 'portal rúnico: ativo', 30, 38, S, (ctx, t) =>
     blit(ctx, runeGate, 'active', t, 0, 0, S, false),
   );
-  cell(row, 'corvo parado (2f)', 18, 15, S, (ctx, t) => blit(ctx, crow, 'idle', t, 0, 0, S, false));
+  cell(row, 'corvo parado (4 poses)', 18, 15, S, (ctx, t) => blit(ctx, crow, 'idle', t, 0, 0, S, false));
   cell(row, 'corvo em voo (2f)', 14, 10, S, (ctx, t) =>
     blit(ctx, crowFlying, 'fly', t, 0, 0, S, false),
+  );
+  cell(row, 'corvo levantando voo (3f)', 22, 18, S, (ctx, t) =>
+    blit(ctx, crowTakeoff, 'fly', t, 0, 0, S, false),
   );
   cell(row, 'carta (2f)', 16, 12, S, (ctx, t) =>
     blit(ctx, scrollSprite, 'glow', t, 0, 0, S, false),
@@ -198,6 +206,19 @@ const blit = (ctx, sprite, anim, t, x, y, scale, flip) =>
   cell(row, 'grimório (2f)', 34, 44, S, (ctx, t) => blit(ctx, grimoire, 'glow', t, 0, 0, S, false));
 }
 
+/* ---- Capturas dos projetos ---- */
+{
+  const row = section(
+    'Capturas dos projetos',
+    'Miniaturas 96x60 dos projetos em destaque, para a página de detalhes de cada um.',
+  );
+  const S = 4;
+  for (const sprite of Object.values(captures))
+    cell(row, sprite.label.replace('Captura: ', ''), sprite.width, sprite.height, S, (ctx) =>
+      ctx.drawImage(getSpriteCanvas(sprite, 0, S, false), 0, 0),
+    );
+}
+
 /* ---- Janela (painel temático, o mesmo código do jogo) ---- */
 {
   const h = document.createElement('h2');
@@ -242,10 +263,10 @@ const blit = (ctx, sprite, anim, t, x, y, scale, flip) =>
 {
   const row = section(
     'Peças da janela',
-    'Moldura 9-slice 60x60 (cantoneira 18, borda 10 repetida), face de pedra 32x32, botões 24x16 (repouso e foco), fechar, régua, vela (2 quadros) e gema dos tópicos.',
+    'Moldura 9-slice 60x60 (cantoneira 18, borda 10 repetida), face de pedra 32x32, botões 24x16 (repouso e foco), fechar, régua, vela (acesa em 2 quadros e apagada) e gema dos tópicos. No fim, a manopla e os ícones dos botões do jogo.',
   );
   const S = 4;
-  for (const sprite of panelSprites) {
+  for (const sprite of [...panelSprites, ...hudSprites]) {
     for (let f = 0; f < sprite.frames.length; f++) {
       cell(row, `${sprite.label.replace('Janela: ', '')}${sprite.frames.length > 1 ? ` (${f + 1})` : ''}`, sprite.width, sprite.height, S, (ctx) =>
         ctx.drawImage(getSpriteCanvas(sprite, f, S, false), 0, 0),

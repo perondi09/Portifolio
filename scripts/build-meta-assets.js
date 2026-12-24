@@ -9,25 +9,35 @@ import { fileURLToPath } from 'node:url';
 import { PALETTE } from '../src/art/palette.js';
 import { paintRows } from '../src/art/render.js';
 import { portrait, portraitSmall } from '../src/art/sprites/portrait.js';
-import { knight } from '../src/art/sprites/knight.js';
-import { SCENE_W, SCENE_H, createRuinasScene } from '../src/art/scenes/index.js';
-import { encodePNG, upscale } from './png.js';
 import { createCtx } from './canvas-shim.js';
+import { ogImage } from './og-image.js';
+import { encodePNG } from './png.js';
+
+/** @import { Color, Sprite } from '../src/types.js' */
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = join(ROOT, 'public');
-export const SITE_URL = 'https://perondi09.github.io/Portifolio/';
-export const OG_W = 1200;
-export const OG_H = 630;
+const SITE_URL = 'https://perondi09.github.io/Portifolio/';
 
 mkdirSync(OUT, { recursive: true });
+/** @type {string[]} */
 const written = [];
+
+/**
+ * @param {string} name
+ * @param {string | Uint8Array} data
+ */
 function save(name, data) {
   writeFileSync(join(OUT, name), data);
   written.push(name);
 }
 
-/** Ícone quadrado: ctx size x size, retrato em escala inteira centralizado sobre fundo opcional. */
+/**
+ * Ícone quadrado: ctx size x size, retrato em escala inteira centralizado sobre fundo opcional.
+ * @param {Sprite} sprite
+ * @param {number} size
+ * @param {Color} [bg]
+ */
 function iconPng(sprite, size, bg) {
   const ctx = createCtx(size, size);
   if (bg) {
@@ -40,8 +50,12 @@ function iconPng(sprite, size, bg) {
   return encodePNG(size, size, ctx.data);
 }
 
-/** SVG com um <rect> por corrida horizontal de mesma cor. */
+/**
+ * SVG com um <rect> por corrida horizontal de mesma cor.
+ * @param {Sprite} sprite
+ */
 function spriteSvg(sprite) {
+  /** @type {string[]} */
   const rects = [];
   sprite.frames[0].forEach((row, y) => {
     let x = 0;
@@ -49,49 +63,12 @@ function spriteSvg(sprite) {
       const ch = row[x];
       let end = x + 1;
       while (end < row.length && row[end] === ch) end++;
-      if (PALETTE[ch]) rects.push(`<rect x="${x}" y="${y}" width="${end - x}" height="1" fill="${PALETTE[ch]}"/>`);
+      const color = PALETTE[/** @type {Color} */ (ch)];
+      if (color) rects.push(`<rect x="${x}" y="${y}" width="${end - x}" height="1" fill="${color}"/>`);
       x = end;
     }
   });
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${sprite.width} ${sprite.height}" width="${sprite.width}" height="${sprite.height}" shape-rendering="crispEdges">\n${rects.join('\n')}\n</svg>\n`;
-}
-
-// ---------- fonte bitmap 5x7 (maiúsculas) ----------
-const G = {
-  A: '.###.#...##...#######...##...##...#', B: '####.#...##...#####.#...##...#####.',
-  C: '.#####....#....#....#....#.....####', D: '####.#...##...##...##...##...#####.',
-  E: '######....#....####.#....#....#####', F: '######....#....####.#....#....#....',
-  G: '.#####....#....#.####...##...#.###.', H: '#...##...##...#######...##...##...#',
-  I: '#####..#....#....#....#....#..#####', J: '..###...#....#....#....#.#..#..##..',
-  K: '#...##..#.#.#..##...#.#..#..#.#...#', L: '#....#....#....#....#....#....#####',
-  M: '#...###.###.#.##.#.##...##...##...#', N: '#...###..##.#.##..###...##...##...#',
-  O: '.###.#...##...##...##...##...#.###.', P: '####.#...##...#####.#....#....#....',
-  Q: '.###.#...##...##...##.#.##..#..##.#', R: '####.#...##...#####.#.#..#..#.#...#',
-  S: '.#####....#.....###.....#....#####.', T: '#####..#....#....#....#....#....#..',
-  U: '#...##...##...##...##...##...#.###.', V: '#...##...##...##...##...#.#.#...#..',
-  W: '#...##...##...##.#.##.#.###.###...#', X: '#...##...#.#.#...#...#.#.#...##...#',
-  Y: '#...##...#.#.#...#....#....#....#..', Z: '#####....#...#...#...#...#....#####',
-  ' ': '.'.repeat(35), '·': `${'.'.repeat(15)}..#..${'.'.repeat(15)}`,
-};
-const ACCENTS = { Ó: 'O', Á: 'A' };
-
-function drawText(ctx, text, x, y, scale, color) {
-  ctx.fillStyle = PALETTE[color];
-  let cx = x;
-  for (const raw of text) {
-    const accent = ACCENTS[raw];
-    const glyph = G[accent ?? raw];
-    if (!glyph) throw new Error(`glifo ausente: ${raw}`);
-    for (let i = 0; i < 35; i++) {
-      if (glyph[i] === '#') ctx.fillRect(cx + (i % 5) * scale, y + Math.floor(i / 5) * scale, scale, scale);
-    }
-    if (accent) {
-      ctx.fillRect(cx + 3 * scale, y - 2 * scale, scale, scale);
-      ctx.fillRect(cx + 2 * scale, y - scale, scale, scale);
-    }
-    cx += 6 * scale;
-  }
-  return cx;
 }
 
 // ---------- favicons e ícones ----------
@@ -102,43 +79,7 @@ save('favicon-192.png', iconPng(portrait, 192));
 save('favicon-512.png', iconPng(portrait, 512));
 save('favicon.svg', spriteSvg(portraitSmall));
 
-// ---------- og-image 1200x630 ----------
-function ogImage() {
-  const scene = createRuinasScene(1101, { variant: 'a' });
-  const sctx = createCtx(SCENE_W, SCENE_H);
-  scene.paint(sctx, SCENE_W, SCENE_H, 0);
-  const sc = 4;
-  const big = upscale(SCENE_W, SCENE_H, sctx.data, sc); // 1280x720
-  const ctx = createCtx(OG_W, OG_H);
-  const cropX = (big.width - OG_W) / 2;
-  const cropY = big.height - OG_H; // ancora no chão da cena
-  for (let y = 0; y < OG_H; y++) {
-    const s = ((y + cropY) * big.width + cropX) * 4;
-    ctx.data.set(big.rgba.subarray(s, s + OG_W * 4), y * OG_W * 4);
-  }
-  // cavaleiro ao lado da fogueira (coordenadas de cena -> imagem)
-  paintRows(ctx, knight.frames[0], 112 * sc - cropX, 126 * sc - cropY, sc, false);
-  // painel escuro para o texto
-  ctx.fillStyle = PALETTE.k;
-  ctx.globalAlpha = 0.72;
-  ctx.fillRect(0, 150, OG_W, 250);
-  ctx.globalAlpha = 1;
-  ctx.fillStyle = PALETTE.y;
-  ctx.fillRect(0, 150, OG_W, 4);
-  ctx.fillRect(0, 396, OG_W, 4);
-  // avatar
-  const px = 60;
-  const py = 195;
-  paintRows(ctx, portrait.frames[0], px, py, 5, false);
-  // textos
-  const tx = px + 160 + 50;
-  drawText(ctx, 'GUILHERME PERONDI', tx + 6, 206 + 6, 8, 'k');
-  drawText(ctx, 'GUILHERME PERONDI', tx, 206, 8, 'x');
-  const sub = 'PORTFÓLIO JOGÁVEL · ENGENHEIRO DE SOFTWARE';
-  drawText(ctx, sub, tx + 3, 312 + 3, 3, 'k');
-  drawText(ctx, sub, tx, 312, 3, 'y');
-  return encodePNG(OG_W, OG_H, ctx.data);
-}
+// ---------- imagem de compartilhamento ----------
 save('og-image.png', ogImage());
 
 // ---------- manifest, robots, sitemap ----------
